@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / TypeScript
+node_modules/
+dist/
+build/
+*.tsbuildinfo
+
+# C / C++ / Native Builds
+*.o
+*.obj
+*.so
+*.dylib
+*.dll
+*.a
+*.out
+CMakeFiles/
+CMakeCache.txt
+
+# Generated Lab Fixtures & Artifacts
+*.wav
+*.mp3
+*.mp4
+*.mkv
+*.bin
+*.db-wal
+*.db-shm
+*.sqlite-wal
+*.sqlite-shm
+outputs/
+artifacts/
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
