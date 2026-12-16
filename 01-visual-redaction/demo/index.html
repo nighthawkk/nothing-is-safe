@@ -1,0 +1,2205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Track 01 Live Workbench — Visual Redaction Reversal Lab | Nothing Is Safe</title>
+  <meta name="description" content="Interactive browser workbench demonstrating real-time reversal of swirl, Gaussian blur, mosaic pixelation, alpha highlighters, black-box font width leaks, and aCropalypse PNG crops." />
+  <style>
+    :root {
+      --bg: #f6f5f1;
+      --surface: #ffffff;
+      --surface-alt: #f0eee8;
+      --ink: #141820;
+      --ink-muted: #525b6c;
+      --line: #dad6cc;
+      --line-strong: #bdb7a9;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --safe: #0f766e;
+      --safe-soft: #f0fdfa;
+      --accent: #1d4ed8;
+      --warn: #b45309;
+      --mono: "DejaVu Sans Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: "Liberation Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+
+    header.topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 2px solid var(--ink);
+      margin-bottom: 20px;
+    }
+
+    .brand-kicker {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 26px;
+      line-height: 1.18;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      color: var(--ink-muted);
+      max-width: 720px;
+      font-size: 14px;
+    }
+
+    .scope-note {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--safe);
+      background: var(--safe-soft);
+      border: 1px solid #99f6e4;
+      padding: 6px 10px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    nav.tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      background: transparent;
+      border: 1px solid transparent;
+      border-bottom: none;
+      padding: 10px 14px;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      cursor: pointer;
+      border-radius: 6px 6px 0 0;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      background: var(--surface-alt);
+      color: var(--ink);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--line);
+      box-shadow: 0 2px 0 var(--surface);
+    }
+
+    .panel {
+      display: none;
+    }
+    .panel.active {
+      display: block;
+    }
+
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .myth-tag {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--danger);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      background: var(--surface-alt);
+      border-radius: 5px;
+      border: 1px solid var(--line);
+    }
+
+    .ctrl-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 150px;
+    }
+
+    .ctrl-group label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ctrl-group label span.val {
+      font-family: var(--mono);
+      color: var(--ink);
+    }
+
+    input[type="text"], select {
+      font-family: var(--mono);
+      font-size: 13px;
+      padding: 6px 9px;
+      border: 1px solid var(--line-strong);
+      border-radius: 4px;
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    input[type="range"] {
+      accent-color: var(--ink);
+      cursor: pointer;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: #ffffff;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.08s ease;
+    }
+
+    .btn:hover { opacity: 0.9; }
+    .btn:active { transform: translateY(1px); }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--line-strong);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      border-color: var(--danger);
+    }
+
+    .btn-safe {
+      background: var(--safe);
+      border-color: var(--safe);
+    }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .stage-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 820px) {
+      .stage-grid, .stage-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .canvas-box {
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 10px;
+      background: #faf9f6;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .canvas-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      image-rendering: pixelated;
+    }
+
+    .metrics-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .metric-pill {
+      padding: 5px 10px;
+      border-radius: 4px;
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+    }
+
+    .metric-pill.good {
+      background: var(--safe-soft);
+      border-color: #99f6e4;
+      color: var(--safe);
+      font-weight: 700;
+    }
+
+    .metric-pill.bad {
+      background: var(--danger-soft);
+      border-color: #fecaca;
+      color: var(--danger);
+      font-weight: 700;
+    }
+
+    .evolution-callout {
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-left: 3px solid var(--safe);
+      background: var(--safe-soft);
+      font-size: 13px;
+    }
+
+    .chunk-bar {
+      display: flex;
+      width: 100%;
+      height: 30px;
+      border: 1px solid var(--ink);
+      border-radius: 4px;
+      overflow: hidden;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      margin: 10px 0;
+    }
+
+    .chunk-seg {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      white-space: nowrap;
+      padding: 0 6px;
+      border-right: 1px solid rgba(255,255,255,0.4);
+    }
+
+    .audit-report {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      background: #faf9f6;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 3px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge-fail { background: var(--danger); color: #fff; }
+    .badge-pass { background: var(--safe); color: #fff; }
+
+    .candidate-list {
+      font-family: var(--mono);
+      font-size: 12px;
+      background: var(--surface-alt);
+      padding: 10px 12px;
+      border-radius: 4px;
+      border: 1px solid var(--line);
+      max-height: 120px;
+      overflow-y: auto;
+      margin-top: 10px;
+    }
+
+    footer {
+      margin-top: 28px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div>
+        <div class="brand-kicker">Nothing Is Safe · Track 01 Live Workbench</div>
+        <h1>Visual &amp; Container Redaction Reversal Lab</h1>
+        <p class="subtitle">
+          Every attack below runs live mathematical inversion in your browser on synthetic fixtures —
+          demonstrating why image filters, translucent overlays, tight black boxes, and un-truncated PNG crops fail.
+        </p>
+      </div>
+      <div class="scope-note">100% Synthetic Data · Live Client Math</div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Redaction Lab Modules">
+      <button class="tab-btn" role="tab" aria-selected="true" data-tab="tab-swirl-blur" id="btn-tab-swirl-blur">1. Swirl &amp; Gaussian Blur</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-depix" id="btn-tab-depix">2. Mosaic Pixelation (Depix)</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-highlighter-width" id="btn-tab-highlighter-width">3. Highlighter &amp; Width Oracle</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-acropalypse" id="btn-tab-acropalypse">4. aCropalypse PNG Crop</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-auditor" id="btn-tab-auditor">5. Safety Auditor &amp; Fix</button>
+    </nav>
+
+    <!-- TAB 1: SWIRL & GAUSSIAN BLUR -->
+    <section id="tab-swirl-blur" class="panel active" role="tabpanel">
+      <div class="section-card">
+        <div class="section-head">
+          <h2>Part A · Polar Swirl Distortion &amp; Blind Parameter Inversion</h2>
+          <span class="myth-tag">Myth: "Swirling a document scrambles it irreversibly"</span>
+        </div>
+        <div class="controls">
+          <div class="ctrl-group" style="flex:1; min-width:200px;">
+            <label for="swirl-text">Synthetic Card Secret</label>
+            <input id="swirl-text" type="text" value="KEY-8492-A7" maxlength="16" />
+          </div>
+          <div class="ctrl-group">
+            <label for="swirl-strength">Swirl Strength θ <span class="val" id="swirl-strength-val">2.8</span></label>
+            <input id="swirl-strength" type="range" min="-4.0" max="4.0" step="0.1" value="2.8" />
+          </div>
+          <button class="btn" id="btn-run-swirl">Distort &amp; Blind-Unswirl</button>
+        </div>
+        <div class="stage-grid">
+          <div class="canvas-box">
+            <div class="canvas-label"><span>Original Synthetic Card</span><span>Reference</span></div>
+            <canvas id="swirl-orig" width="460" height="220"></canvas>
+          </div>
+          <div class="canvas-box">
+            <div class="canvas-label"><span>Swirled Output</span><span id="swirl-psnr-bad">PSNR: --</span></div>
+            <canvas id="swirl-distorted" width="460" height="220"></canvas>
+          </div>
+          <div class="canvas-box">
+            <div class="canvas-label"><span>Blind Recovered (-θ̂)</span><span id="swirl-psnr-good">PSNR: --</span></div>
+            <canvas id="swirl-recovered" width="460" height="220"></canvas>
+          </div>
+        </div>
+        <div class="metrics-strip" id="swirl-metrics"></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-head">
+          <h2>Part B · Gaussian Blur Deconvolution &amp; Known-Font Beam Decoder</h2>
+          <span class="myth-tag">Myth: "Gaussian blur σ ≥ 3 destroys monospace secrets"</span>
+        </div>
+        <div class="controls">
+          <div class="ctrl-group" style="flex:1; min-width:200px;">
+            <label for="blur-text">Synthetic Token (A-Z, 0-9, -)</label>
+            <input id="blur-text" type="text" value="KEY-8492-A7" maxlength="12" />
+          </div>
+          <div class="ctrl-group">
+            <label for="blur-sigma">Blur Radius σ <span class="val" id="blur-sigma-val">3.0 px</span></label>
+            <input id="blur-sigma" type="range" min="1.0" max="5.0" step="0.5" value="3.0" />
+          </div>
+          <button class="btn" id="btn-run-blur">Blur, Deconvolve &amp; Crack</button>
+        </div>
+        <div class="stage-grid">
+          <div class="canvas-box">
+            <div class="canvas-label"><span>Original Strip</span><span>Reference</span></div>
+            <canvas id="blur-orig" width="320" height="84"></canvas>
+          </div>
+          <div class="canvas-box">
+            <div class="canvas-label"><span>Gaussian Blurred (G<sub>σ</sub>)</span><span id="blur-psnr-bad">PSNR: --</span></div>
+            <canvas id="blur-blurred" width="320" height="84"></canvas>
+          </div>
+          <div class="canvas-box">
+            <div class="canvas-label"><span>Richardson–Lucy + Beam Crack</span><span id="blur-psnr-good">PSNR: --</span></div>
+            <canvas id="blur-recovered" width="320" height="84"></canvas>
+          </div>
+        </div>
+        <div class="metrics-strip" id="blur-metrics"></div>
+        <div class="evolution-callout">
+          <strong>How We Evolve:</strong> Never use linear filters (blur, swirl, pixelation) on sensitive regions. Overwrite sensitive bounding boxes with solid flat color or independent noise before exporting.
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MOSAIC PIXELATION (DEPIX) -->
+    <section id="tab-depix" class="panel" role="tabpanel">
+      <div class="section-card">
+        <div class="section-head">
+          <h2>Mosaic Pixelation Blind Grid Detection &amp; Depix-Style Linear Solver</h2>
+          <span class="myth-tag">Myth: "Mosaic blocks irreversibly average out characters"</span>
+        </div>
+        <div class="controls">
+          <div class="ctrl-group" style="flex:1; min-width:190px;">
+            <label for="depix-text">Synthetic Token (A-Z, 0-9, -)</label>
+            <input id="depix-text" type="text" value="ACCT-4910-Z8" maxlength="14" />
+          </div>
+          <div class="ctrl-group">
+            <label for="depix-block">Block Size b <span class="val" id="depix-block-val">6 px</span></label>
+            <input id="depix-block" type="range" min="4" max="12" step="1" value="6" />
+          </div>
+          <div class="ctrl-group">
+            <label for="depix-ox">Grid Phase X <span class="val" id="depix-ox-val">3 px</span></label>
+            <input id="depix-ox" type="range" min="0" max="11" step="1" value="3" />
+          </div>
+          <div class="ctrl-group">
+            <label for="depix-oy">Grid Phase Y <span class="val" id="depix-oy-val">2 px</span></label>
+            <input id="depix-oy" type="range" min="0" max="11" step="1" value="2" />
+          </div>
+          <button class="btn" id="btn-run-depix">Pixelate &amp; Crack</button>
+        </div>
+        <div class="stage-grid">
+          <div class="canvas-box">
+            <div class="canvas-label"><span>Original Token Strip</span><span>Truth</span></div>
+            <canvas id="depix-orig" width="340" height="84"></canvas>
+          </div>
+          <div class="canvas-box">
+            <div class="canvas-label"><span>Mosaic Pixelated</span><span id="depix-grid-tag">Grid: --</span></div>
+            <canvas id="depix-pixelated" width="340" height="84"></canvas>
+          </div>
+          <div class="canvas-box">
+            <div class="canvas-label"><span>Linear Solver Reconstruction</span><span id="depix-acc-tag">Match: --</span></div>
+            <canvas id="depix-recovered" width="340" height="84"></canvas>
+          </div>
+        </div>
+        <div class="metrics-strip" id="depix-metrics"></div>
+        <div class="evolution-callout">
+          <strong>Why It Breaks:</strong> Block box-averaging is an exact linear projection <code>M = Ax</code>. Matching glyph combinations over aligned blocks solves the system directly, even under arbitrary sub-block phase shifts.
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ALPHA HIGHLIGHTER & BLACK-BOX WIDTH ORACLE -->
+    <section id="tab-highlighter-width" class="panel" role="tabpanel">
+      <div class="section-card">
+        <div class="section-head">
+          <h2>Part A · Translucent Highlighter 8-Bit Contrast Stretching</h2>
+          <span class="myth-tag">Myth: "98% black highlighter hides text underneath"</span>
+        </div>
+        <div class="controls">
+          <div class="ctrl-group" style="flex:1; min-width:200px;">
+            <label for="hl-text">Synthetic Secret</label>
+            <input id="hl-text" type="text" value="PASS-9914-ALPHA" maxlength="20" />
+          </div>
+          <div class="ctrl-group">
+            <label for="hl-alpha">Marker Opacity α <span class="val" id="hl-alpha-val">98%</span></label>
+            <input id="hl-alpha" type="range" min="80" max="100" step="0.5" value="98" />
+          </div>
+          <button class="btn" id="btn-run-hl">Apply Marker &amp; Stretch Contrast</button>
+        </div>
+        <div class="stage-grid">
+          <div class="canvas-box">
+            <div class="canvas-label"><span>Original Synthetic Card</span><span>Reference</span></div>
+            <canvas id="hl-orig" width="440" height="100"></canvas>
+          </div>
+          <div class="canvas-box">
+            <div class="canvas-label"><span>Masked with Marker</span><span id="hl-delta-tag">Δ: --</span></div>
+            <canvas id="hl-masked" width="440" height="100"></canvas>
+          </div>
+          <div class="canvas-box">
+            <div class="canvas-label"><span>Contrast-Stretched Recovery</span><span id="hl-status-tag">Status: --</span></div>
+            <canvas id="hl-recovered" width="440" height="100"></canvas>
+          </div>
+        </div>
+        <div class="metrics-strip" id="hl-metrics"></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-head">
+          <h2>Part B · 100% Opaque Flattened Black-Box Proportional Font Width Oracle</h2>
+          <span class="myth-tag">Myth: "A 100% solid flattened black box leaks zero information"</span>
+        </div>
+        <div class="controls">
+          <div class="ctrl-group" style="flex:1; min-width:190px;">
+            <label for="oracle-target">Target (from 120-entry Synthetic Directory)</label>
+            <select id="oracle-target"></select>
+          </div>
+          <div class="ctrl-group">
+            <label for="oracle-mode">Redaction Geometry</label>
+            <select id="oracle-mode">
+              <option value="tight">Tight Black Box (Vulnerable)</option>
+              <option value="fixed">Fixed Full-Width Bar (Safe Fix)</option>
+            </select>
+          </div>
+          <div class="ctrl-group">
+            <label for="oracle-tol">Measurement Tolerance <span class="val" id="oracle-tol-val">±1 px</span></label>
+            <input id="oracle-tol" type="range" min="0" max="3" step="1" value="1" />
+          </div>
+          <button class="btn" id="btn-run-oracle">Crack Flattened Image</button>
+          <button class="btn btn-secondary" id="btn-rand-oracle">Randomize Target</button>
+        </div>
+        <div class="stage-grid-2">
+          <div class="canvas-box">
+            <div class="canvas-label"><span>100% Opaque Flattened PNG (α=1.0, Δ=0)</span><span id="oracle-gap-tag">Gap: --</span></div>
+            <canvas id="oracle-canvas" width="660" height="96"></canvas>
+          </div>
+          <div class="canvas-box">
+            <div class="canvas-label"><span>Directory Width Oracle Output</span><span id="oracle-ent-tag">Leaked: --</span></div>
+            <div id="oracle-summary" style="font-family:var(--mono); font-size:12.5px;"></div>
+            <div id="oracle-matches" class="candidate-list"></div>
+          </div>
+        </div>
+        <div class="evolution-callout">
+          <strong>How We Evolve:</strong> Even when every pixel inside a black box is strictly `#000000`, variable box widths leak proportional-font string widths. Always use fixed-width or full-line bars that anchor subsequent text independently of secret length.
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: ACROPALYPSE PNG CROP RECOVERY -->
+    <section id="tab-acropalypse" class="panel" role="tabpanel">
+      <div class="section-card">
+        <div class="section-head">
+          <h2>aCropalypse (CVE-2023-21036) · Trailing DEFLATE Bitstream Resynchronization</h2>
+          <span class="myth-tag">Myth: "Cropping an image file permanently deletes cropped pixels"</span>
+        </div>
+        <div class="controls">
+          <div class="ctrl-group" style="flex:1; min-width:200px;">
+            <label for="acro-secret">Confidential Bottom Payload</label>
+            <input id="acro-secret" type="text" value="TOKEN-9F4A-77C2" maxlength="20" />
+          </div>
+          <div class="ctrl-group">
+            <label for="acro-crop">Kept Crop Height <span class="val" id="acro-crop-val">42% (151 px)</span></label>
+            <input id="acro-crop" type="range" min="25" max="60" step="1" value="42" />
+          </div>
+          <button class="btn" id="btn-run-acro">Simulate Buggy Crop &amp; Recover</button>
+          <button class="btn btn-secondary" id="btn-dl-acro-vuln" disabled>Download Vulnerable PNG</button>
+          <button class="btn btn-safe" id="btn-dl-acro-clean" disabled>Download Sanitized PNG</button>
+        </div>
+
+        <div>
+          <div class="canvas-label"><span>Live PNG File Container Anatomy (Combined Buggy Overwrite File)</span><span id="acro-bytes-tag">--</span></div>
+          <div class="chunk-bar" id="acro-chunk-bar"></div>
+        </div>
+
+        <div class="stage-grid">
+          <div class="canvas-box">
+            <div class="canvas-label"><span>Original Screenshot (480×360)</span><span>Ground Truth</span></div>
+            <canvas id="acro-orig" width="480" height="360"></canvas>
+          </div>
+          <div class="canvas-box">
+            <div class="canvas-label"><span>Visible Cropped View</span><span>Before IEND</span></div>
+            <canvas id="acro-cropped" width="480" height="151"></canvas>
+          </div>
+          <div class="canvas-box">
+            <div class="canvas-label"><span>Recovered via DEFLATE Resync</span><span id="acro-rec-tag">Rows: --</span></div>
+            <canvas id="acro-recovered" width="480" height="360"></canvas>
+          </div>
+        </div>
+        <div class="metrics-strip" id="acro-metrics"></div>
+        <div class="evolution-callout">
+          <strong>How We Evolve:</strong> Never overwrite image files in place without truncating (`O_TRUNC`). Always write cropped outputs to a new buffer/file and verify zero bytes exist past the first `IEND` (PNG) or `EOI` (JPEG) marker.
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: PRE-PUBLICATION REDACTION AUDITOR -->
+    <section id="tab-auditor" class="panel" role="tabpanel">
+      <div class="section-card">
+        <div class="section-head">
+          <h2>Pre-Publication Redaction Safety Auditor &amp; Safe Sanitizer</h2>
+          <span class="myth-tag">Automated Gate Before Sharing Screenshots, Photos, or PDFs</span>
+        </div>
+        <div class="controls">
+          <div class="ctrl-group" style="flex:1; min-width:220px;">
+            <label for="audit-file">Upload Local PNG / JPEG / PDF (PDF uses server API if running)</label>
+            <input id="audit-file" type="file" accept=".png,.jpg,.jpeg,.pdf" />
+          </div>
+          <button class="btn btn-secondary" id="btn-fix-hl">Test Leaky Highlighter PNG</button>
+          <button class="btn btn-secondary" id="btn-fix-pix">Test Pixelated PNG</button>
+          <button class="btn btn-secondary" id="btn-fix-acro">Test aCropalypse PNG</button>
+          <button class="btn btn-safe" id="btn-safe-export" disabled>1-Click Safe Redact &amp; Export</button>
+        </div>
+
+        <div class="stage-grid-2">
+          <div class="canvas-box">
+            <div class="canvas-label"><span>Inspected Image Preview</span><span id="audit-dim-tag">--</span></div>
+            <canvas id="audit-preview" width="480" height="220"></canvas>
+          </div>
+          <div class="canvas-box">
+            <div class="canvas-label"><span>Audit Verdict &amp; Findings</span><span id="audit-badge-wrap"></span></div>
+            <div id="audit-report" class="audit-report">Load a test fixture or upload a file to audit container chunks, trailing DEFLATE streams, alpha-highlighter deltas, and mosaic periodicity.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>Independent Personal Security Research · Aman Kumar (@nighthawkk)</span>
+      <span>Repository: <code>nighthawkk/nothing-is-safe</code> · Track 01</span>
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // TAB NAVIGATION
+    // =========================================================================
+    const tabButtons = document.querySelectorAll(".tab-btn");
+    const panels = document.querySelectorAll(".panel");
+    tabButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        tabButtons.forEach(b => b.setAttribute("aria-selected", "false"));
+        panels.forEach(p => p.classList.remove("active"));
+        btn.setAttribute("aria-selected", "true");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // =========================================================================
+    // SHARED IMAGE METRICS & HELPERS
+    // =========================================================================
+    function psnrRGBA(a, b) {
+      let mse = 0;
+      const n = a.length;
+      let count = 0;
+      for (let i = 0; i < n; i += 4) {
+        for (let c = 0; c < 3; c++) {
+          const d = a[i + c] - b[i + c];
+          mse += d * d;
+          count++;
+        }
+      }
+      mse /= Math.max(count, 1);
+      if (mse < 1e-9) return 99.0;
+      return 10 * Math.log10((255 * 255) / mse);
+    }
+
+    function setPills(elId, pills) {
+      const el = document.getElementById(elId);
+      el.innerHTML = pills.map(p => `<div class="metric-pill ${p.cls || ""}">${p.text}</div>`).join("");
+    }
+
+    // =========================================================================
+    // TAB 1A: SWIRL & BLIND PARAMETER INVERSION
+    // =========================================================================
+    function drawSwirlCard(canvas, secretText) {
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height;
+      ctx.fillStyle = "#f4f6f9";
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "#182234";
+      ctx.fillRect(0, 0, w, 40);
+      ctx.fillStyle = "#f1f5f9";
+      ctx.font = "bold 14px sans-serif";
+      ctx.fillText("SYNTHETIC CREDENTIAL FIXTURE", 16, 25);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 2;
+      ctx.fillRect(16, 54, w - 32, h - 70);
+      ctx.strokeRect(16, 54, w - 32, h - 70);
+
+      ctx.fillStyle = "#475569";
+      ctx.font = "13px sans-serif";
+      ctx.fillText("INTERNAL TEST RECORD (NON-SENSITIVE)", 30, 82);
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.beginPath(); ctx.moveTo(30, 94); ctx.lineTo(w - 30, 94); ctx.stroke();
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(30, 110, w - 60, 48);
+      ctx.strokeRect(30, 110, w - 60, 48);
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 24px 'DejaVu Sans Mono', monospace";
+      ctx.fillText(secretText, 44, 142);
+
+      ctx.fillStyle = "#64748b";
+      ctx.font = "12px sans-serif";
+      ctx.fillText("Verify polar geometry preserves edge information.", 30, h - 28);
+    }
+
+    function applySwirlData(srcData, w, h, strength) {
+      const dst = new Uint8ClampedArray(srcData.length);
+      const cx = (w - 1) / 2, cy = (h - 1) / 2;
+      const rad = Math.min(w, h) * 0.46;
+      for (let y = 0; y < h; y++) {
+        const dy = y - cy;
+        for (let x = 0; x < w; x++) {
+          const dx = x - cx;
+          const r = Math.hypot(dx, dy);
+          const idx = (y * w + x) * 4;
+          if (r >= rad) {
+            dst[idx] = srcData[idx]; dst[idx+1] = srcData[idx+1]; dst[idx+2] = srcData[idx+2]; dst[idx+3] = 255;
+            continue;
+          }
+          const delta = strength * Math.pow(1 - r / rad, 2);
+          const th = Math.atan2(dy, dx) - delta;
+          const sx = Math.min(w - 1.001, Math.max(0, cx + r * Math.cos(th)));
+          const sy = Math.min(h - 1.001, Math.max(0, cy + r * Math.sin(th)));
+          const x0 = sx | 0, y0 = sy | 0;
+          const fx = sx - x0, fy = sy - y0;
+          const i00 = (y0 * w + x0) * 4;
+          const i10 = i00 + 4;
+          const i01 = i00 + w * 4;
+          const i11 = i01 + 4;
+          for (let c = 0; c < 3; c++) {
+            const v = srcData[i00 + c] * (1 - fx) * (1 - fy) +
+                      srcData[i10 + c] * fx * (1 - fy) +
+                      srcData[i01 + c] * (1 - fx) * fy +
+                      srcData[i11 + c] * fx * fy;
+            dst[idx + c] = v + 0.5 | 0;
+          }
+          dst[idx + 3] = 255;
+        }
+      }
+      return dst;
+    }
+
+    function swirlAxisAlignmentScore(rgba, w, h) {
+      const cx = (w - 1) / 2, cy = (h - 1) / 2, rad = Math.min(w, h) * 0.45;
+      const gray = new Float64Array(w * h);
+      for (let i = 0; i < w * h; i++) {
+        const j = i * 4;
+        gray[i] = 0.299 * rgba[j] + 0.587 * rgba[j + 1] + 0.114 * rgba[j + 2];
+      }
+      let cosSum = 0, edgeCnt = 0;
+      const rowMeans = new Float64Array(h);
+      const rowCnts = new Int32Array(h);
+      for (let y = 1; y < h - 1; y++) {
+        for (let x = 1; x < w - 1; x++) {
+          const r = Math.hypot(x - cx, y - cy);
+          if (r >= rad) continue;
+          const p = y * w + x;
+          rowMeans[y] += gray[p];
+          rowCnts[y]++;
+          const gx = (gray[p + 1] - gray[p - 1]) * 0.5;
+          const gy = (gray[p + w] - gray[p - w]) * 0.5;
+          const gx2 = gx * gx, gy2 = gy * gy, mag2 = gx2 + gy2;
+          if (mag2 > 64) {
+            cosSum += ((gx2 - gy2) * (gx2 - gy2)) / (mag2 * mag2 + 1e-9);
+            edgeCnt++;
+          }
+        }
+      }
+      let meanSum = 0, activeRows = 0;
+      for (let y = 0; y < h; y++) {
+        if (rowCnts[y] > 0) { rowMeans[y] /= rowCnts[y]; meanSum += rowMeans[y]; activeRows++; }
+      }
+      const overallMean = meanSum / Math.max(activeRows, 1);
+      let rowVar = 0;
+      for (let y = 0; y < h; y++) {
+        if (rowCnts[y] > 0) { const d = rowMeans[y] - overallMean; rowVar += d * d; }
+      }
+      rowVar /= Math.max(activeRows, 1);
+      return (edgeCnt ? cosSum / edgeCnt : 0) + 0.004 * rowVar;
+    }
+
+    function runSwirlLab() {
+      const text = (document.getElementById("swirl-text").value || "KEY-8492-A7").toUpperCase();
+      const s = parseFloat(document.getElementById("swirl-strength").value);
+      const cOrig = document.getElementById("swirl-orig");
+      const cDist = document.getElementById("swirl-distorted");
+      const cRec = document.getElementById("swirl-recovered");
+      const w = cOrig.width, h = cOrig.height;
+
+      drawSwirlCard(cOrig, text);
+      const origData = cOrig.getContext("2d").getImageData(0, 0, w, h).data;
+      const distData = applySwirlData(origData, w, h, s);
+      cDist.getContext("2d").putImageData(new ImageData(distData, w, h), 0, 0);
+
+      // Coarse + fine blind search
+      let bestS = 0, bestScore = -1e9;
+      for (let cs = -4.2; cs <= 4.21; cs += 0.2) {
+        const cand = applySwirlData(distData, w, h, -cs);
+        const sc = swirlAxisAlignmentScore(cand, w, h);
+        if (sc > bestScore) { bestScore = sc; bestS = cs; }
+      }
+      let fineBest = bestS, fineScore = bestScore;
+      for (let fs = bestS - 0.22; fs <= bestS + 0.22; fs += 0.04) {
+        const cand = applySwirlData(distData, w, h, -fs);
+        const sc = swirlAxisAlignmentScore(cand, w, h);
+        if (sc > fineScore) { fineScore = sc; fineBest = fs; }
+      }
+
+      const recData = applySwirlData(distData, w, h, -fineBest);
+      cRec.getContext("2d").putImageData(new ImageData(recData, w, h), 0, 0);
+
+      const pBad = psnrRGBA(origData, distData);
+      const pGood = psnrRGBA(origData, recData);
+      document.getElementById("swirl-psnr-bad").textContent = `PSNR: ${pBad.toFixed(1)} dB`;
+      document.getElementById("swirl-psnr-good").textContent = `PSNR: ${pGood.toFixed(1)} dB`;
+      setPills("swirl-metrics", [
+        { text: `True θ = ${s.toFixed(2)}` },
+        { text: `Blind Estimate θ̂ = ${fineBest.toFixed(2)}`, cls: "good" },
+        { text: `Distorted PSNR = ${pBad.toFixed(2)} dB`, cls: "bad" },
+        { text: `Blind Recovered PSNR = ${pGood.toFixed(2)} dB (+${(pGood - pBad).toFixed(1)} dB)`, cls: "good" },
+      ]);
+    }
+
+    // =========================================================================
+    // TAB 1B: GAUSSIAN BLUR DECONVOLUTION & KNOWN-FONT BEAM DECODER
+    // =========================================================================
+    const CHARSET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-";
+    const MONO_FONT_CSS = "bold 28px 'DejaVu Sans Mono', monospace";
+
+    function renderMonoStrip(text, canvas) {
+      const ctx = canvas.getContext("2d");
+      ctx.font = MONO_FONT_CSS;
+      const adv = ctx.measureText("M").width;
+      const padX = 20, padY = 22;
+      const w = Math.max(180, Math.ceil(padX * 2 + text.length * adv));
+      const h = 76;
+      canvas.width = w; canvas.height = h;
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "#000000";
+      ctx.font = MONO_FONT_CSS;
+      ctx.textBaseline = "top";
+      for (let i = 0; i < text.length; i++) {
+        ctx.fillText(text[i], padX + i * adv, padY);
+      }
+      return { w, h, adv, padX, padY };
+    }
+
+    function gaussianKernel1D(sigma) {
+      const r = Math.max(1, Math.ceil(3.5 * sigma));
+      const k = new Float64Array(2 * r + 1);
+      let sum = 0;
+      for (let i = -r; i <= r; i++) {
+        const v = Math.exp(-0.5 * (i / sigma) * (i / sigma));
+        k[i + r] = v; sum += v;
+      }
+      for (let i = 0; i < k.length; i++) k[i] /= sum;
+      return { k, r };
+    }
+
+    function gaussianBlurGray(src, w, h, sigma, edgeMode = "clamp") {
+      const { k, r } = gaussianKernel1D(sigma);
+      const tmp = new Float64Array(w * h);
+      const out = new Float64Array(w * h);
+      for (let y = 0; y < h; y++) {
+        const row = y * w;
+        for (let x = 0; x < w; x++) {
+          let acc = 0;
+          for (let d = -r; d <= r; d++) {
+            const sx = x + d;
+            const v = (sx < 0 || sx >= w) ? (edgeMode === "zero" ? 0 : src[row + Math.min(w - 1, Math.max(0, sx))]) : src[row + sx];
+            acc += v * k[d + r];
+          }
+          tmp[row + x] = acc;
+        }
+      }
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          let acc = 0;
+          for (let d = -r; d <= r; d++) {
+            const sy = y + d;
+            const v = (sy < 0 || sy >= h) ? (edgeMode === "zero" ? 0 : tmp[Math.min(h - 1, Math.max(0, sy)) * w + x]) : tmp[sy * w + x];
+            acc += v * k[d + r];
+          }
+          out[y * w + x] = acc;
+        }
+      }
+      return out;
+    }
+
+    function richardsonLucyGray(obs, w, h, sigma, iters = 12) {
+      let est = new Float64Array(w * h);
+      for (let i = 0; i < w * h; i++) est[i] = Math.max(1e-3, obs[i] / 255.0);
+      const yNorm = new Float64Array(w * h);
+      for (let i = 0; i < w * h; i++) yNorm[i] = Math.max(1e-3, obs[i] / 255.0);
+
+      for (let it = 0; it < iters; it++) {
+        const conv = gaussianBlurGray(est, w, h, sigma, "clamp");
+        const ratio = new Float64Array(w * h);
+        for (let i = 0; i < w * h; i++) ratio[i] = yNorm[i] / Math.max(conv[i], 1e-5);
+        const corr = gaussianBlurGray(ratio, w, h, sigma, "clamp");
+        for (let i = 0; i < w * h; i++) est[i] = Math.min(1.0, Math.max(1e-4, est[i] * corr[i]));
+      }
+      const out = new Uint8ClampedArray(w * h * 4);
+      for (let i = 0; i < w * h; i++) {
+        const v = Math.min(255, Math.max(0, Math.round(est[i] * 255)));
+        out[i*4] = v; out[i*4+1] = v; out[i*4+2] = v; out[i*4+3] = 255;
+      }
+      return out;
+    }
+
+    function decodeBlurredBeamJS(obsGray, w, h, sigma, adv, padX, padY, nChars) {
+      const inkObs = new Float64Array(w * h);
+      for (let i = 0; i < w * h; i++) inkObs[i] = Math.min(1, Math.max(0, (255 - obsGray[i]) / 255));
+
+      const margin = Math.ceil(3.5 * sigma) + 4;
+      const off = document.createElement("canvas");
+      const octx = off.getContext("2d");
+
+      const posSlices = [], posPatches = [], posMeans = [];
+      for (let p = 0; p < nChars; p++) {
+        const xCh = padX + p * adv;
+        const x0 = Math.max(0, Math.floor(xCh - margin));
+        const x1 = Math.min(w, Math.ceil(xCh + adv + margin));
+        const pw = x1 - x0;
+        posSlices.push([x0, x1, pw]);
+
+        off.width = pw; off.height = h;
+        const patches = [];
+        const meanArr = new Float64Array(pw * h);
+        for (let c = 0; c < CHARSET.length; c++) {
+          octx.fillStyle = "#ffffff";
+          octx.fillRect(0, 0, pw, h);
+          octx.fillStyle = "#000000";
+          octx.font = MONO_FONT_CSS;
+          octx.textBaseline = "top";
+          octx.fillText(CHARSET[c], xCh - x0, padY);
+          const gd = octx.getImageData(0, 0, pw, h).data;
+          const ink = new Float64Array(pw * h);
+          for (let i = 0; i < pw * h; i++) ink[i] = (255 - gd[i * 4]) / 255;
+          const blurred = gaussianBlurGray(ink, pw, h, sigma, "zero");
+          patches.push(blurred);
+          for (let i = 0; i < pw * h; i++) meanArr[i] += blurred[i];
+        }
+        for (let i = 0; i < pw * h; i++) meanArr[i] /= CHARSET.length;
+        posPatches.push(patches);
+        posMeans.push(meanArr);
+      }
+
+      let beam = [{ mse: 0, str: "", canvas: new Float64Array(w * h) }];
+      const beamW = 8;
+
+      for (let p = 0; p < nChars; p++) {
+        const [x0, x1, pw] = posSlices[p];
+        const evalEnd = (p === nChars - 1) ? w : Math.min(w, Math.ceil(padX + (p + 1) * adv + 0.5 * adv));
+
+        // Expected future tail
+        const future = new Float64Array(evalEnd * h);
+        for (let fp = p + 1; fp < Math.min(nChars, p + 3); fp++) {
+          const [fx0, fx1, fpw] = posSlices[fp];
+          if (fx0 < evalEnd) {
+            const clip = Math.min(fx1, evalEnd);
+            for (let y = 0; y < h; y++) {
+              for (let x = fx0; x < clip; x++) {
+                future[y * evalEnd + x] += posMeans[fp][y * fpw + (x - fx0)];
+              }
+            }
+          }
+        }
+
+        const nextCand = [];
+        for (let b = 0; b < beam.length; b++) {
+          const state = beam[b];
+          for (let ci = 0; ci < CHARSET.length; ci++) {
+            const patch = posPatches[p][ci];
+            const clipX = Math.min(x1, evalEnd);
+            let sse = 0;
+            for (let y = 0; y < h; y++) {
+              const rowW = y * w, rowE = y * evalEnd, rowP = y * pw;
+              for (let x = 0; x < evalEnd; x++) {
+                let pred = state.canvas[rowW + x] + future[rowE + x];
+                if (x >= x0 && x < clipX) pred += patch[rowP + (x - x0)];
+                const d = pred - inkObs[rowW + x];
+                sse += d * d;
+              }
+            }
+            nextCand.push({ mse: sse / (evalEnd * h), str: state.str + CHARSET[ci], prev: state.canvas, ci });
+          }
+        }
+        nextCand.sort((a, b) => a.mse - b.mse);
+        beam = nextCand.slice(0, beamW).map(c => {
+          const nc = new Float64Array(c.prev);
+          const patch = posPatches[p][c.ci];
+          for (let y = 0; y < h; y++) {
+            for (let x = x0; x < x1; x++) nc[y * w + x] += patch[y * pw + (x - x0)];
+          }
+          return { mse: c.mse, str: c.str, canvas: nc };
+        });
+      }
+      return beam[0];
+    }
+
+    function runBlurLab() {
+      const rawText = (document.getElementById("blur-text").value || "KEY-8492-A7").toUpperCase().replace(/[^A-Z0-9-]/g, "");
+      const text = rawText.length ? rawText : "KEY-8492-A7";
+      const sigma = parseFloat(document.getElementById("blur-sigma").value);
+
+      const cOrig = document.getElementById("blur-orig");
+      const cBlur = document.getElementById("blur-blurred");
+      const cRec = document.getElementById("blur-recovered");
+      const { w, h, adv, padX, padY } = renderMonoStrip(text, cOrig);
+      cBlur.width = w; cBlur.height = h;
+      cRec.width = w; cRec.height = h;
+
+      const origRGBA = cOrig.getContext("2d").getImageData(0, 0, w, h).data;
+      const gray = new Float64Array(w * h);
+      for (let i = 0; i < w * h; i++) gray[i] = origRGBA[i * 4];
+
+      const blurredF = gaussianBlurGray(gray, w, h, sigma, "clamp");
+      const blurRGBA = new Uint8ClampedArray(w * h * 4);
+      const blurQ = new Float64Array(w * h);
+      for (let i = 0; i < w * h; i++) {
+        const v = Math.min(255, Math.max(0, Math.round(blurredF[i])));
+        blurQ[i] = v;
+        blurRGBA[i*4] = v; blurRGBA[i*4+1] = v; blurRGBA[i*4+2] = v; blurRGBA[i*4+3] = 255;
+      }
+      cBlur.getContext("2d").putImageData(new ImageData(blurRGBA, w, h), 0, 0);
+
+      const rlRGBA = richardsonLucyGray(blurQ, w, h, sigma, 12);
+      cRec.getContext("2d").putImageData(new ImageData(rlRGBA, w, h), 0, 0);
+
+      const decoded = decodeBlurredBeamJS(blurQ, w, h, sigma, adv, padX, padY, text.length);
+      let hits = 0;
+      for (let i = 0; i < text.length; i++) if (decoded.str[i] === text[i]) hits++;
+      const acc = (hits / text.length) * 100;
+
+      const pBad = psnrRGBA(origRGBA, blurRGBA);
+      const pGood = psnrRGBA(origRGBA, rlRGBA);
+      document.getElementById("blur-psnr-bad").textContent = `PSNR: ${pBad.toFixed(1)} dB`;
+      document.getElementById("blur-psnr-good").textContent = `RL: ${pGood.toFixed(1)} dB`;
+      setPills("blur-metrics", [
+        { text: `Truth: ${text}` },
+        { text: `Beam Cracked: ${decoded.str}`, cls: acc === 100 ? "good" : "bad" },
+        { text: `Char Accuracy: ${acc.toFixed(1)}%`, cls: acc >= 85 ? "good" : "bad" },
+        { text: `RL Deconv Gain: +${(pGood - pBad).toFixed(2)} dB` },
+      ]);
+    }
+
+    // =========================================================================
+    // TAB 2: MOSAIC PIXELATION (DEPIX) BREAKER
+    // =========================================================================
+    function gridSpans(len, b, off) {
+      const o = ((off % b) + b) % b;
+      const edges = [0];
+      let p = o > 0 ? o : b;
+      while (p < len) { edges.push(p); p += b; }
+      edges.push(len);
+      const spans = [];
+      for (let i = 0; i < edges.length - 1; i++) if (edges[i+1] > edges[i]) spans.push([edges[i], edges[i+1]]);
+      return spans;
+    }
+
+    function bestAxisPeriod(jumps, minB, maxB) {
+      let total = 0;
+      for (let i = 0; i < jumps.length; i++) total += jumps[i];
+      if (total < 1e-3) return [minB, 0];
+      let bestB = minB, bestOff = 0, bestRatio = 1e9;
+      for (let b = maxB; b >= minB; b--) {
+        for (let off = 0; off < b; off++) {
+          let interior = 0;
+          for (let i = 0; i < jumps.length; i++) {
+            if (((i + 1) % b) !== off) interior += jumps[i];
+          }
+          const ratio = interior / total;
+          if (ratio < 1e-3) return [b, off];
+          if (ratio < bestRatio) { bestRatio = ratio; bestB = b; bestOff = off; }
+        }
+      }
+      return [bestB, bestOff];
+    }
+
+    function runDepixLab() {
+      const rawText = (document.getElementById("depix-text").value || "ACCT-4910-Z8").toUpperCase().replace(/[^A-Z0-9-]/g, "");
+      const text = rawText.length ? rawText : "ACCT-4910-Z8";
+      const b = parseInt(document.getElementById("depix-block").value, 10);
+      const ox = parseInt(document.getElementById("depix-ox").value, 10) % b;
+      const oy = parseInt(document.getElementById("depix-oy").value, 10) % b;
+
+      const cOrig = document.getElementById("depix-orig");
+      const cPix = document.getElementById("depix-pixelated");
+      const cRec = document.getElementById("depix-recovered");
+      const { w, h, adv, padX, padY } = renderMonoStrip(text, cOrig);
+      cPix.width = w; cPix.height = h;
+
+      const origRGBA = cOrig.getContext("2d").getImageData(0, 0, w, h).data;
+      const ySpans = gridSpans(h, b, oy), xSpans = gridSpans(w, b, ox);
+      const pixGray = new Float64Array(w * h);
+      const pixRGBA = new Uint8ClampedArray(w * h * 4);
+
+      for (const [y0, y1] of ySpans) {
+        for (const [x0, x1] of xSpans) {
+          let sum = 0, cnt = 0;
+          for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { sum += origRGBA[(y * w + x) * 4]; cnt++; }
+          const v = Math.round(sum / cnt);
+          for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+            const p = y * w + x;
+            pixGray[p] = v;
+            pixRGBA[p*4] = v; pixRGBA[p*4+1] = v; pixRGBA[p*4+2] = v; pixRGBA[p*4+3] = 255;
+          }
+        }
+      }
+      cPix.getContext("2d").putImageData(new ImageData(pixRGBA, w, h), 0, 0);
+
+      // Blind grid detection
+      const colJ = new Float64Array(w - 1), rowJ = new Float64Array(h - 1);
+      for (let x = 0; x < w - 1; x++) {
+        let s = 0; for (let y = 0; y < h; y++) s += Math.abs(pixGray[y*w + x + 1] - pixGray[y*w + x]);
+        colJ[x] = s / h;
+      }
+      for (let y = 0; y < h - 1; y++) {
+        let s = 0; for (let x = 0; x < w; x++) s += Math.abs(pixGray[(y+1)*w + x] - pixGray[y*w + x]);
+        rowJ[y] = s / w;
+      }
+      const [detBx, detOx] = bestAxisPeriod(colJ, 3, 16);
+      const [detBy, detOy] = bestAxisPeriod(rowJ, 3, 16);
+      const detB = detBx;
+
+      const dySpans = gridSpans(h, detB, detOx ? detOy : detOy);
+      const dxSpans = gridSpans(w, detB, detOx);
+      const nBy = dySpans.length, nBx = dxSpans.length;
+      const obsBlk = new Float64Array(nBy * nBx);
+      for (let yi = 0; yi < nBy; yi++) {
+        const [y0, y1] = dySpans[yi];
+        for (let xi = 0; xi < nBx; xi++) {
+          const [x0, x1] = dxSpans[xi];
+          let s = 0, cnt = 0;
+          for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { s += (255 - pixGray[y*w + x]) / 255; cnt++; }
+          obsBlk[yi * nBx + xi] = s / cnt;
+        }
+      }
+
+      // Build linear glyph block patches
+      const off = document.createElement("canvas");
+      const octx = off.getContext("2d");
+      const nChars = text.length;
+      const posRanges = [], posPatches = [], posMeans = [];
+      for (let p = 0; p < nChars; p++) {
+        const xCh = padX + p * adv;
+        let bx0 = 0; while (bx0 < nBx && dxSpans[bx0][1] <= xCh - 2) bx0++;
+        let bx1 = bx0; while (bx1 < nBx && dxSpans[bx1][0] < xCh + adv + 2) bx1++;
+        posRanges.push([bx0, bx1]);
+        const px0 = dxSpans[bx0][0], px1 = dxSpans[bx1 - 1][1], pw = px1 - px0;
+        const bw = bx1 - bx0;
+        off.width = pw; off.height = h;
+        const patches = [], meanBlk = new Float64Array(nBy * bw);
+        for (let c = 0; c < CHARSET.length; c++) {
+          octx.fillStyle = "#ffffff"; octx.fillRect(0, 0, pw, h);
+          octx.fillStyle = "#000000"; octx.font = MONO_FONT_CSS; octx.textBaseline = "top";
+          octx.fillText(CHARSET[c], xCh - px0, padY);
+          const gd = octx.getImageData(0, 0, pw, h).data;
+          const blk = new Float64Array(nBy * bw);
+          for (let yi = 0; yi < nBy; yi++) {
+            const [y0, y1] = dySpans[yi];
+            for (let rxi = 0; rxi < bw; rxi++) {
+              const [sx0, sx1] = dxSpans[bx0 + rxi];
+              let s = 0, cnt = 0;
+              for (let y = y0; y < y1; y++) for (let x = sx0; x < sx1; x++) { s += (255 - gd[(y * pw + (x - px0)) * 4]) / 255; cnt++; }
+              const v = s / cnt;
+              blk[yi * bw + rxi] = v;
+              meanBlk[yi * bw + rxi] += v;
+            }
+          }
+          patches.push(blk);
+        }
+        for (let i = 0; i < meanBlk.length; i++) meanBlk[i] /= CHARSET.length;
+        posPatches.push(patches); posMeans.push(meanBlk);
+      }
+
+      let beam = [{ mse: 0, str: "", blk: new Float64Array(nBy * nBx) }];
+      for (let p = 0; p < nChars; p++) {
+        const [bx0, bx1] = posRanges[p];
+        const bw = bx1 - bx0;
+        const evalBx = (p === nChars - 1) ? nBx : bx1;
+        const fut = new Float64Array(nBy * evalBx);
+        if (p + 1 < nChars) {
+          const [fbx0, fbx1] = posRanges[p + 1];
+          const fbw = fbx1 - fbx0;
+          if (fbx0 < evalBx) {
+            const clip = Math.min(fbx1, evalBx);
+            for (let yi = 0; yi < nBy; yi++) for (let xi = fbx0; xi < clip; xi++) fut[yi * evalBx + xi] += posMeans[p + 1][yi * fbw + (xi - fbx0)];
+          }
+        }
+        const cand = [];
+        for (const st of beam) {
+          for (let ci = 0; ci < CHARSET.length; ci++) {
+            const pat = posPatches[p][ci];
+            let sse = 0;
+            for (let yi = 0; yi < nBy; yi++) {
+              for (let xi = 0; xi < evalBx; xi++) {
+                let pred = st.blk[yi * nBx + xi] + fut[yi * evalBx + xi];
+                if (xi >= bx0 && xi < bx1) pred += pat[yi * bw + (xi - bx0)];
+                const d = pred - obsBlk[yi * nBx + xi];
+                sse += d * d;
+              }
+            }
+            cand.push({ mse: sse / (nBy * evalBx), str: st.str + CHARSET[ci], prev: st.blk, ci });
+          }
+        }
+        cand.sort((a, b) => a.mse - b.mse);
+        beam = cand.slice(0, 12).map(c => {
+          const nb = new Float64Array(c.prev);
+          const pat = posPatches[p][c.ci];
+          for (let yi = 0; yi < nBy; yi++) for (let rxi = 0; rxi < bw; rxi++) nb[yi * nBx + bx0 + rxi] += pat[yi * bw + rxi];
+          return { mse: c.mse, str: c.str, blk: nb };
+        });
+      }
+
+      const predStr = beam[0].str;
+      renderMonoStrip(predStr, cRec);
+      let hits = 0;
+      for (let i = 0; i < text.length; i++) if (predStr[i] === text[i]) hits++;
+      const acc = (hits / text.length) * 100;
+
+      document.getElementById("depix-grid-tag").textContent = `Detected: b=${detB}, (${detOx},${detOy})`;
+      document.getElementById("depix-acc-tag").textContent = `Accuracy: ${acc.toFixed(1)}%`;
+      setPills("depix-metrics", [
+        { text: `Truth: ${text}` },
+        { text: `Decoded: ${predStr}`, cls: acc === 100 ? "good" : "bad" },
+        { text: `Blind Grid: b=${detB} (true ${b}), phase=(${detOx},${detOy})` },
+        { text: `Char Accuracy: ${acc.toFixed(1)}%`, cls: acc >= 90 ? "good" : "bad" },
+      ]);
+    }
+
+    // =========================================================================
+    // TAB 3A: ALPHA HIGHLIGHTER STRETCH
+    // =========================================================================
+    function runHighlighterLab() {
+      const secret = document.getElementById("hl-text").value || "PASS-9914-ALPHA";
+      const alphaPct = parseFloat(document.getElementById("hl-alpha").value);
+      const alpha = alphaPct / 100.0;
+
+      const cOrig = document.getElementById("hl-orig");
+      const cMask = document.getElementById("hl-masked");
+      const cRec = document.getElementById("hl-recovered");
+      const w = cOrig.width, h = cOrig.height;
+
+      const ctxO = cOrig.getContext("2d");
+      ctxO.fillStyle = "#fcfcfd"; ctxO.fillRect(0, 0, w, h);
+      ctxO.fillStyle = "#12161c"; ctxO.font = "bold 24px 'DejaVu Sans Mono', monospace";
+      ctxO.textBaseline = "top";
+      const prefix = "Secret: ";
+      ctxO.fillText(prefix + secret, 20, 34);
+
+      const xStart = Math.floor(20 + ctxO.measureText(prefix).width - 4);
+      const xEnd = Math.min(w - 10, Math.ceil(20 + ctxO.measureText(prefix + secret).width + 6));
+      const yStart = 28, yEnd = 70;
+
+      const origImg = ctxO.getImageData(0, 0, w, h);
+      const maskData = new Uint8ClampedArray(origImg.data);
+      for (let y = yStart; y < yEnd; y++) {
+        for (let x = xStart; x < xEnd; x++) {
+          const i = (y * w + x) * 4;
+          for (let c = 0; c < 3; c++) maskData[i + c] = Math.round((1 - alpha) * origImg.data[i + c]);
+        }
+      }
+      cMask.getContext("2d").putImageData(new ImageData(maskData, w, h), 0, 0);
+
+      // Recover via contrast stretch inside box
+      let minV = 255, maxV = 0;
+      for (let y = yStart; y < yEnd; y++) for (let x = xStart; x < xEnd; x++) {
+        const v = maskData[(y * w + x) * 4];
+        if (v < minV) minV = v;
+        if (v > maxV) maxV = v;
+      }
+      const delta = maxV - minV;
+      const recData = new Uint8ClampedArray(maskData);
+      if (delta > 0) {
+        for (let y = yStart; y < yEnd; y++) for (let x = xStart; x < xEnd; x++) {
+          const i = (y * w + x) * 4;
+          const v = Math.round(((maskData[i] - minV) / delta) * 255);
+          recData[i] = v; recData[i+1] = v; recData[i+2] = v;
+        }
+      }
+      cRec.getContext("2d").putImageData(new ImageData(recData, w, h), 0, 0);
+
+      document.getElementById("hl-delta-tag").textContent = `Δ = ${delta} levels`;
+      document.getElementById("hl-status-tag").textContent = delta > 0 ? "RECOVERABLE" : "DESTROYED";
+      setPills("hl-metrics", [
+        { text: `Opacity α = ${alphaPct.toFixed(1)}%` },
+        { text: `Surviving 8-bit Δ = ${delta} levels`, cls: delta > 0 ? "bad" : "good" },
+        { text: delta > 0 ? "Verdict: Vulnerable to Histogram Stretch" : "Verdict: Safe (0 Levels Survive)", cls: delta > 0 ? "bad" : "good" },
+      ]);
+    }
+
+    // =========================================================================
+    // TAB 3B: FLATTENED BLACK-BOX PROPORTIONAL FONT WIDTH ORACLE
+    // =========================================================================
+    const FIRSTS = ["Aarav","Elena","Liam","Maya","Noah","Priya","Oliver","Sophia","Ethan","Riya","Lucas","Nadia"];
+    const LASTS = ["Vance","Patel","Mercer","Kulkarni","Sterling","Iyer","Bennett","Rao","Thorne","Delgado"];
+    const DIRECTORY = [];
+    for (const f of FIRSTS) for (const l of LASTS) DIRECTORY.push(`${f} ${l}`);
+
+    const oracleSel = document.getElementById("oracle-target");
+    DIRECTORY.forEach((n, idx) => {
+      const opt = document.createElement("option");
+      opt.value = n; opt.textContent = n;
+      if (n === "Victor Delgado" || idx === 19) opt.selected = true;
+      oracleSel.appendChild(opt);
+    });
+
+    function measureAnchorGapOnCanvas(textLine, bx0, bx1, fontCss, x0, y0, w, h) {
+      const off = document.createElement("canvas");
+      off.width = w; off.height = h;
+      const ctx = off.getContext("2d");
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "#000000"; ctx.font = fontCss; ctx.textBaseline = "top";
+      ctx.fillText(textLine, x0, y0);
+      const data = ctx.getImageData(0, 0, w, h).data;
+      let leftAnchor = bx0, rightAnchor = bx1;
+      for (let x = bx0 - 1; x >= 0; x--) {
+        let has = false;
+        for (let y = y0 - 2; y < y0 + 26; y++) if (data[(y * w + x) * 4] < 200) { has = true; break; }
+        if (has) { leftAnchor = x; break; }
+      }
+      for (let x = bx1; x < w; x++) {
+        let has = false;
+        for (let y = y0 - 2; y < y0 + 26; y++) if (data[(y * w + x) * 4] < 200) { has = true; break; }
+        if (has) { rightAnchor = x; break; }
+      }
+      return rightAnchor - leftAnchor;
+    }
+
+    function runWidthOracle() {
+      const target = oracleSel.value;
+      const mode = document.getElementById("oracle-mode").value;
+      const tol = parseInt(document.getElementById("oracle-tol").value, 10);
+      const canvas = document.getElementById("oracle-canvas");
+      const w = canvas.width, h = canvas.height;
+      const ctx = canvas.getContext("2d");
+      const fontCss = "19px 'Liberation Sans', Arial, sans-serif";
+      const prefix = "Disbursement approved for ";
+      const suffix = " under audit ref #4092.";
+      const x0 = 20, y0 = 36;
+
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "#000000"; ctx.font = fontCss; ctx.textBaseline = "top";
+
+      let bx0, bx1;
+      const preW = ctx.measureText(prefix).width;
+      if (mode === "tight") {
+        ctx.fillText(prefix + target + suffix, x0, y0);
+        const preSecW = ctx.measureText(prefix + target).width;
+        bx0 = Math.floor(x0 + preW) - 1;
+        bx1 = Math.ceil(x0 + preSecW) + 1;
+        ctx.fillStyle = "#000000";
+        ctx.fillRect(bx0, y0 - 3, bx1 - bx0, 26);
+      } else {
+        const fixedBarW = 240;
+        ctx.fillText(prefix, x0, y0);
+        bx0 = Math.round(x0 + preW);
+        bx1 = bx0 + fixedBarW;
+        ctx.fillStyle = "#000000";
+        ctx.fillRect(bx0, y0 - 3, fixedBarW, 26);
+        ctx.fillText(suffix, bx1 + 2, y0);
+      }
+
+      // Measure ONLY from the flattened pixels on canvas
+      const img = ctx.getImageData(0, 0, w, h).data;
+      let detBx0 = w, detBx1 = 0;
+      for (let x = 0; x < w; x++) {
+        let blk = 0;
+        for (let y = 0; y < h; y++) if (img[(y * w + x) * 4] < 5) blk++;
+        if (blk >= 20) { if (x < detBx0) detBx0 = x; if (x + 1 > detBx1) detBx1 = x + 1; }
+      }
+      let leftA = detBx0, rightA = detBx1;
+      for (let x = detBx0 - 1; x >= 0; x--) {
+        let has = false; for (let y = y0 - 2; y < y0 + 26; y++) if (img[(y * w + x) * 4] < 200) { has = true; break; }
+        if (has) { leftA = x; break; }
+      }
+      for (let x = detBx1; x < w; x++) {
+        let has = false; for (let y = y0 - 2; y < y0 + 26; y++) if (img[(y * w + x) * 4] < 200) { has = true; break; }
+        if (has) { rightA = x; break; }
+      }
+      const obsGap = rightA - leftA;
+
+      let matches = [];
+      let fitCount = 0;
+      for (const cand of DIRECTORY) {
+        const cPreSec = ctx.measureText(prefix + cand).width;
+        const cBx0 = Math.floor(x0 + preW) - 1;
+        const cBx1 = Math.ceil(x0 + cPreSec) + 1;
+        const approxW = cBx1 - cBx0;
+        if (approxW <= (detBx1 - detBx0) + tol + 6) fitCount++;
+        if (Math.abs(approxW - (detBx1 - detBx0)) > tol + 16) continue;
+        const g = measureAnchorGapOnCanvas(prefix + cand + suffix, cBx0, cBx1, fontCss, x0, y0, w, h);
+        if (Math.abs(g - obsGap) <= tol) matches.push(cand);
+      }
+
+      let isFixedSafe = false;
+      if (matches.length === 0 && fitCount === DIRECTORY.length) {
+        matches = [...DIRECTORY];
+        isFixedSafe = true;
+      }
+
+      const initBits = Math.log2(DIRECTORY.length);
+      const remBits = matches.length > 0 ? Math.log2(matches.length) : 0;
+      const leaked = Math.max(0, initBits - remBits);
+      const redPct = ((1 - matches.length / DIRECTORY.length) * 100).toFixed(1);
+
+      document.getElementById("oracle-gap-tag").textContent = `Anchor Gap: ${obsGap}px (box=${detBx1 - detBx0}px)`;
+      document.getElementById("oracle-ent-tag").textContent = `Leaked: ${leaked.toFixed(2)} / ${initBits.toFixed(2)} bits`;
+      document.getElementById("oracle-summary").innerHTML =
+        `Target: <b>${target}</b> | Matches: <b>${matches.length} / ${DIRECTORY.length}</b> (${redPct}% eliminated) | Fixed-Safe: <b>${isFixedSafe}</b>`;
+      document.getElementById("oracle-matches").textContent = matches.join(", ");
+    }
+
+    // =========================================================================
+    // TAB 4: ACROPALYPSE (CVE-2023-21036) PURE-JS DEFLATE RESYNC LAB
+    // =========================================================================
+    const CRC_TABLE = (() => {
+      const t = new Uint32Array(256);
+      for (let n = 0; n < 256; n++) {
+        let c = n;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        t[n] = c >>> 0;
+      }
+      return t;
+    })();
+    function crc32(bytes) {
+      let c = 0xffffffff;
+      for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+      return (c ^ 0xffffffff) >>> 0;
+    }
+    function adler32(bytes) {
+      let s1 = 1, s2 = 0;
+      for (let i = 0; i < bytes.length; i++) {
+        s1 = (s1 + bytes[i]) % 65521;
+        s2 = (s2 + s1) % 65521;
+      }
+      return ((s2 << 16) | s1) >>> 0;
+    }
+    function u32be(v) { return [(v >>> 24) & 255, (v >>> 16) & 255, (v >>> 8) & 255, v & 255]; }
+    function makeChunk(typeStr, data) {
+      const t = [typeStr.charCodeAt(0), typeStr.charCodeAt(1), typeStr.charCodeAt(2), typeStr.charCodeAt(3)];
+      const body = new Uint8Array(4 + data.length);
+      body.set(t, 0); body.set(data, 4);
+      const out = new Uint8Array(12 + data.length);
+      out.set(u32be(data.length), 0);
+      out.set(body, 4);
+      out.set(u32be(crc32(body)), 8 + data.length);
+      return out;
+    }
+
+    async function deflateZlib(rawBytes) {
+      if (typeof CompressionStream !== "undefined") {
+        const cs = new CompressionStream("deflate");
+        const writer = cs.writable.getWriter();
+        writer.write(rawBytes);
+        writer.close();
+        const ab = await new Response(cs.readable).arrayBuffer();
+        return new Uint8Array(ab);
+      }
+      // Fallback stored zlib stream if CompressionStream is unavailable
+      const parts = [new Uint8Array([0x78, 0x01])];
+      for (let off = 0; off < rawBytes.length; off += 65535) {
+        const end = Math.min(rawBytes.length, off + 65535);
+        const len = end - off;
+        const bfinal = end === rawBytes.length ? 1 : 0;
+        const hdr = new Uint8Array([bfinal, len & 255, (len >>> 8) & 255, (~len) & 255, ((~len) >>> 8) & 255]);
+        parts.push(hdr, rawBytes.subarray(off, end));
+      }
+      parts.push(new Uint8Array(u32be(adler32(rawBytes))));
+      const tot = parts.reduce((a, b) => a + b.length, 0);
+      const res = new Uint8Array(tot);
+      let pos = 0;
+      for (const p of parts) { res.set(p, pos); pos += p.length; }
+      return res;
+    }
+
+    async function encodeCanvasToPNG(canvas, idatChunkSize = 24576) {
+      const w = canvas.width, h = canvas.height;
+      const rgba = canvas.getContext("2d").getImageData(0, 0, w, h).data;
+      const stride = 1 + w * 3;
+      const scan = new Uint8Array(h * stride);
+      // PNG Sub filter (type 1) or None filter (type 0) — None makes mid-stream recovery crisp without vertical drift
+      for (let y = 0; y < h; y++) {
+        const rowOut = y * stride;
+        scan[rowOut] = 0; // Filter 0 (None)
+        for (let x = 0; x < w; x++) {
+          const si = (y * w + x) * 4, di = rowOut + 1 + x * 3;
+          scan[di] = rgba[si]; scan[di + 1] = rgba[si + 1]; scan[di + 2] = rgba[si + 2];
+        }
+      }
+      const zBytes = await deflateZlib(scan);
+      const ihdrData = new Uint8Array([...u32be(w), ...u32be(h), 8, 2, 0, 0, 0]);
+      const chunks = [
+        new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]),
+        makeChunk("IHDR", ihdrData),
+      ];
+      for (let off = 0; off < zBytes.length; off += idatChunkSize) {
+        chunks.push(makeChunk("IDAT", zBytes.subarray(off, Math.min(zBytes.length, off + idatChunkSize))));
+      }
+      chunks.push(makeChunk("IEND", new Uint8Array(0)));
+      const tot = chunks.reduce((a, b) => a + b.length, 0);
+      const png = new Uint8Array(tot);
+      let pos = 0;
+      for (const c of chunks) { png.set(c, pos); pos += c.length; }
+      return png;
+    }
+
+    // Pure-JS RFC 1951 Raw-DEFLATE Inflater with Pre-filled 32 KiB 0x80 LZ77 Window
+    const LEN_BASE = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258];
+    const LEN_EXT  = [0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+    const DIST_BASE = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577];
+    const DIST_EXT  = [0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+    const CL_ORDER = [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+
+    function buildHuffTree(lengths) {
+      let maxLen = 0;
+      for (let i = 0; i < lengths.length; i++) if (lengths[i] > maxLen) maxLen = lengths[i];
+      if (maxLen === 0) return null;
+      const blCount = new Int32Array(maxLen + 1);
+      for (let i = 0; i < lengths.length; i++) if (lengths[i] > 0) blCount[lengths[i]]++;
+      const nextCode = new Int32Array(maxLen + 1);
+      let code = 0;
+      for (let bits = 1; bits <= maxLen; bits++) {
+        code = (code + blCount[bits - 1]) << 1;
+        nextCode[bits] = code;
+      }
+      // Fast bit-reversed lookup or direct tree: node array [left, right, sym]
+      const tree = { l: null, r: null, sym: -1 };
+      for (let n = 0; n < lengths.length; n++) {
+        const len = lengths[n];
+        if (len === 0) continue;
+        const c = nextCode[len]++;
+        let node = tree;
+        for (let b = len - 1; b >= 0; b--) {
+          const bit = (c >>> b) & 1;
+          if (bit === 0) { if (!node.l) node.l = { l: null, r: null, sym: -1 }; node = node.l; }
+          else           { if (!node.r) node.r = { l: null, r: null, sym: -1 }; node = node.r; }
+        }
+        if (node.sym !== -1) return null;
+        node.sym = n;
+      }
+      return tree;
+    }
+
+    const FIXED_LIT = (() => {
+      const len = new Int32Array(288);
+      for (let i = 0; i <= 143; i++) len[i] = 8;
+      for (let i = 144; i <= 255; i++) len[i] = 9;
+      for (let i = 256; i <= 279; i++) len[i] = 7;
+      for (let i = 280; i <= 287; i++) len[i] = 8;
+      return buildHuffTree(len);
+    })();
+    const FIXED_DIST = (() => {
+      const len = new Int32Array(32).fill(5);
+      return buildHuffTree(len);
+    })();
+
+    function tryInflateRawFromBit(stream, startBitPos, maxOut) {
+      let bitPos = startBitPos;
+      const totalBits = stream.length * 8;
+      const out = [];
+
+      function readBits(n) {
+        if (bitPos + n > totalBits) return -1;
+        let v = 0;
+        for (let i = 0; i < n; i++) {
+          const b = (stream[bitPos >>> 3] >>> (bitPos & 7)) & 1;
+          v |= (b << i);
+          bitPos++;
+        }
+        return v;
+      }
+
+      function readSym(tree) {
+        let node = tree;
+        while (node && node.sym === -1) {
+          if (bitPos >= totalBits) return -1;
+          const b = (stream[bitPos >>> 3] >>> (bitPos & 7)) & 1;
+          bitPos++;
+          node = b === 0 ? node.l : node.r;
+        }
+        return node ? node.sym : -1;
+      }
+
+      while (true) {
+        const bfinal = readBits(1);
+        const btype = readBits(2);
+        if (bfinal < 0 || btype < 0 || btype === 3) return null;
+
+        if (btype === 0) {
+          bitPos = (bitPos + 7) & ~7;
+          const lo = readBits(16), nlen = readBits(16);
+          if (lo < 0 || nlen < 0 || ((lo ^ 0xffff) !== nlen)) return null;
+          if (bitPos + lo * 8 > totalBits || out.length + lo > maxOut) return null;
+          const byteAt = bitPos >>> 3;
+          for (let i = 0; i < lo; i++) out.push(stream[byteAt + i]);
+          bitPos += lo * 8;
+        } else {
+          let litTree = FIXED_LIT, distTree = FIXED_DIST;
+          if (btype === 2) {
+            const hlit = readBits(5) + 257;
+            const hdist = readBits(5) + 1;
+            const hclen = readBits(4) + 4;
+            if (hlit < 257 || hlit > 286 || hdist > 30 || hclen < 4) return null;
+            const clLens = new Int32Array(19);
+            for (let i = 0; i < hclen; i++) {
+              const v = readBits(3);
+              if (v < 0) return null;
+              clLens[CL_ORDER[i]] = v;
+            }
+            const clTree = buildHuffTree(clLens);
+            if (!clTree) return null;
+            const allLens = new Int32Array(hlit + hdist);
+            let idx = 0;
+            while (idx < allLens.length) {
+              const s = readSym(clTree);
+              if (s < 0) return null;
+              if (s < 16) { allLens[idx++] = s; }
+              else {
+                let rep = 0, val = 0;
+                if (s === 16) { if (idx === 0) return null; val = allLens[idx - 1]; rep = 3 + readBits(2); }
+                else if (s === 17) { rep = 3 + readBits(3); }
+                else { rep = 11 + readBits(7); }
+                if (rep < 0 || idx + rep > allLens.length) return null;
+                while (rep--) allLens[idx++] = val;
+              }
+            }
+            litTree = buildHuffTree(allLens.subarray(0, hlit));
+            distTree = buildHuffTree(allLens.subarray(hlit));
+            if (!litTree) return null;
+          }
+
+          while (true) {
+            const sym = readSym(litTree);
+            if (sym < 0) return null;
+            if (sym < 256) {
+              out.push(sym);
+              if (out.length > maxOut) return null;
+            } else if (sym === 256) {
+              break;
+            } else {
+              const lIdx = sym - 257;
+              if (lIdx >= LEN_BASE.length) return null;
+              const extL = LEN_EXT[lIdx] ? readBits(LEN_EXT[lIdx]) : 0;
+              if (extL < 0) return null;
+              const length = LEN_BASE[lIdx] + extL;
+
+              if (!distTree) return null;
+              const dSym = readSym(distTree);
+              if (dSym < 0 || dSym >= DIST_BASE.length) return null;
+              const extD = DIST_EXT[dSym] ? readBits(DIST_EXT[dSym]) : 0;
+              if (extD < 0) return null;
+              const dist = DIST_BASE[dSym] + extD;
+              if (dist > 32768 || out.length + length > maxOut) return null;
+              for (let k = 0; k < length; k++) {
+                const srcIdx = out.length - dist;
+                out.push(srcIdx >= 0 ? out[srcIdx] : 128);
+              }
+            }
+          }
+        }
+        if (bfinal === 1) {
+          const endByte = (bitPos + 7) >>> 3;
+          const remaining = stream.length - endByte;
+          if (remaining < 4 || remaining > 28 || out.length < 1024) return null;
+          return { data: new Uint8Array(out), bitPos: startBitPos, endByte };
+        }
+      }
+    }
+
+    function parsePngAuditJS(bytes) {
+      if (bytes.length < 8 || bytes[0] !== 137 || bytes[1] !== 80) return { valid: false };
+      let pos = 8, iendEnd = -1, ihdr = null;
+      const chunks = [];
+      while (pos + 12 <= bytes.length) {
+        const clen = ((bytes[pos] << 24) | (bytes[pos+1] << 16) | (bytes[pos+2] << 8) | bytes[pos+3]) >>> 0;
+        const ctype = String.fromCharCode(bytes[pos+4], bytes[pos+5], bytes[pos+6], bytes[pos+7]);
+        const cend = pos + 12 + clen;
+        if (cend > bytes.length) break;
+        chunks.push({ type: ctype, offset: pos, length: clen, end: cend });
+        if (ctype === "IHDR" && clen >= 13) {
+          const w = ((bytes[pos+8] << 24) | (bytes[pos+9] << 16) | (bytes[pos+10] << 8) | bytes[pos+11]) >>> 0;
+          const h = ((bytes[pos+12] << 24) | (bytes[pos+13] << 16) | (bytes[pos+14] << 8) | bytes[pos+15]) >>> 0;
+          ihdr = { w, h };
+        }
+        if (ctype === "IEND") { iendEnd = cend; break; }
+        pos = cend;
+      }
+      if (iendEnd < 0 || !ihdr) return { valid: false };
+      return { valid: true, ihdr, iendEnd, trailingBytes: bytes.length - iendEnd, chunks };
+    }
+
+    function extractTrailingDeflateJS(trailer) {
+      const intact = [];
+      let idx = 0;
+      while (idx <= trailer.length - 12) {
+        if (trailer[idx+4] === 73 && trailer[idx+5] === 68 && trailer[idx+6] === 65 && trailer[idx+7] === 84) {
+          const clen = ((trailer[idx] << 24) | (trailer[idx+1] << 16) | (trailer[idx+2] << 8) | trailer[idx+3]) >>> 0;
+          const cend = idx + 12 + clen;
+          if (cend <= trailer.length) {
+            const payload = trailer.subarray(idx + 8, idx + 8 + clen);
+            const expCrc = ((trailer[idx+8+clen] << 24) | (trailer[idx+9+clen] << 16) | (trailer[idx+10+clen] << 8) | trailer[idx+11+clen]) >>> 0;
+            const typeAndData = trailer.subarray(idx + 4, idx + 8 + clen);
+            if (crc32(typeAndData) === expCrc) {
+              intact.push({ start: idx, end: cend, payload });
+              idx = cend;
+              continue;
+            }
+          }
+        }
+        idx++;
+      }
+      const streams = [];
+      if (intact.length) {
+        const splitTail = intact[0].start >= 4 ? trailer.subarray(0, intact[0].start - 4) : new Uint8Array(0);
+        const totIntact = intact.reduce((a, b) => a + b.payload.length, 0);
+        if (splitTail.length) {
+          const comb = new Uint8Array(splitTail.length + totIntact);
+          comb.set(splitTail, 0);
+          let p = splitTail.length;
+          for (const it of intact) { comb.set(it.payload, p); p += it.payload.length; }
+          streams.push(comb);
+        }
+        const onlyIntact = new Uint8Array(totIntact);
+        let p = 0;
+        for (const it of intact) { onlyIntact.set(it.payload, p); p += it.payload.length; }
+        streams.push(onlyIntact);
+      } else if (trailer.length > 16) {
+        streams.push(trailer.subarray(0, trailer.length - 16));
+      }
+      return streams;
+    }
+
+    function drawAcropalypseScene(canvas, secretCode) {
+      const w = canvas.width, h = canvas.height;
+      const ctx = canvas.getContext("2d");
+      // Textured background ensures multi-block DEFLATE across the screenshot
+      const img = ctx.createImageData(w, h);
+      const d = img.data;
+      let seed = 42;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          seed = (seed * 1664525 + 1013904223) >>> 0;
+          const n = ((seed >>> 24) % 13) - 6;
+          const i = (y * w + x) * 4;
+          d[i] = Math.min(255, Math.max(0, 232 + n + ((x * 3 + y * 5) % 7)));
+          d[i+1] = Math.min(255, Math.max(0, 236 + n + ((x * 5 + y * 2) % 7)));
+          d[i+2] = Math.min(255, Math.max(0, 242 + n + ((x * 2 + y * 7) % 7)));
+          d[i+3] = 255;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+
+      ctx.fillStyle = "#161e2e"; ctx.fillRect(0, 0, w, 42);
+      ctx.fillStyle = "#f1f5f9"; ctx.font = "bold 15px sans-serif";
+      ctx.fillText("SYNTHETIC WORKSPACE DASHBOARD (PUBLIC TOP)", 14, 26);
+
+      ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1.5;
+      ctx.fillRect(16, 56, w - 32, 28); ctx.strokeRect(16, 56, w - 32, 28);
+      ctx.fillRect(16, 94, w - 32, 28); ctx.strokeRect(16, 94, w - 32, 28);
+      ctx.fillStyle = "#1e293b"; ctx.font = "13px sans-serif";
+      ctx.fillText("Build Status: PASSING | Region: local-sandbox", 26, 75);
+      ctx.fillText("Public Metrics: 1,420 req/min | p95: 18 ms", 26, 113);
+
+      // Confidential bottom block
+      ctx.fillStyle = "#121826"; ctx.fillRect(16, 190, w - 32, h - 208);
+      ctx.fillStyle = "#fbbf24"; ctx.font = "bold 13px sans-serif";
+      ctx.fillText("CONFIDENTIAL SYNTHETIC PAYLOAD (CROPPED REGION)", 30, 218);
+      ctx.fillStyle = "#f8fafc"; ctx.fillRect(28, 234, w - 56, 66);
+      ctx.fillStyle = "#0f172a"; ctx.font = "bold 28px 'DejaVu Sans Mono', monospace";
+      ctx.fillText(secretCode, 44, 276);
+      ctx.fillStyle = "#94a3b8"; ctx.font = "13px 'DejaVu Sans Mono', monospace";
+      ctx.fillText("REF: CVE-2023-21036 ACROPALYPSE DEMO", 30, 326);
+    }
+
+    let lastAcroVulnPNG = null, lastAcroCleanPNG = null;
+
+    async function runAcropalypseLab() {
+      const secret = document.getElementById("acro-secret").value || "TOKEN-9F4A-77C2";
+      const cropPct = parseInt(document.getElementById("acro-crop").value, 10);
+      const cOrig = document.getElementById("acro-orig");
+      const cCrop = document.getElementById("acro-cropped");
+      const cRec = document.getElementById("acro-recovered");
+      const w = cOrig.width, h = cOrig.height;
+      const cropH = Math.round(h * (cropPct / 100));
+      document.getElementById("acro-crop-val").textContent = `${cropPct}% (${cropH} px)`;
+
+      drawAcropalypseScene(cOrig, secret);
+      cCrop.width = w; cCrop.height = cropH;
+      cCrop.getContext("2d").drawImage(cOrig, 0, 0, w, cropH, 0, 0, w, cropH);
+
+      const origPNG = await encodeCanvasToPNG(cOrig, 24576);
+      const cropPNG = await encodeCanvasToPNG(cCrop, 24576);
+      const vulnPNG = new Uint8Array(origPNG.length);
+      vulnPNG.set(origPNG, 0);
+      vulnPNG.set(cropPNG, 0);
+
+      lastAcroVulnPNG = vulnPNG;
+      lastAcroCleanPNG = cropPNG;
+      document.getElementById("btn-dl-acro-vuln").disabled = false;
+      document.getElementById("btn-dl-acro-clean").disabled = false;
+
+      const audit = parsePngAuditJS(vulnPNG);
+      const trailer = vulnPNG.subarray(audit.iendEnd);
+      const streams = extractTrailingDeflateJS(trailer);
+      const stride = 1 + w * 3;
+      const totalUncomp = h * stride;
+
+      let bestTail = null, bestLoc = [0, 0];
+      for (const st of streams) {
+        const maxBits = (st.length - 6) * 8;
+        for (let bp = 0; bp < maxBits; bp++) {
+          const byteAt = bp >>> 3, shift = bp & 7;
+          const b0 = ((st[byteAt] >>> shift) | (st[byteAt + 1] << (8 - shift))) & 0x07;
+          if (b0 !== 2 && b0 !== 3 && b0 !== 4 && b0 !== 5) continue;
+          const hit = tryInflateRawFromBit(st, bp, totalUncomp);
+          if (hit) {
+            if (!bestTail || hit.data.length > bestTail.length) {
+              bestTail = hit.data;
+              bestLoc = [byteAt, shift];
+            }
+            break;
+          }
+        }
+      }
+
+      // Render recovered composite onto cRec
+      const recCtx = cRec.getContext("2d");
+      const recImg = recCtx.createImageData(w, h);
+      recImg.data.fill(128);
+      for (let i = 3; i < recImg.data.length; i += 4) recImg.data[i] = 255;
+
+      let recRows = 0, startRow = h;
+      if (bestTail) {
+        const rawBuf = new Uint8Array(totalUncomp).fill(128);
+        const startOff = totalUncomp - bestTail.length;
+        rawBuf.set(bestTail, startOff);
+        startRow = Math.ceil(startOff / stride);
+        recRows = Math.max(0, h - startRow);
+
+        for (let y = startRow; y < h; y++) {
+          const rOff = y * stride;
+          for (let x = 0; x < w; x++) {
+            const di = (y * w + x) * 4, si = rOff + 1 + x * 3;
+            recImg.data[di] = rawBuf[si]; recImg.data[di+1] = rawBuf[si+1]; recImg.data[di+2] = rawBuf[si+2]; recImg.data[di+3] = 255;
+          }
+        }
+      }
+      recCtx.putImageData(recImg, 0, 0);
+      recCtx.drawImage(cCrop, 0, 0);
+
+      // Update Chunk Bar
+      const cropPctBar = (cropPNG.length / vulnPNG.length) * 100;
+      const trailPctBar = 100 - cropPctBar;
+      document.getElementById("acro-chunk-bar").innerHTML =
+        `<div class="chunk-seg" style="width:${cropPctBar.toFixed(1)}%; background:#0f766e; color:#fff;">Valid Cropped PNG + IEND (${(cropPNG.length/1024).toFixed(1)} KB)</div>` +
+        `<div class="chunk-seg" style="width:${trailPctBar.toFixed(1)}%; background:#b91c1c; color:#fff;">Leaked Original IDAT Tail (${(audit.trailingBytes/1024).toFixed(1)} KB)</div>`;
+
+      const recPct = ((recRows / h) * 100).toFixed(1);
+      document.getElementById("acro-bytes-tag").textContent = `Total: ${vulnPNG.length}B | Leaked Tail: ${audit.trailingBytes}B`;
+      document.getElementById("acro-rec-tag").textContent = `Recovered: ${recRows}/${h} rows (${recPct}%)`;
+      setPills("acro-metrics", [
+        { text: `Original PNG: ${(origPNG.length / 1024).toFixed(1)} KB` },
+        { text: `Trailing Leak: ${audit.trailingBytes} bytes`, cls: "bad" },
+        { text: bestTail ? `Resync @ byte=${bestLoc[0]}, bit=${bestLoc[1]}` : "Resync: No secondary block", cls: bestTail ? "good" : "bad" },
+        { text: `Recovered Rows: ${recRows}/${h} (${recPct}%)`, cls: recRows > 0 ? "good" : "bad" },
+      ]);
+    }
+
+    function downloadBytes(bytes, filename, mime = "image/png") {
+      const blob = new Blob([bytes], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    document.getElementById("btn-dl-acro-vuln").addEventListener("click", () => lastAcroVulnPNG && downloadBytes(lastAcroVulnPNG, "vulnerable_acropalypse.png"));
+    document.getElementById("btn-dl-acro-clean").addEventListener("click", () => lastAcroCleanPNG && downloadBytes(lastAcroCleanPNG, "sanitized_clean.png"));
+
+    // =========================================================================
+    // TAB 5: REDACTION SAFETY AUDITOR & 1-CLICK SAFE EXPORT
+    // =========================================================================
+    let currentAuditCanvas = null, currentAuditBlob = null, detectedLeakBox = null;
+
+    function runClientPixelAndContainerAudit(bytes, canvas) {
+      const findings = [];
+      const audit = parsePngAuditJS(bytes);
+      if (audit.valid && audit.trailingBytes > 0) {
+        findings.push({ severity: "CRITICAL", code: "ACROPALYPSE_TRAILING_BYTES", detail: `${audit.trailingBytes} trailing bytes found after PNG IEND.` });
+      }
+      if (bytes[0] === 0xff && bytes[1] === 0xd8) {
+        for (let i = bytes.length - 2; i >= 0; i--) {
+          if (bytes[i] === 0xff && bytes[i + 1] === 0xd9) {
+            const tr = bytes.length - (i + 2);
+            if (tr > 0) findings.push({ severity: "CRITICAL", code: "JPEG_TRAILING_BYTES", detail: `${tr} trailing bytes after JPEG EOI.` });
+            break;
+          }
+        }
+      }
+
+      const w = canvas.width, h = canvas.height;
+      const ctx = canvas.getContext("2d");
+      const data = ctx.getImageData(0, 0, w, h).data;
+      detectedLeakBox = null;
+
+      // Dark box alpha check
+      const darkCols = [];
+      for (let x = 0; x < w; x++) {
+        let cnt = 0;
+        for (let y = 0; y < h; y++) {
+          const i = (y * w + x) * 4;
+          const lum = 0.299 * data[i] + 0.587 * data[i+1] + 0.114 * data[i+2];
+          if (lum < 70) cnt++;
+        }
+        if (cnt >= 14) darkCols.push(x);
+      }
+      if (darkCols.length >= 24) {
+        const runs = [];
+        let cur = [darkCols[0]];
+        for (let i = 1; i < darkCols.length; i++) {
+          if (darkCols[i] - darkCols[i - 1] <= 3) cur.push(darkCols[i]);
+          else { if (cur.length >= 24) runs.push(cur); cur = [darkCols[i]]; }
+        }
+        if (cur.length >= 24) runs.push(cur);
+
+        for (const run of runs) {
+          const bx0 = run[0], bx1 = run[run.length - 1] + 1;
+          const rows = [];
+          for (let y = 0; y < h; y++) {
+            let cnt = 0;
+            for (let x = bx0; x < bx1; x++) {
+              const i = (y * w + x) * 4;
+              if ((0.299 * data[i] + 0.587 * data[i+1] + 0.114 * data[i+2]) < 70) cnt++;
+            }
+            if (cnt > (bx1 - bx0) * 0.7) rows.push(y);
+          }
+          if (rows.length >= 12) {
+            const by0 = rows[0], by1 = rows[rows.length - 1] + 1;
+            let minV = 255, maxV = 0;
+            for (let y = by0; y < by1; y++) for (let x = bx0; x < bx1; x++) {
+              const v = data[(y * w + x) * 4];
+              if (v < minV) minV = v;
+              if (v > maxV) maxV = v;
+            }
+            const delta = maxV - minV;
+            detectedLeakBox = [bx0, by0, bx1, by1];
+            if (delta >= 1 && delta <= 55) {
+              findings.push({ severity: "HIGH", code: "ALPHA_HIGHLIGHTER_LEAK", detail: `Dark mask [${bx0},${by0},${bx1},${by1}] preserves ${delta} 8-bit contrast levels.` });
+            } else if (delta === 0 && (bx1 - bx0) < w * 0.5) {
+              findings.push({ severity: "INFO", code: "VARIABLE_WIDTH_MASK_BOX", detail: `Solid box width (${bx1 - bx0}px) may leak length under proportional fonts.` });
+            }
+          }
+        }
+      }
+
+      // Pixelation block periodicity check
+      if (w >= 32 && h >= 32) {
+        const colJ = new Float64Array(w - 1), rowJ = new Float64Array(h - 1);
+        for (let x = 0; x < w - 1; x++) {
+          let s = 0; for (let y = 0; y < h; y++) s += Math.abs(data[(y*w + x + 1)*4] - data[(y*w + x)*4]);
+          colJ[x] = s / h;
+        }
+        for (let y = 0; y < h - 1; y++) {
+          let s = 0; for (let x = 0; x < w; x++) s += Math.abs(data[((y+1)*w + x)*4] - data[(y*w + x)*4]);
+          rowJ[y] = s / w;
+        }
+        const [bx, ] = bestAxisPeriod(colJ, 4, 16);
+        const [by, ] = bestAxisPeriod(rowJ, 4, 16);
+        let totC = 0; for (let i = 0; i < colJ.length; i++) totC += colJ[i];
+        let hitC = false;
+        if (totC > 1) {
+          for (let ox = 0; ox < bx; ox++) {
+            let intr = 0; for (let i = 0; i < colJ.length; i++) if (((i + 1) % bx) !== ox) intr += colJ[i];
+            if (intr / totC < 1e-3) hitC = true;
+          }
+        }
+        if (hitC && bx === by) {
+          findings.push({ severity: "HIGH", code: "MOSAIC_PIXELATION_DETECTED", detail: `Detected ${bx}x${bx} deterministic mosaic grid.` });
+        }
+      }
+
+      renderAuditReport(findings, `${w}×${h} · ${bytes.length} bytes`);
+    }
+
+    function renderAuditReport(findings, metaText) {
+      const blocking = findings.filter(f => f.severity !== "INFO");
+      const pass = blocking.length === 0;
+      document.getElementById("audit-dim-tag").textContent = metaText;
+      document.getElementById("audit-badge-wrap").innerHTML =
+        `<span class="badge ${pass ? "badge-pass" : "badge-fail"}">${pass ? "PASS · SAFE" : "FAIL · VULNERABLE"}</span>`;
+      document.getElementById("btn-safe-export").disabled = !currentAuditCanvas;
+
+      const rep = document.getElementById("audit-report");
+      if (findings.length === 0) {
+        rep.innerHTML = `<strong style="color:var(--safe);">PASS:</strong> Zero redaction leaks, zero trailing container bytes, and zero mosaic grids detected.`;
+      } else {
+        rep.innerHTML = findings.map(f => `<div><b>[${f.severity}] ${f.code}</b>: ${f.detail}</div>`).join("");
+      }
+    }
+
+    async function auditCanvasFixture(srcCanvas, extraTrailingBytes = null) {
+      const cPrev = document.getElementById("audit-preview");
+      cPrev.width = srcCanvas.width; cPrev.height = srcCanvas.height;
+      cPrev.getContext("2d").drawImage(srcCanvas, 0, 0);
+      currentAuditCanvas = cPrev;
+      let png = await encodeCanvasToPNG(cPrev);
+      if (extraTrailingBytes) png = extraTrailingBytes;
+      currentAuditBlob = png;
+      runClientPixelAndContainerAudit(png, cPrev);
+    }
+
+    document.getElementById("btn-fix-hl").addEventListener("click", () => {
+      runHighlighterLab();
+      auditCanvasFixture(document.getElementById("hl-masked"));
+    });
+    document.getElementById("btn-fix-pix").addEventListener("click", () => {
+      runDepixLab();
+      auditCanvasFixture(document.getElementById("depix-pixelated"));
+    });
+    document.getElementById("btn-fix-acro").addEventListener("click", async () => {
+      await runAcropalypseLab();
+      if (lastAcroVulnPNG) auditCanvasFixture(document.getElementById("acro-cropped"), lastAcroVulnPNG);
+    });
+    document.getElementById("btn-safe-export").addEventListener("click", async () => {
+      if (!currentAuditCanvas) return;
+      const ctx = currentAuditCanvas.getContext("2d");
+      const w = currentAuditCanvas.width, h = currentAuditCanvas.height;
+      if (detectedLeakBox) {
+        const [, y0, , y1] = detectedLeakBox;
+        ctx.fillStyle = "#000000";
+        ctx.fillRect(0, Math.max(0, y0 - 6), w, Math.min(h, y1 + 6) - Math.max(0, y0 - 6));
+      }
+      const cleanPng = await encodeCanvasToPNG(currentAuditCanvas);
+      runClientPixelAndContainerAudit(cleanPng, currentAuditCanvas);
+      downloadBytes(cleanPng, "safely_redacted_clean.png");
+    });
+
+    document.getElementById("audit-file").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      if (file.name.toLowerCase().endsWith(".pdf")) {
+        try {
+          const fd = new FormData();
+          fd.append("file", file);
+          const res = await fetch("/api/audit/file", { method: "POST", body: fd });
+          if (!res.ok) throw new Error("Server PDF audit unavailable");
+          const json = await res.json();
+          const f = (json.findings || []).map(x => ({
+            severity: x.severity || "CRITICAL",
+            code: x.code,
+            detail: x.detail + (x.recovered_text ? ` (${x.recovered_text.join("; ")})` : "")
+          }));
+          renderAuditReport(f, `${file.name} · ${bytes.length} bytes`);
+        } catch {
+          renderAuditReport([{ severity: "INFO", code: "PDF_REQUIRES_SERVER", detail: "Start demo/server.py (`uvicorn server:app`) for live PDF content-stream auditing, or run `python3 auditor/redaction_audit.py`." }], file.name);
+        }
+        return;
+      }
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const cPrev = document.getElementById("audit-preview");
+        cPrev.width = img.width; cPrev.height = img.height;
+        cPrev.getContext("2d").drawImage(img, 0, 0);
+        currentAuditCanvas = cPrev;
+        runClientPixelAndContainerAudit(bytes, cPrev);
+        URL.revokeObjectURL(url);
+      };
+      img.src = url;
+    });
+
+    // =========================================================================
+    // EVENT BINDINGS & INITIAL EXECUTION
+    // =========================================================================
+    document.getElementById("swirl-strength").addEventListener("input", e => {
+      document.getElementById("swirl-strength-val").textContent = parseFloat(e.target.value).toFixed(1);
+    });
+    document.getElementById("blur-sigma").addEventListener("input", e => {
+      document.getElementById("blur-sigma-val").textContent = `${parseFloat(e.target.value).toFixed(1)} px`;
+    });
+    document.getElementById("depix-block").addEventListener("input", e => {
+      document.getElementById("depix-block-val").textContent = `${e.target.value} px`;
+    });
+    document.getElementById("depix-ox").addEventListener("input", e => {
+      document.getElementById("depix-ox-val").textContent = `${e.target.value} px`;
+    });
+    document.getElementById("depix-oy").addEventListener("input", e => {
+      document.getElementById("depix-oy-val").textContent = `${e.target.value} px`;
+    });
+    document.getElementById("hl-alpha").addEventListener("input", e => {
+      document.getElementById("hl-alpha-val").textContent = `${parseFloat(e.target.value).toFixed(1)}%`;
+    });
+    document.getElementById("oracle-tol").addEventListener("input", e => {
+      document.getElementById("oracle-tol-val").textContent = `±${e.target.value} px`;
+    });
+    document.getElementById("acro-crop").addEventListener("input", e => {
+      const pct = parseInt(e.target.value, 10);
+      document.getElementById("acro-crop-val").textContent = `${pct}% (${Math.round(360 * pct / 100)} px)`;
+    });
+
+    document.getElementById("btn-run-swirl").addEventListener("click", runSwirlLab);
+    document.getElementById("btn-run-blur").addEventListener("click", runBlurLab);
+    document.getElementById("btn-run-depix").addEventListener("click", runDepixLab);
+    document.getElementById("btn-run-hl").addEventListener("click", runHighlighterLab);
+    document.getElementById("btn-run-oracle").addEventListener("click", runWidthOracle);
+    document.getElementById("btn-rand-oracle").addEventListener("click", () => {
+      oracleSel.selectedIndex = Math.floor(Math.random() * DIRECTORY.length);
+      runWidthOracle();
+    });
+    document.getElementById("oracle-mode").addEventListener("change", runWidthOracle);
+    document.getElementById("btn-run-acro").addEventListener("click", runAcropalypseLab);
+
+    // Initialize all tabs cleanly on load
+    window.addEventListener("DOMContentLoaded", async () => {
+      runSwirlLab();
+      runBlurLab();
+      runDepixLab();
+      runHighlighterLab();
+      runWidthOracle();
+      await runAcropalypseLab();
+    });
+  </script>
+</body>
+</html>

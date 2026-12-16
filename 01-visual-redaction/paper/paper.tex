@@ -1,0 +1,269 @@
+\documentclass[10pt,twocolumn]{article}
+
+\usepackage[margin=0.68in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{xcolor}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=teal!60!black,
+  urlcolor=blue!60!black
+}
+
+\newtheorem{definition}{Definition}
+
+\title{\textbf{The Illusion of Visual Erasure: An Empirical Security Analysis of Image, Document, and Container Redaction Failures --- and a Formal Framework for Safe Redaction}}
+
+\author{
+  Aman Kumar (\texttt{@nighthawkk})\\
+  \textit{Independent Security Research}\\
+  \texttt{https://github.com/nighthawkk/nothing-is-safe}
+}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Visual redaction is routinely treated as an irreversible cryptographic erasure boundary: practitioners blur credentials, mosaic faces, paint translucent dark marker strokes, draw opaque rectangles in PDFs, or crop sensitive screen regions and publish the result. In reality, most widely deployed redaction workflows violate fundamental information-theoretic guarantees at one of three distinct layers: (1)~\emph{signal-preserving linear or bijective transforms} (polar swirl, Gaussian blur, mosaic pixelation), (2)~\emph{leaky overlay and metric channels} (unexcised PDF text streams, 8-bit alpha-blended highlighters, and proportional-font width oracles on 100\%-opaque flattened boxes), and (3)~\emph{container persistence bugs} (un-truncated trailing DEFLATE streams past PNG \texttt{IEND}, exemplified by \emph{aCropalypse} / CVE-2023-21036). We present a unified threat model and formal definition of $\epsilon$-irreversible visual redaction, construct reproducible synthetic proofs-of-concept for six distinct attack vectors, and measure exact recovery cliffs across parameter sweeps. Our experiments demonstrate blind swirl inversion exceeding 28.6~dB PSNR at $\theta=4.0$, 100\% character-level recovery of blurred monospace tokens up to $\sigma=5.0$~px and pixelated tokens up to $10\times 10$ blocks, $\ge 95.6\%$ binary text recovery from 99.8\%-opaque highlighters, 95.9\%--98.3\% candidate elimination via flattened black-box font-width leakage over a 500-identity directory, and multi-row scanline recovery from improperly truncated PNGs. Finally, we introduce a five-rule safe-redaction engineering standard and release an open-source automated pre-publication gate (\texttt{redaction\_audit.py}) alongside an interactive browser workbench.
+\end{abstract}
+
+\section{Introduction}
+Across engineering bug reports, journalism, legal discovery, and social media, visual redaction serves as the primary boundary separating public artifacts from sensitive secrets---API tokens, personal identities, and private user interface regions. Yet security failures in redacted media rarely stem from exotic cryptanalysis; they stem from a pervasive broken mental model that equates \emph{human illegibility} with \emph{mathematical unrecoverability}.
+
+Whereas modern cryptography demands semantic security under explicit adversarial models, ad-hoc visual masking relies on perceptual intuition: a Gaussian blur looks smeared, a mosaic grid looks chunky, a dark 98\%-opacity marker looks black to the eye, a tight black rectangle hides every pixel underneath, and a cropped screenshot no longer displays the bottom half in an image viewer. Each of those assumptions collapses under elementary signal processing, typesetting geometry, or file-format forensics.
+
+This paper unifies six visual redaction attack vectors across three structural layers---pixel transforms, document/raster overlays, and container persistence---pairs each with deterministic synthetic experiments, quantifies exact failure boundaries, and formalizes an enforceable defensive pipeline.
+
+\section{Threat Model and Formalism}
+Consider a source artifact $X$ containing a sensitive target region $S$ drawn from a candidate universe $\mathcal{U}$ with prior $P(S)$ and Shannon entropy $H(S)$~\cite{shannon1948mathematical}. A redaction operator $\mathcal{R}(X)$ outputs a published artifact $Y$.
+
+\begin{definition}[$\epsilon$-Irreversible Visual Redaction]
+A redaction mechanism $\mathcal{R}$ is $\epsilon$-irreversible with respect to sensitive region $S$ and adversary class $\mathcal{A}$ iff the conditional mutual information satisfies
+\begin{equation}
+  I(S; \mathcal{R}(X) \mid X \setminus S) \le \epsilon, \quad \text{equivalently} \quad H(S \mid Y, \mathrm{ctx}) \ge H(S) - \epsilon.
+\end{equation}
+\end{definition}
+
+Whenever $\mathcal{R}$ is a deterministic linear operator (blur, box-averaging) or bijective coordinate map (swirl), the data-processing inequality leaves high conditional mutual information unless quantization collapses distinct inputs onto identical outputs. Even when $\mathcal{R}$ physically zeros all pixels inside bounding box $B$, $\mathcal{R}$ violates $\epsilon$-irreversibility if the geometry of $B$ or positions of surrounding glyphs depend on $S$, or if compressed bytes of $X$ survive outside the rendered viewport.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_visual_showcase.png}
+  \caption{Visual comparison across all six synthetic redaction failure modes studied in Track 01: original synthetic fixture (left), naive ``redacted'' output (center), and mathematical or forensic reconstruction (right).}
+  \label{fig:showcase}
+\end{figure*}
+
+\section{Signal-Preserving Image Filters}
+
+\subsection{Polar Swirl Inversion}
+Geometric swirl remaps pixels inside radius $R$ via $\theta' = \theta + s(1 - r/R)^2$. Because radius $r$ is invariant under pure angular rotation, the mapping is analytically bijective with exact inverse $s_{\mathrm{inv}} = -s$. Even when $s$ is unknown, documents and UI cards exhibit horizontal and vertical edge alignment when unswirled. To avoid zero-interpolation bias that unfairly favors $\hat{s}=0$, we optimize a dimensionless axis-alignment objective over genuine edge pixels ($|\nabla I|^2 > \tau_g$):
+\begin{equation}
+  J(\hat{s}) = \mathbb{E}_{\mathrm{edge}}\!\left[\frac{(G_x^2 - G_y^2)^2}{(G_x^2 + G_y^2)^2 + \delta}\right] + \lambda\left(\mathrm{Var}_y(\mu_x) + \mathrm{Var}_x(\mu_y)\right).
+\end{equation}
+Coarse grid search followed by golden-section refinement recovers $s$ within $\le 0.018$ across $s \in [0.5, 4.0]$ and restores $\ge 28.66$~dB PSNR and $\ge 0.973$ SSIM~\cite{wang2004ssim} (Table~\ref{tab:swirl}).
+
+\begin{table}[t]
+  \centering
+  \caption{Polar Swirl Exact vs.\ Blind Recovery ($640\times 320$ Card)}
+  \label{tab:swirl}
+  \small
+  \begin{tabular}{rrrrrr}
+    \toprule
+    $\theta$ & $\hat{\theta}$ & Swirl dB & Exact dB & Blind dB & Blind SSIM \\
+    \midrule
+    0.5 & 0.516 & 17.78 & 31.77 & 30.68 & 0.9838 \\
+    1.0 & 1.018 & 16.50 & 31.29 & 30.05 & 0.9817 \\
+    1.5 & 1.509 & 15.92 & 30.97 & 30.70 & 0.9835 \\
+    2.0 & 2.015 & 15.49 & 30.57 & 29.89 & 0.9805 \\
+    2.5 & 2.509 & 15.36 & 30.14 & 29.92 & 0.9800 \\
+    3.0 & 2.990 & 15.39 & 29.73 & 29.48 & 0.9778 \\
+    3.5 & 3.497 & 15.43 & 29.28 & 29.27 & 0.9760 \\
+    4.0 & 3.988 & 15.40 & 28.92 & 28.66 & 0.9731 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Gaussian Blur Deconvolution and Linear Beam Search}
+Gaussian blur $Y = G_\sigma * X + \eta$ attenuates high frequencies, yet remains invertible via regularized Wiener filtering~\cite{wiener1949extrapolation} and iterative Richardson--Lucy (RL) updates~\cite{richardson1972bayesian,lucy1974iterative}. More decisively, for rendered monospace tokens over ink masks $I = \sum_{p=1}^L I_p(c_p)$, linearity of convolution yields
+\begin{equation}
+  G_\sigma * I = \sum_{p=1}^{L} \bigl(G_\sigma * I_p(c_p)\bigr).
+\end{equation}
+Precomputing blurred single-glyph patches across $|\Sigma|=37$ symbols and executing left-to-right beam search ($W=12$) with expected future-character tail lookahead achieves \textbf{100.0\% character and exact-token recovery} across 10 randomized 8-character synthetic tokens up to $\sigma = 5.0$~px, retaining 95.0\% character accuracy (70\% exact tokens) at $\sigma = 7.0$~px (Table~\ref{tab:blur}, Fig.~\ref{fig:blur_pix}a).
+
+\begin{table}[t]
+  \centering
+  \caption{Gaussian Blur Deconvolution and Linear Beam Recovery ($10\times 8$-char Tokens)}
+  \label{tab:blur}
+  \small
+  \begin{tabular}{rrrrrr}
+    \toprule
+    $\sigma$ & Blur dB & Wiener dB & RL dB & Char Acc & Exact Tok \\
+    \midrule
+    1.0 & 21.96 & 28.16 & 29.45 & 100.0\% & 100\% \\
+    1.5 & 19.13 & 23.20 & 23.31 & 100.0\% & 100\% \\
+    2.0 & 17.21 & 21.69 & 20.41 & 100.0\% & 100\% \\
+    2.5 & 15.81 & 20.30 & 18.53 & 100.0\% & 100\% \\
+    3.0 & 14.81 & 18.77 & 17.05 & 100.0\% & 100\% \\
+    4.0 & 13.59 & 15.88 & 14.80 & 100.0\% & 100\% \\
+    5.0 & 12.95 & 14.24 & 13.82 & 100.0\% & 100\% \\
+    6.0 & 12.58 & 13.57 & 13.27 & 97.5\%  & 80\% \\
+    7.0 & 12.33 & 13.11 & 12.83 & 95.0\%  & 70\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Mosaic Pixelation and Blind Grid Phase Detection}
+Deterministic pixelation partitions an image on grid phase $(o_x, o_y)$ and replaces each $b\times b$ cell with its mean---an exact linear projection~\cite{hill2016redaction,mellema2020depix}. Because pixel differences vanish strictly inside blocks, selecting the largest $b$ whose interior jump energy falls below $10^{-3}$ of total jump energy yields \textbf{100\% blind grid and phase detection} across all 70 tested images. Vectorized block-sum beam search achieves \textbf{100.0\% exact recovery through $b=10$~px} and 93.75\% character accuracy at $b=14$~px before glyph collisions degrade accuracy to 75.0\% at $b=16$~px (Table~\ref{tab:pix}, Fig.~\ref{fig:blur_pix}b).
+
+\begin{table}[t]
+  \centering
+  \caption{Depix Mosaic Grid Detection and Block-Matching Recovery}
+  \label{tab:pix}
+  \small
+  \begin{tabular}{rrrrr}
+    \toprule
+    Block $b$ & Pix PSNR & Grid Det & Char Acc & Exact Tok \\
+    \midrule
+    $4\times 4$   & 16.24 & 100\% & 100.0\% & 100\% \\
+    $6\times 6$   & 14.15 & 100\% & 100.0\% & 100\% \\
+    $8\times 8$   & 13.25 & 100\% & 100.0\% & 100\% \\
+    $10\times 10$ & 12.80 & 100\% & 100.0\% & 100\% \\
+    $12\times 12$ & 12.35 & 100\% & 97.5\%  & 80\% \\
+    $14\times 14$ & 12.15 & 100\% & 93.75\% & 80\% \\
+    $16\times 16$ & 12.01 & 100\% & 75.0\%  & 30\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_blur_pixel_curves.png}
+  \caption{(a)~Gaussian blur PSNR restoration and known-font linear beam decoding accuracy across $\sigma \in [1.0, 7.0]$~px. (b)~Blind grid-phase detection and linear block-matching recovery across mosaic block sizes $b \in [4, 16]$~px.}
+  \label{fig:blur_pix}
+\end{figure*}
+
+\section{Overlay and Typesetting Side-Channels}
+
+\subsection{PDF Content-Stream Overlays}
+In PDF 1.7~\cite{iso32000pdf}, painting opaque black rectangles (\texttt{re f}) above existing text operators leaves the underlying character streams untouched. Auditing synthetic memos via \texttt{pypdf} content-stream parsing and bounding-box overlap extracts 100\% of masked tokens verbatim, whereas excising secret spans prior to rendering eliminates text recovery completely.
+
+\subsection{Alpha Highlighters and the 8-Bit Quantization Cliff}
+Translucent dark marker strokes blend source luminance $L$ with black ink via $Y = \mathrm{round}((1-\alpha)L)$. In 8-bit channels, white background ($255$) and black ink ($0$) remain separable whenever $\Delta = \mathrm{round}(255(1-\alpha)) \ge 1$, i.e., for all $\alpha \le 0.998$. Linear contrast stretching plus Otsu thresholding achieves 99.73\% binary match at $\alpha=0.98$ ($\Delta=5$) and 95.66\% at $\alpha=0.998$ ($\Delta=1$), collapsing to unrecoverable ($\Delta=0$) strictly at $\alpha=1.0$ (Table~\ref{tab:hl}, Fig.~\ref{fig:hl}).
+
+\begin{table}[t]
+  \centering
+  \caption{8-Bit Highlighter Contrast Leakage vs.\ Opacity $\alpha$}
+  \label{tab:hl}
+  \small
+  \begin{tabular}{rrrr}
+    \toprule
+    Opacity $\alpha$ & Surviving $\Delta$ & Recoverable & Otsu Match \\
+    \midrule
+    70.0\% & 71 & Yes & 99.60\% \\
+    80.0\% & 46 & Yes & 99.69\% \\
+    90.0\% & 23 & Yes & 99.65\% \\
+    95.0\% & 12 & Yes & 99.58\% \\
+    97.0\% & 7  & Yes & 99.58\% \\
+    98.0\% & 5  & Yes & 99.73\% \\
+    99.0\% & 3  & Yes & 99.58\% \\
+    99.5\% & 1  & Yes & 98.66\% \\
+    99.8\% & 1  & Yes & 95.66\% \\
+    100.0\% & 0 & No  & 0.00\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig3_highlighter_cliff.png}
+  \caption{Residual 8-bit dynamic range $\Delta$ and Otsu binary text match vs.\ opacity $\alpha$, highlighting the quantization cliff at $\alpha \ge 99.8\%$.}
+  \label{fig:hl}
+\end{figure}
+
+\subsection{Flattened Black-Box Font-Width Oracle}
+Even when a rasterized PNG contains strictly \texttt{\#000000} inside the redaction box ($\alpha=1.0, \Delta=0$), a tight box over proportional text (\texttt{LiberationSans}) leaks rendered string width and FreeType kerning between the left and right surrounding anchor glyphs~\cite{bland2022story}. Over 25 sampled targets from a 500-identity synthetic directory ($H_0 = \log_2(500) = 8.966$~bits), matching visible anchor gaps at $\tau=0$~px eliminates \textbf{98.26\% of candidates} (mean 8.68 matches remaining; 6.089~bits leaked; Table~\ref{tab:width}). Replacing tight boxes with fixed-width bars anchors subsequent text independently of secret length, retaining all 500 candidates (\textbf{0.00~bits leaked}, Fig.~\ref{fig:width}).
+
+\begin{table}[t]
+  \centering
+  \caption{Proportional-Font Width Oracle ($N=500$ Identities, 22~pt)}
+  \label{tab:width}
+  \small
+  \begin{tabular}{rrrrrr}
+    \toprule
+    Tol $\tau$ & Med & Mean & Elim \% & Leaked & Fixed-Safe \\
+    \midrule
+    $\pm 0$~px & 9  & 8.68  & 98.26\% & 6.089~b & 500 (0.00~b) \\
+    $\pm 1$~px & 21 & 20.32 & 95.94\% & 4.802~b & 500 (0.00~b) \\
+    $\pm 2$~px & 32 & 34.32 & 93.14\% & 3.997~b & 500 (0.00~b) \\
+    $\pm 3$~px & 47 & 46.88 & 90.62\% & 3.563~b & 500 (0.00~b) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig4_font_width_entropy.png}
+  \caption{Flattened 100\%-opaque black-box width oracle over $N=500$ synthetic identities across tolerance $\tau \in [0, 3]$~px: (a)~remaining Shannon entropy and (b)~log-scale candidate collapse vs.\ fixed-width safe bars.}
+  \label{fig:width}
+\end{figure*}
+
+\section{Container Persistence: aCropalypse}
+Under CVE-2023-21036~\cite{aarons2023acropalypse}, overwriting a PNG in place without truncating the file leaves original \texttt{IDAT} chunks intact beyond the cropped \texttt{IEND} chunk~\cite{iso15948png}. By locating CRC-verified trailing \texttt{IDAT} payloads, testing all 8 sub-byte bit shifts, and probing RFC~1951 dynamic Huffman blocks~\cite{rfc1951deflate} against a neutral \texttt{0x80} 32~KiB LZ77 dictionary while verifying genuine Adler-32 stream termination ($4 \le \mathrm{unused} \le 32$), we reconstruct cropped bottom scanlines.
+
+Table~\ref{tab:acro} and Fig.~\ref{fig:acro} quantify recovery across six crop height ratios on a textured $640\times 480$ synthetic screenshot (209,712~bytes across seven 32~KiB \texttt{IDAT} chunks). Resynchronization produces a clean monotonic staircase determined by DEFLATE block boundaries: cropping to 15\%--25\% recovers \textbf{73.75\%} (354/480 rows), 35\% recovers \textbf{61.46\%} (295/480 rows, bottom MAE 1.95 levels), and 50\% still recovers \textbf{38.54\%} (185/480 rows). Only once the crop retains 65\%--80\% does recovery collapse to the final 19-row trailing block (3.96\%), where the higher MAE on early resynced rows (50\%--80\%) reflects vertical PNG \texttt{Up}/\texttt{Paeth} filter drift from missing predecessor rows until subsequent \texttt{None}/\texttt{Sub} rows re-anchor pixel values. Stripping all bytes strictly past the first \texttt{IEND} reduces post-EOF leakage to zero.
+
+\begin{table}[t]
+  \centering
+  \caption{aCropalypse Recovery Across Crop Height Ratios ($640\times 480$ PNG)}
+  \label{tab:acro}
+  \small
+  \begin{tabular}{rrrrrr}
+    \toprule
+    Keep & Crop B & Trail B & Rows & Rec \% & MAE \\
+    \midrule
+    15\% (72~px)  & 27,399  & 182,313 & 354/480 & \textbf{73.8\%} & 10.88 \\
+    25\% (120~px) & 46,896  & 162,816 & 354/480 & \textbf{73.8\%} & 10.88 \\
+    35\% (168~px) & 67,303  & 142,409 & 295/480 & \textbf{61.5\%} & 1.95 \\
+    50\% (240~px) & 139,139 & 70,573  & 185/480 & \textbf{38.5\%} & 91.72 \\
+    65\% (312~px) & 162,089 & 47,623  & 19/480  & 4.0\%           & 58.93 \\
+    80\% (384~px) & 173,856 & 35,856  & 19/480  & 4.0\%           & 58.93 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig5_acropalypse_recovery.png}
+  \caption{Recovered scanlines (\%) and leaked trailing bytes past \texttt{IEND} across kept crop height ratios.}
+  \label{fig:acro}
+\end{figure}
+
+\section{Evolution: Five-Rule Safe-Redaction Standard}
+To guarantee $\epsilon$-irreversibility in practice, workflows must enforce five engineering rules:
+\begin{enumerate}
+  \item \textbf{Excise, Never Filter:} Replace sensitive pixels with uniform opaque fill or fresh CSPRNG noise over padded bounds; prohibit blur, swirl, and pixelation.
+  \item \textbf{Enforce 100\% Opacity and Fixed-Width Bars:} Mask proportional text with full-line or constant-width bars whose suffix column never depends on secret width.
+  \item \textbf{Strip Document Objects:} Remove PDF text/vector/metadata objects underneath redaction areas prior to export.
+  \item \textbf{Fresh-Buffer Container Export:} Serialize into newly allocated buffers, strip EXIF/XMP/\texttt{tEXt} metadata, and verify zero trailing bytes past \texttt{IEND} or \texttt{EOI}.
+  \item \textbf{Pre-Publication Auditing:} Gate exports through \texttt{redaction\_audit.py} to reject trailing container data, residual dark-box contrast, mosaic grid periodicity, and PDF text-under-overlay leaks.
+\end{enumerate}
+
+\section{Related Work and Ethical Scope}
+Prior work established statistical HMM attacks on blurred and mosaiced text~\cite{hill2016redaction}, linear block matching for pixelation~\cite{mellema2020depix}, PDF glyph-positioning leakage~\cite{bland2022story}, and PNG truncation recovery~\cite{aarons2023acropalypse}. This paper unifies all three architectural layers under a single quantitative framework, adds blind dimensionless swirl estimation and quantized 8-bit highlighter cliff characterization, and provides an automated pre-publication auditor and browser workbench. All experiments strictly use synthetic locally generated fixtures for defensive research and education.
+
+\section{Conclusion}
+Perceptual illegibility is not security. Across six attack vectors spanning transforms, overlays, and containers, we demonstrated exact recovery or severe entropy collapse on synthetic data---and showed how physical object excision, fixed-width masking, clean buffer serialization, and automated auditing close the gap.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
