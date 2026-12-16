@@ -1,0 +1,2851 @@
+{
+  "pillar1_live_tools": {
+    "imagemagick": {
+      "version": "Version: ImageMagick 6.9.12-98 Q16 x86_64 18038 https://legacy.imagemagick.org",
+      "blur": {
+        "sigma_3.0": {
+          "char_acc_pct": 100.0,
+          "exact_token_pct": 100.0
+        },
+        "sigma_4.0": {
+          "char_acc_pct": 100.0,
+          "exact_token_pct": 100.0
+        }
+      },
+      "pixelate_scale": {
+        "block_6": {
+          "grid_detect_pct": 100.0,
+          "char_acc_pct": 100.0,
+          "exact_token_pct": 100.0
+        },
+        "block_8": {
+          "grid_detect_pct": 100.0,
+          "char_acc_pct": 100.0,
+          "exact_token_pct": 100.0
+        }
+      },
+      "swirl_140deg": {
+        "distorted_psnr": 13.89,
+        "exact_inv_psnr": 28.82,
+        "exact_inv_ssim": 0.9727,
+        "blind_est_rad": 2.424,
+        "true_rad": 2.443,
+        "blind_rec_psnr": 25.36,
+        "blind_rec_ssim": 0.9584
+      },
+      "crop_offs": {
+        "without_repage_status": "FAIL",
+        "without_repage_codes": [
+          "PNG_OFFS_CROP_OFFSET"
+        ],
+        "with_repage_strip_status": "PASS",
+        "with_repage_strip_codes": []
+      },
+      "alpha_95_draw": {
+        "delta_levels": 12,
+        "binary_accuracy_pct": 99.81,
+        "auditor_status": "FAIL",
+        "auditor_codes": [
+          "ALPHA_HIGHLIGHTER_LEAK"
+        ]
+      }
+    },
+    "gimp": {
+      "version": "GNU Image Manipulation Program version 2.10.36",
+      "pixelize_8px": {
+        "grid_detect_pct": 100.0,
+        "naive_srgb_char_acc_pct": 18.75,
+        "naive_srgb_exact_pct": 0.0,
+        "linear_light_char_acc_pct": 100.0,
+        "linear_light_exact_pct": 100.0
+      },
+      "gauss_9px": {
+        "matched_sigma": 3.0,
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      "overlay_95_pct": {
+        "delta_levels": 61,
+        "binary_accuracy_pct": 99.55,
+        "auditor_status": "FAIL",
+        "auditor_codes": [
+          "PNG_METADATA_PRESENT",
+          "ALPHA_HIGHLIGHTER_LEAK"
+        ]
+      },
+      "overlay_100_pct": {
+        "delta_levels": 0,
+        "auditor_status": "PASS",
+        "auditor_codes": [
+          "PNG_METADATA_PRESENT"
+        ]
+      }
+    },
+    "office_and_browser": {
+      "libreoffice_writer": {
+        "version": "LibreOffice 24.2.7.2 420(Build:2)",
+        "secrets_recovered": 2,
+        "total_secrets": 2,
+        "recovered_pct": 100.0,
+        "auditor_status": "FAIL",
+        "auditor_codes": [
+          "PDF_TEXT_UNDER_OVERLAY"
+        ]
+      },
+      "inkscape": {
+        "version": "Inkscape 1.2.2 (b0a8486541, 2022-12-01)",
+        "secrets_recovered": 2,
+        "total_secrets": 2,
+        "recovered_pct": 100.0,
+        "auditor_status": "FAIL",
+        "auditor_codes": [
+          "PDF_TEXT_UNDER_OVERLAY",
+          "PDF_METADATA_PRESENT"
+        ]
+      },
+      "chromium_print_to_pdf": {
+        "secrets_recovered": 2,
+        "total_secrets": 2,
+        "recovered_pct": 100.0,
+        "auditor_status": "FAIL",
+        "auditor_codes": [
+          "PDF_TEXT_UNDER_OVERLAY",
+          "PDF_METADATA_PRESENT"
+        ]
+      }
+    },
+    "pdf_pipelines": {
+      "ghostscript": {
+        "version": "10.02.1",
+        "pdfwrite_text_recovered_pct": 100.0,
+        "pdfwrite_auditor_status": "FAIL",
+        "pdfwrite_codes": [
+          "PDF_TEXT_UNDER_OVERLAY",
+          "PDF_METADATA_PRESENT"
+        ],
+        "raster_150dpi_text_recovered_pct": 0.0,
+        "raster_auditor_status": "PASS",
+        "raster_codes": []
+      },
+      "qpdf": {
+        "version": "qpdf version 11.9.0",
+        "text_recovered_pct": 100.0,
+        "auditor_status": "FAIL",
+        "codes": [
+          "PDF_TEXT_UNDER_OVERLAY",
+          "PDF_METADATA_PRESENT"
+        ]
+      },
+      "pikepdf": {
+        "version": "pikepdf 10.18.4",
+        "text_recovered_pct": 100.0,
+        "auditor_status": "FAIL",
+        "codes": [
+          "PDF_TEXT_UNDER_OVERLAY",
+          "PDF_METADATA_PRESENT"
+        ]
+      },
+      "pymupdf_modes": {
+        "version": "PyMuPDF 2.2",
+        "mode_a_draw_rect": {
+          "status": "FAIL",
+          "codes": [
+            "PDF_TEXT_UNDER_OVERLAY",
+            "PDF_METADATA_PRESENT"
+          ]
+        },
+        "mode_b_redact_image_none": {
+          "text_cleared": true,
+          "status": "FAIL",
+          "codes": [
+            "PDF_METADATA_PRESENT",
+            "PDF_EMBEDDED_IMAGE_UNDER_OVERLAY"
+          ]
+        },
+        "mode_c_redact_incremental": {
+          "final_page_text_cleared": true,
+          "status": "FAIL",
+          "codes": [
+            "PDF_INCREMENTAL_REVISION_LEAK",
+            "PDF_METADATA_PRESENT"
+          ]
+        },
+        "mode_d_full_scrub": {
+          "text_cleared": true,
+          "status": "PASS",
+          "codes": []
+        }
+      }
+    }
+  },
+  "pillar2_oss_source": {
+    "audited_repositories": [
+      {
+        "tool": "Flameshot",
+        "repo": "flameshot-org/flameshot",
+        "commit": "b7919345ab5bc48651cbd5a5b6acc525f298ec5d",
+        "date": "2026-12-16",
+        "mechanisms": [
+          {
+            "feature": "PixelateTool (default: useInsecurePixelate=false)",
+            "file": "src/tools/pixelate/pixelatetool.cpp",
+            "lines": "101-222",
+            "default_params": "std::mt19937(42), normal_distribution noise, outer 1-px fringe interpolation only",
+            "verdict": "SAFE (interior un-sampled)"
+          },
+          {
+            "feature": "PixelateTool (optional: useInsecurePixelate=true)",
+            "file": "src/tools/pixelate/pixelatetool.cpp",
+            "lines": "78-100",
+            "default_params": "size<=1 -> repeated QGraphicsBlurEffect(r=10,12); size>1 -> Qt::SmoothTransformation scale",
+            "verdict": "VULNERABLE (invertible blur/mosaic)"
+          },
+          {
+            "feature": "MarkerTool",
+            "file": "src/tools/marker/markertool.cpp",
+            "lines": "58-74",
+            "default_params": "QPainter::CompositionMode_Multiply, opacity=0.35",
+            "verdict": "VULNERABLE (translucent contrast leak)"
+          }
+        ]
+      },
+      {
+        "tool": "ShareX ImageEditor",
+        "repo": "ShareX/ShareX",
+        "commit": "9a806cad31da045b8d474f406a2ddc20280a86df",
+        "date": "2026-11-30",
+        "mechanisms": [
+          {
+            "feature": "PixelateAnnotation",
+            "file": "ShareX.ImageEditor/Core/Annotations/Effects/PixelateAnnotation.cs",
+            "lines": "40, 47-59",
+            "default_params": "Amount=10 (SKFilterMode.Linear downscale -> SKFilterMode.Nearest upscale)",
+            "verdict": "VULNERABLE (linear box projection)"
+          },
+          {
+            "feature": "BlurAnnotation",
+            "file": "ShareX.ImageEditor/Core/Annotations/Effects/BlurAnnotation.cs",
+            "lines": "40, 47-55",
+            "default_params": "Amount=10 (blurSigma=10 Skia Gaussian blur)",
+            "verdict": "VULNERABLE (linear convolution; high sigma)"
+          },
+          {
+            "feature": "HighlightAnnotation",
+            "file": "ShareX.ImageEditor/Core/Annotations/Effects/HighlightAnnotation.cs",
+            "lines": "39",
+            "default_params": "FillColor=#FFFF00 translucent highlight blend",
+            "verdict": "VULNERABLE (translucent overlay)"
+          }
+        ]
+      },
+      {
+        "tool": "ksnip / kImageAnnotator",
+        "repo": "ksnip/kImageAnnotator",
+        "commit": "4bd6c3afb39b3397b18ce5c8823c31b32551f949",
+        "date": "2026-12-15",
+        "mechanisms": [
+          {
+            "feature": "AnnotationPixelate",
+            "file": "src/annotations/items/AnnotationPixelate.cpp & src/backend/Config.cpp",
+            "lines": "43-50 / Config L669-672",
+            "default_params": "defaultObfuscateFactor()=10 -> width*(0.5/factor) Qt::SmoothTransformation downscale",
+            "verdict": "VULNERABLE (linear downscale)"
+          },
+          {
+            "feature": "AnnotationBlur (ImageBlurrer)",
+            "file": "src/annotations/misc/ImageBlurrer.cpp",
+            "lines": "29-111",
+            "default_params": "defaultObfuscateFactor()=10 -> getAlpha(r)=abs(r-21)=11; 4-pass separable EMA IIR",
+            "verdict": "VULNERABLE (linear separable IIR)"
+          }
+        ]
+      },
+      {
+        "tool": "Mozilla PDF.js",
+        "repo": "mozilla/pdf.js",
+        "commit": "79cabe3657648676ceaeb76d3677fd1abff73e77",
+        "date": "2026-12-15",
+        "mechanisms": [
+          {
+            "feature": "InkEditor / HighlightEditor",
+            "file": "src/display/editor/ink.js & highlight.js",
+            "lines": "28-49",
+            "default_params": "Draws InkAnnotationElement / HighlightAnnotationElement over intact PDF text stream",
+            "verdict": "VULNERABLE (overlay / unexcised text)"
+          }
+        ]
+      },
+      {
+        "tool": "pdf-redact-tools",
+        "repo": "firstlookmedia/pdf-redact-tools",
+        "commit": "e407942fa19027718b706033d460a1dec2097094",
+        "date": "2020-05-05",
+        "mechanisms": [
+          {
+            "feature": "PDF-to-PNG-to-PDF pipeline",
+            "file": "pdf-redact-tools",
+            "lines": "54-76",
+            "default_params": "ImageMagick convert -density 128 -flatten -> manual paint -> image-only PDF",
+            "verdict": "SAFE against PDF stream/rev leaks (width oracle depends on user bar width)"
+          }
+        ]
+      },
+      {
+        "tool": "Dangerzone",
+        "repo": "freedomofpress/dangerzone",
+        "commit": "8ad2d42ff496079136747c4b5119ab7f8b191fdf",
+        "date": "2026-12-09",
+        "mechanisms": [
+          {
+            "feature": "doc_to_pixels -> pixels_to_pdf",
+            "file": "dangerzone/isolation_provider/container.py",
+            "lines": "container sandbox",
+            "default_params": "Renders untrusted doc to raw RGB pixels inside isolated container, rebuilds clean PDF",
+            "verdict": "SAFE sanitization boundary"
+          }
+        ]
+      }
+    ],
+    "sharex_pixelate_attack": [
+      {
+        "pixel_size": 6,
+        "is_default": false,
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "pixel_size": 8,
+        "is_default": false,
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "pixel_size": 10,
+        "is_default": true,
+        "char_acc_pct": 98.75,
+        "exact_token_pct": 90.0
+      },
+      {
+        "pixel_size": 12,
+        "is_default": false,
+        "char_acc_pct": 91.25,
+        "exact_token_pct": 60.0
+      }
+    ],
+    "ksnip_iir_blur_attack": [
+      {
+        "obfuscate_factor": 4,
+        "iir_alpha": 17,
+        "is_default": false,
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "obfuscate_factor": 6,
+        "iir_alpha": 15,
+        "is_default": false,
+        "char_acc_pct": 97.5,
+        "exact_token_pct": 80.0
+      },
+      {
+        "obfuscate_factor": 8,
+        "iir_alpha": 13,
+        "is_default": false,
+        "char_acc_pct": 90.0,
+        "exact_token_pct": 40.0
+      },
+      {
+        "obfuscate_factor": 10,
+        "iir_alpha": 11,
+        "is_default": true,
+        "char_acc_pct": 82.5,
+        "exact_token_pct": 30.0
+      },
+      {
+        "obfuscate_factor": 12,
+        "iir_alpha": 9,
+        "is_default": false,
+        "char_acc_pct": 48.75,
+        "exact_token_pct": 0.0
+      }
+    ],
+    "flameshot_safe_control": {
+      "tokens_tested": 10,
+      "char_acc_pct": 3.75,
+      "exact_token_pct": 0.0
+    }
+  },
+  "pillar3_compression": {
+    "codecs": [
+      {
+        "key": "png_lossless",
+        "label": "PNG (Lossless)"
+      },
+      {
+        "key": "jpeg_q95_444",
+        "label": "JPEG Q=95 (4:4:4)"
+      },
+      {
+        "key": "jpeg_q95_420",
+        "label": "JPEG Q=95 (4:2:0)"
+      },
+      {
+        "key": "jpeg_q85_420",
+        "label": "JPEG Q=85 (4:2:0)"
+      },
+      {
+        "key": "jpeg_q75_420",
+        "label": "JPEG Q=75 (4:2:0)"
+      },
+      {
+        "key": "webp_q85",
+        "label": "WebP Q=85"
+      },
+      {
+        "key": "webp_q75",
+        "label": "WebP Q=75"
+      }
+    ],
+    "highlighter_matrix": [
+      {
+        "alpha": 0.8,
+        "alpha_pct": 80.0,
+        "codec": "png_lossless",
+        "codec_label": "PNG (Lossless)",
+        "encoded_bytes": 5126,
+        "delta_levels": 46,
+        "interior_delta_levels": 46,
+        "recoverable": true,
+        "binary_accuracy_pct": 99.69,
+        "ink_f1_pct": 96.83
+      },
+      {
+        "alpha": 0.8,
+        "alpha_pct": 80.0,
+        "codec": "jpeg_q95_444",
+        "codec_label": "JPEG Q=95 (4:4:4)",
+        "encoded_bytes": 9045,
+        "delta_levels": 57,
+        "interior_delta_levels": 57,
+        "recoverable": true,
+        "binary_accuracy_pct": 99.68,
+        "ink_f1_pct": 96.47
+      },
+      {
+        "alpha": 0.8,
+        "alpha_pct": 80.0,
+        "codec": "jpeg_q95_420",
+        "codec_label": "JPEG Q=95 (4:2:0)",
+        "encoded_bytes": 8159,
+        "delta_levels": 57,
+        "interior_delta_levels": 57,
+        "recoverable": true,
+        "binary_accuracy_pct": 99.69,
+        "ink_f1_pct": 96.47
+      },
+      {
+        "alpha": 0.8,
+        "alpha_pct": 80.0,
+        "codec": "jpeg_q85_420",
+        "codec_label": "JPEG Q=85 (4:2:0)",
+        "encoded_bytes": 5797,
+        "delta_levels": 64,
+        "interior_delta_levels": 64,
+        "recoverable": true,
+        "binary_accuracy_pct": 99.5,
+        "ink_f1_pct": 96.48
+      },
+      {
+        "alpha": 0.8,
+        "alpha_pct": 80.0,
+        "codec": "jpeg_q75_420",
+        "codec_label": "JPEG Q=75 (4:2:0)",
+        "encoded_bytes": 4950,
+        "delta_levels": 68,
+        "interior_delta_levels": 64,
+        "recoverable": true,
+        "binary_accuracy_pct": 99.49,
+        "ink_f1_pct": 96.15
+      },
+      {
+        "alpha": 0.8,
+        "alpha_pct": 80.0,
+        "codec": "webp_q85",
+        "codec_label": "WebP Q=85",
+        "encoded_bytes": 2582,
+        "delta_levels": 61,
+        "interior_delta_levels": 61,
+        "recoverable": true,
+        "binary_accuracy_pct": 99.53,
+        "ink_f1_pct": 96.7
+      },
+      {
+        "alpha": 0.8,
+        "alpha_pct": 80.0,
+        "codec": "webp_q75",
+        "codec_label": "WebP Q=75",
+        "encoded_bytes": 1956,
+        "delta_levels": 64,
+        "interior_delta_levels": 64,
+        "recoverable": true,
+        "binary_accuracy_pct": 99.25,
+        "ink_f1_pct": 96.43
+      },
+      {
+        "alpha": 0.9,
+        "alpha_pct": 90.0,
+        "codec": "png_lossless",
+        "codec_label": "PNG (Lossless)",
+        "encoded_bytes": 4805,
+        "delta_levels": 23,
+        "interior_delta_levels": 23,
+        "recoverable": true,
+        "binary_accuracy_pct": 99.65,
+        "ink_f1_pct": 96.93
+      },
+      {
+        "alpha": 0.9,
+        "alpha_pct": 90.0,
+        "codec": "jpeg_q95_444",
+        "codec_label": "JPEG Q=95 (4:4:4)",
+        "encoded_bytes": 8219,
+        "delta_levels": 30,
+        "interior_delta_levels": 30,
+        "recoverable": true,
+        "binary_accuracy_pct": 99.67,
+        "ink_f1_pct": 96.3
+      },
+      {
+        "alpha": 0.9,
+        "alpha_pct": 90.0,
+        "codec": "jpeg_q95_420",
+        "codec_label": "JPEG Q=95 (4:2:0)",
+        "encoded_bytes": 7412,
+        "delta_levels": 30,
+        "interior_delta_levels": 30,
+        "recoverable": true,
+        "binary_accuracy_pct": 99.67,
+        "ink_f1_pct": 96.3
+      },
+      {
+        "alpha": 0.9,
+        "alpha_pct": 90.0,
+        "codec": "jpeg_q85_420",
+        "codec_label": "JPEG Q=85 (4:2:0)",
+        "encoded_bytes": 5288,
+        "delta_levels": 45,
+        "interior_delta_levels": 32,
+        "recoverable": true,
+        "binary_accuracy_pct": 99.26,
+        "ink_f1_pct": 95.96
+      },
+      {
+        "alpha": 0.9,
+        "alpha_pct": 90.0,
+        "codec": "jpeg_q75_420",
+        "codec_label": "JPEG Q=75 (4:2:0)",
+        "encoded_bytes": 4589,
+        "delta_levels": 42,
+        "interior_delta_levels": 34,
+        "recoverable": true,
+        "binary_accuracy_pct": 99.21,
+        "ink_f1_pct": 95.4
+      },
+      {
+        "alpha": 0.9,
+        "alpha_pct": 90.0,
+        "codec": "webp_q85",
+        "codec_label": "WebP Q=85",
+        "encoded_bytes": 2160,
+        "delta_levels": 33,
+        "interior_delta_levels": 33,
+        "recoverable": true,
+        "binary_accuracy_pct": 99.31,
+        "ink_f1_pct": 94.72
+      },
+      {
+        "alpha": 0.9,
+        "alpha_pct": 90.0,
+        "codec": "webp_q75",
+        "codec_label": "WebP Q=75",
+        "encoded_bytes": 1634,
+        "delta_levels": 37,
+        "interior_delta_levels": 37,
+        "recoverable": true,
+        "binary_accuracy_pct": 98.37,
+        "ink_f1_pct": 94.6
+      },
+      {
+        "alpha": 0.95,
+        "alpha_pct": 95.0,
+        "codec": "png_lossless",
+        "codec_label": "PNG (Lossless)",
+        "encoded_bytes": 4621,
+        "delta_levels": 12,
+        "interior_delta_levels": 12,
+        "recoverable": true,
+        "binary_accuracy_pct": 99.58,
+        "ink_f1_pct": 97.12
+      },
+      {
+        "alpha": 0.95,
+        "alpha_pct": 95.0,
+        "codec": "jpeg_q95_444",
+        "codec_label": "JPEG Q=95 (4:4:4)",
+        "encoded_bytes": 7683,
+        "delta_levels": 17,
+        "interior_delta_levels": 17,
+        "recoverable": true,
+        "binary_accuracy_pct": 99.53,
+        "ink_f1_pct": 95.64
+      },
+      {
+        "alpha": 0.95,
+        "alpha_pct": 95.0,
+        "codec": "jpeg_q95_420",
+        "codec_label": "JPEG Q=95 (4:2:0)",
+        "encoded_bytes": 6836,
+        "delta_levels": 17,
+        "interior_delta_levels": 17,
+        "recoverable": true,
+        "binary_accuracy_pct": 99.53,
+        "ink_f1_pct": 95.64
+      },
+      {
+        "alpha": 0.95,
+        "alpha_pct": 95.0,
+        "codec": "jpeg_q85_420",
+        "codec_label": "JPEG Q=85 (4:2:0)",
+        "encoded_bytes": 4973,
+        "delta_levels": 36,
+        "interior_delta_levels": 17,
+        "recoverable": true,
+        "binary_accuracy_pct": 98.82,
+        "ink_f1_pct": 94.15
+      },
+      {
+        "alpha": 0.95,
+        "alpha_pct": 95.0,
+        "codec": "jpeg_q75_420",
+        "codec_label": "JPEG Q=75 (4:2:0)",
+        "encoded_bytes": 4355,
+        "delta_levels": 38,
+        "interior_delta_levels": 19,
+        "recoverable": true,
+        "binary_accuracy_pct": 98.39,
+        "ink_f1_pct": 94.02
+      },
+      {
+        "alpha": 0.95,
+        "alpha_pct": 95.0,
+        "codec": "webp_q85",
+        "codec_label": "WebP Q=85",
+        "encoded_bytes": 1860,
+        "delta_levels": 19,
+        "interior_delta_levels": 19,
+        "recoverable": true,
+        "binary_accuracy_pct": 98.09,
+        "ink_f1_pct": 93.42
+      },
+      {
+        "alpha": 0.95,
+        "alpha_pct": 95.0,
+        "codec": "webp_q75",
+        "codec_label": "WebP Q=75",
+        "encoded_bytes": 1434,
+        "delta_levels": 21,
+        "interior_delta_levels": 20,
+        "recoverable": true,
+        "binary_accuracy_pct": 96.29,
+        "ink_f1_pct": 90.0
+      },
+      {
+        "alpha": 0.97,
+        "alpha_pct": 97.0,
+        "codec": "png_lossless",
+        "codec_label": "PNG (Lossless)",
+        "encoded_bytes": 4202,
+        "delta_levels": 7,
+        "interior_delta_levels": 7,
+        "recoverable": true,
+        "binary_accuracy_pct": 99.58,
+        "ink_f1_pct": 97.12
+      },
+      {
+        "alpha": 0.97,
+        "alpha_pct": 97.0,
+        "codec": "jpeg_q95_444",
+        "codec_label": "JPEG Q=95 (4:4:4)",
+        "encoded_bytes": 7313,
+        "delta_levels": 12,
+        "interior_delta_levels": 10,
+        "recoverable": true,
+        "binary_accuracy_pct": 98.7,
+        "ink_f1_pct": 93.2
+      },
+      {
+        "alpha": 0.97,
+        "alpha_pct": 97.0,
+        "codec": "jpeg_q95_420",
+        "codec_label": "JPEG Q=95 (4:2:0)",
+        "encoded_bytes": 6447,
+        "delta_levels": 12,
+        "interior_delta_levels": 10,
+        "recoverable": true,
+        "binary_accuracy_pct": 98.7,
+        "ink_f1_pct": 93.2
+      },
+      {
+        "alpha": 0.97,
+        "alpha_pct": 97.0,
+        "codec": "jpeg_q85_420",
+        "codec_label": "JPEG Q=85 (4:2:0)",
+        "encoded_bytes": 4755,
+        "delta_levels": 32,
+        "interior_delta_levels": 12,
+        "recoverable": true,
+        "binary_accuracy_pct": 97.36,
+        "ink_f1_pct": 90.25
+      },
+      {
+        "alpha": 0.97,
+        "alpha_pct": 97.0,
+        "codec": "jpeg_q75_420",
+        "codec_label": "JPEG Q=75 (4:2:0)",
+        "encoded_bytes": 4226,
+        "delta_levels": 26,
+        "interior_delta_levels": 12,
+        "recoverable": true,
+        "binary_accuracy_pct": 96.33,
+        "ink_f1_pct": 87.63
+      },
+      {
+        "alpha": 0.97,
+        "alpha_pct": 97.0,
+        "codec": "webp_q85",
+        "codec_label": "WebP Q=85",
+        "encoded_bytes": 1666,
+        "delta_levels": 13,
+        "interior_delta_levels": 13,
+        "recoverable": true,
+        "binary_accuracy_pct": 93.71,
+        "ink_f1_pct": 79.7
+      },
+      {
+        "alpha": 0.97,
+        "alpha_pct": 97.0,
+        "codec": "webp_q75",
+        "codec_label": "WebP Q=75",
+        "encoded_bytes": 1342,
+        "delta_levels": 19,
+        "interior_delta_levels": 12,
+        "recoverable": true,
+        "binary_accuracy_pct": 91.89,
+        "ink_f1_pct": 50.9
+      },
+      {
+        "alpha": 0.98,
+        "alpha_pct": 98.0,
+        "codec": "png_lossless",
+        "codec_label": "PNG (Lossless)",
+        "encoded_bytes": 4205,
+        "delta_levels": 5,
+        "interior_delta_levels": 5,
+        "recoverable": true,
+        "binary_accuracy_pct": 99.73,
+        "ink_f1_pct": 95.37
+      },
+      {
+        "alpha": 0.98,
+        "alpha_pct": 98.0,
+        "codec": "jpeg_q95_444",
+        "codec_label": "JPEG Q=95 (4:4:4)",
+        "encoded_bytes": 7114,
+        "delta_levels": 8,
+        "interior_delta_levels": 7,
+        "recoverable": true,
+        "binary_accuracy_pct": 96.19,
+        "ink_f1_pct": 85.51
+      },
+      {
+        "alpha": 0.98,
+        "alpha_pct": 98.0,
+        "codec": "jpeg_q95_420",
+        "codec_label": "JPEG Q=95 (4:2:0)",
+        "encoded_bytes": 6259,
+        "delta_levels": 8,
+        "interior_delta_levels": 7,
+        "recoverable": true,
+        "binary_accuracy_pct": 96.19,
+        "ink_f1_pct": 85.51
+      },
+      {
+        "alpha": 0.98,
+        "alpha_pct": 98.0,
+        "codec": "jpeg_q85_420",
+        "codec_label": "JPEG Q=85 (4:2:0)",
+        "encoded_bytes": 4657,
+        "delta_levels": 22,
+        "interior_delta_levels": 8,
+        "recoverable": true,
+        "binary_accuracy_pct": 95.05,
+        "ink_f1_pct": 82.3
+      },
+      {
+        "alpha": 0.98,
+        "alpha_pct": 98.0,
+        "codec": "jpeg_q75_420",
+        "codec_label": "JPEG Q=75 (4:2:0)",
+        "encoded_bytes": 4110,
+        "delta_levels": 24,
+        "interior_delta_levels": 8,
+        "recoverable": true,
+        "binary_accuracy_pct": 96.75,
+        "ink_f1_pct": 79.42
+      },
+      {
+        "alpha": 0.98,
+        "alpha_pct": 98.0,
+        "codec": "webp_q85",
+        "codec_label": "WebP Q=85",
+        "encoded_bytes": 1608,
+        "delta_levels": 8,
+        "interior_delta_levels": 8,
+        "recoverable": true,
+        "binary_accuracy_pct": 92.98,
+        "ink_f1_pct": 85.77
+      },
+      {
+        "alpha": 0.98,
+        "alpha_pct": 98.0,
+        "codec": "webp_q75",
+        "codec_label": "WebP Q=75",
+        "encoded_bytes": 1216,
+        "delta_levels": 14,
+        "interior_delta_levels": 6,
+        "recoverable": true,
+        "binary_accuracy_pct": 87.63,
+        "ink_f1_pct": 71.99
+      },
+      {
+        "alpha": 0.99,
+        "alpha_pct": 99.0,
+        "codec": "png_lossless",
+        "codec_label": "PNG (Lossless)",
+        "encoded_bytes": 3800,
+        "delta_levels": 3,
+        "interior_delta_levels": 3,
+        "recoverable": true,
+        "binary_accuracy_pct": 99.58,
+        "ink_f1_pct": 97.12
+      },
+      {
+        "alpha": 0.99,
+        "alpha_pct": 99.0,
+        "codec": "jpeg_q95_444",
+        "codec_label": "JPEG Q=95 (4:4:4)",
+        "encoded_bytes": 6879,
+        "delta_levels": 6,
+        "interior_delta_levels": 4,
+        "recoverable": true,
+        "binary_accuracy_pct": 94.03,
+        "ink_f1_pct": 78.54
+      },
+      {
+        "alpha": 0.99,
+        "alpha_pct": 99.0,
+        "codec": "jpeg_q95_420",
+        "codec_label": "JPEG Q=95 (4:2:0)",
+        "encoded_bytes": 6066,
+        "delta_levels": 6,
+        "interior_delta_levels": 4,
+        "recoverable": true,
+        "binary_accuracy_pct": 94.03,
+        "ink_f1_pct": 78.54
+      },
+      {
+        "alpha": 0.99,
+        "alpha_pct": 99.0,
+        "codec": "jpeg_q85_420",
+        "codec_label": "JPEG Q=85 (4:2:0)",
+        "encoded_bytes": 4524,
+        "delta_levels": 22,
+        "interior_delta_levels": 6,
+        "recoverable": true,
+        "binary_accuracy_pct": 92.12,
+        "ink_f1_pct": 72.51
+      },
+      {
+        "alpha": 0.99,
+        "alpha_pct": 99.0,
+        "codec": "jpeg_q75_420",
+        "codec_label": "JPEG Q=75 (4:2:0)",
+        "encoded_bytes": 4012,
+        "delta_levels": 25,
+        "interior_delta_levels": 7,
+        "recoverable": true,
+        "binary_accuracy_pct": 90.54,
+        "ink_f1_pct": 68.19
+      },
+      {
+        "alpha": 0.99,
+        "alpha_pct": 99.0,
+        "codec": "webp_q85",
+        "codec_label": "WebP Q=85",
+        "encoded_bytes": 1522,
+        "delta_levels": 6,
+        "interior_delta_levels": 6,
+        "recoverable": true,
+        "binary_accuracy_pct": 89.86,
+        "ink_f1_pct": 73.57
+      },
+      {
+        "alpha": 0.99,
+        "alpha_pct": 99.0,
+        "codec": "webp_q75",
+        "codec_label": "WebP Q=75",
+        "encoded_bytes": 1202,
+        "delta_levels": 10,
+        "interior_delta_levels": 5,
+        "recoverable": true,
+        "binary_accuracy_pct": 73.67,
+        "ink_f1_pct": 59.17
+      },
+      {
+        "alpha": 0.995,
+        "alpha_pct": 99.5,
+        "codec": "png_lossless",
+        "codec_label": "PNG (Lossless)",
+        "encoded_bytes": 3298,
+        "delta_levels": 1,
+        "interior_delta_levels": 1,
+        "recoverable": true,
+        "binary_accuracy_pct": 98.66,
+        "ink_f1_pct": 92.56
+      },
+      {
+        "alpha": 0.995,
+        "alpha_pct": 99.5,
+        "codec": "jpeg_q95_444",
+        "codec_label": "JPEG Q=95 (4:4:4)",
+        "encoded_bytes": 6611,
+        "delta_levels": 4,
+        "interior_delta_levels": 2,
+        "recoverable": true,
+        "binary_accuracy_pct": 80.26,
+        "ink_f1_pct": 0.0
+      },
+      {
+        "alpha": 0.995,
+        "alpha_pct": 99.5,
+        "codec": "jpeg_q95_420",
+        "codec_label": "JPEG Q=95 (4:2:0)",
+        "encoded_bytes": 5739,
+        "delta_levels": 4,
+        "interior_delta_levels": 2,
+        "recoverable": true,
+        "binary_accuracy_pct": 80.26,
+        "ink_f1_pct": 0.0
+      },
+      {
+        "alpha": 0.995,
+        "alpha_pct": 99.5,
+        "codec": "jpeg_q85_420",
+        "codec_label": "JPEG Q=85 (4:2:0)",
+        "encoded_bytes": 4361,
+        "delta_levels": 20,
+        "interior_delta_levels": 2,
+        "recoverable": true,
+        "binary_accuracy_pct": 80.26,
+        "ink_f1_pct": 0.0
+      },
+      {
+        "alpha": 0.995,
+        "alpha_pct": 99.5,
+        "codec": "jpeg_q75_420",
+        "codec_label": "JPEG Q=75 (4:2:0)",
+        "encoded_bytes": 3896,
+        "delta_levels": 25,
+        "interior_delta_levels": 2,
+        "recoverable": true,
+        "binary_accuracy_pct": 80.26,
+        "ink_f1_pct": 0.0
+      },
+      {
+        "alpha": 0.995,
+        "alpha_pct": 99.5,
+        "codec": "webp_q85",
+        "codec_label": "WebP Q=85",
+        "encoded_bytes": 1406,
+        "delta_levels": 5,
+        "interior_delta_levels": 1,
+        "recoverable": true,
+        "binary_accuracy_pct": 80.26,
+        "ink_f1_pct": 0.0
+      },
+      {
+        "alpha": 0.995,
+        "alpha_pct": 99.5,
+        "codec": "webp_q75",
+        "codec_label": "WebP Q=75",
+        "encoded_bytes": 1158,
+        "delta_levels": 8,
+        "interior_delta_levels": 1,
+        "recoverable": true,
+        "binary_accuracy_pct": 22.81,
+        "ink_f1_pct": 0.0
+      },
+      {
+        "alpha": 0.998,
+        "alpha_pct": 99.8,
+        "codec": "png_lossless",
+        "codec_label": "PNG (Lossless)",
+        "encoded_bytes": 3271,
+        "delta_levels": 1,
+        "interior_delta_levels": 1,
+        "recoverable": true,
+        "binary_accuracy_pct": 95.66,
+        "ink_f1_pct": 94.01
+      },
+      {
+        "alpha": 0.998,
+        "alpha_pct": 99.8,
+        "codec": "jpeg_q95_444",
+        "codec_label": "JPEG Q=95 (4:4:4)",
+        "encoded_bytes": 6612,
+        "delta_levels": 4,
+        "interior_delta_levels": 2,
+        "recoverable": true,
+        "binary_accuracy_pct": 80.26,
+        "ink_f1_pct": 0.0
+      },
+      {
+        "alpha": 0.998,
+        "alpha_pct": 99.8,
+        "codec": "jpeg_q95_420",
+        "codec_label": "JPEG Q=95 (4:2:0)",
+        "encoded_bytes": 5761,
+        "delta_levels": 4,
+        "interior_delta_levels": 2,
+        "recoverable": true,
+        "binary_accuracy_pct": 80.26,
+        "ink_f1_pct": 0.0
+      },
+      {
+        "alpha": 0.998,
+        "alpha_pct": 99.8,
+        "codec": "jpeg_q85_420",
+        "codec_label": "JPEG Q=85 (4:2:0)",
+        "encoded_bytes": 4362,
+        "delta_levels": 20,
+        "interior_delta_levels": 2,
+        "recoverable": true,
+        "binary_accuracy_pct": 80.26,
+        "ink_f1_pct": 0.0
+      },
+      {
+        "alpha": 0.998,
+        "alpha_pct": 99.8,
+        "codec": "jpeg_q75_420",
+        "codec_label": "JPEG Q=75 (4:2:0)",
+        "encoded_bytes": 3895,
+        "delta_levels": 25,
+        "interior_delta_levels": 2,
+        "recoverable": true,
+        "binary_accuracy_pct": 80.26,
+        "ink_f1_pct": 0.0
+      },
+      {
+        "alpha": 0.998,
+        "alpha_pct": 99.8,
+        "codec": "webp_q85",
+        "codec_label": "WebP Q=85",
+        "encoded_bytes": 1412,
+        "delta_levels": 5,
+        "interior_delta_levels": 1,
+        "recoverable": true,
+        "binary_accuracy_pct": 80.26,
+        "ink_f1_pct": 0.0
+      },
+      {
+        "alpha": 0.998,
+        "alpha_pct": 99.8,
+        "codec": "webp_q75",
+        "codec_label": "WebP Q=75",
+        "encoded_bytes": 1162,
+        "delta_levels": 8,
+        "interior_delta_levels": 1,
+        "recoverable": true,
+        "binary_accuracy_pct": 76.67,
+        "ink_f1_pct": 0.0
+      }
+    ],
+    "gaussian_blur_compression": [
+      {
+        "sigma": 2.0,
+        "codec": "png_lossless",
+        "codec_label": "PNG (Lossless)",
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "sigma": 2.0,
+        "codec": "jpeg_q95_444",
+        "codec_label": "JPEG Q=95 (4:4:4)",
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "sigma": 2.0,
+        "codec": "jpeg_q95_420",
+        "codec_label": "JPEG Q=95 (4:2:0)",
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "sigma": 2.0,
+        "codec": "jpeg_q85_420",
+        "codec_label": "JPEG Q=85 (4:2:0)",
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "sigma": 2.0,
+        "codec": "jpeg_q75_420",
+        "codec_label": "JPEG Q=75 (4:2:0)",
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "sigma": 2.0,
+        "codec": "webp_q85",
+        "codec_label": "WebP Q=85",
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "sigma": 2.0,
+        "codec": "webp_q75",
+        "codec_label": "WebP Q=75",
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "sigma": 3.0,
+        "codec": "png_lossless",
+        "codec_label": "PNG (Lossless)",
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "sigma": 3.0,
+        "codec": "jpeg_q95_444",
+        "codec_label": "JPEG Q=95 (4:4:4)",
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "sigma": 3.0,
+        "codec": "jpeg_q95_420",
+        "codec_label": "JPEG Q=95 (4:2:0)",
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "sigma": 3.0,
+        "codec": "jpeg_q85_420",
+        "codec_label": "JPEG Q=85 (4:2:0)",
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "sigma": 3.0,
+        "codec": "jpeg_q75_420",
+        "codec_label": "JPEG Q=75 (4:2:0)",
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "sigma": 3.0,
+        "codec": "webp_q85",
+        "codec_label": "WebP Q=85",
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "sigma": 3.0,
+        "codec": "webp_q75",
+        "codec_label": "WebP Q=75",
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "sigma": 4.0,
+        "codec": "png_lossless",
+        "codec_label": "PNG (Lossless)",
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "sigma": 4.0,
+        "codec": "jpeg_q95_444",
+        "codec_label": "JPEG Q=95 (4:4:4)",
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "sigma": 4.0,
+        "codec": "jpeg_q95_420",
+        "codec_label": "JPEG Q=95 (4:2:0)",
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "sigma": 4.0,
+        "codec": "jpeg_q85_420",
+        "codec_label": "JPEG Q=85 (4:2:0)",
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "sigma": 4.0,
+        "codec": "jpeg_q75_420",
+        "codec_label": "JPEG Q=75 (4:2:0)",
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "sigma": 4.0,
+        "codec": "webp_q85",
+        "codec_label": "WebP Q=85",
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "sigma": 4.0,
+        "codec": "webp_q75",
+        "codec_label": "WebP Q=75",
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "sigma": 5.0,
+        "codec": "png_lossless",
+        "codec_label": "PNG (Lossless)",
+        "char_acc_pct": 98.75,
+        "exact_token_pct": 90.0
+      },
+      {
+        "sigma": 5.0,
+        "codec": "jpeg_q95_444",
+        "codec_label": "JPEG Q=95 (4:4:4)",
+        "char_acc_pct": 98.75,
+        "exact_token_pct": 90.0
+      },
+      {
+        "sigma": 5.0,
+        "codec": "jpeg_q95_420",
+        "codec_label": "JPEG Q=95 (4:2:0)",
+        "char_acc_pct": 98.75,
+        "exact_token_pct": 90.0
+      },
+      {
+        "sigma": 5.0,
+        "codec": "jpeg_q85_420",
+        "codec_label": "JPEG Q=85 (4:2:0)",
+        "char_acc_pct": 98.75,
+        "exact_token_pct": 90.0
+      },
+      {
+        "sigma": 5.0,
+        "codec": "jpeg_q75_420",
+        "codec_label": "JPEG Q=75 (4:2:0)",
+        "char_acc_pct": 98.75,
+        "exact_token_pct": 90.0
+      },
+      {
+        "sigma": 5.0,
+        "codec": "webp_q85",
+        "codec_label": "WebP Q=85",
+        "char_acc_pct": 98.75,
+        "exact_token_pct": 90.0
+      },
+      {
+        "sigma": 5.0,
+        "codec": "webp_q75",
+        "codec_label": "WebP Q=75",
+        "char_acc_pct": 98.75,
+        "exact_token_pct": 90.0
+      }
+    ],
+    "depix_compression": [
+      {
+        "block_size": 4,
+        "codec": "png_lossless",
+        "codec_label": "PNG (Lossless)",
+        "strict_grid_pct": 100.0,
+        "tolerant_grid_pct": 100.0,
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "block_size": 4,
+        "codec": "jpeg_q95_444",
+        "codec_label": "JPEG Q=95 (4:4:4)",
+        "strict_grid_pct": 100.0,
+        "tolerant_grid_pct": 100.0,
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "block_size": 4,
+        "codec": "jpeg_q95_420",
+        "codec_label": "JPEG Q=95 (4:2:0)",
+        "strict_grid_pct": 100.0,
+        "tolerant_grid_pct": 100.0,
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "block_size": 4,
+        "codec": "jpeg_q85_420",
+        "codec_label": "JPEG Q=85 (4:2:0)",
+        "strict_grid_pct": 100.0,
+        "tolerant_grid_pct": 100.0,
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "block_size": 4,
+        "codec": "jpeg_q75_420",
+        "codec_label": "JPEG Q=75 (4:2:0)",
+        "strict_grid_pct": 100.0,
+        "tolerant_grid_pct": 100.0,
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "block_size": 4,
+        "codec": "webp_q85",
+        "codec_label": "WebP Q=85",
+        "strict_grid_pct": 100.0,
+        "tolerant_grid_pct": 100.0,
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "block_size": 4,
+        "codec": "webp_q75",
+        "codec_label": "WebP Q=75",
+        "strict_grid_pct": 100.0,
+        "tolerant_grid_pct": 100.0,
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "block_size": 6,
+        "codec": "png_lossless",
+        "codec_label": "PNG (Lossless)",
+        "strict_grid_pct": 100.0,
+        "tolerant_grid_pct": 100.0,
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "block_size": 6,
+        "codec": "jpeg_q95_444",
+        "codec_label": "JPEG Q=95 (4:4:4)",
+        "strict_grid_pct": 0.0,
+        "tolerant_grid_pct": 100.0,
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "block_size": 6,
+        "codec": "jpeg_q95_420",
+        "codec_label": "JPEG Q=95 (4:2:0)",
+        "strict_grid_pct": 0.0,
+        "tolerant_grid_pct": 100.0,
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "block_size": 6,
+        "codec": "jpeg_q85_420",
+        "codec_label": "JPEG Q=85 (4:2:0)",
+        "strict_grid_pct": 0.0,
+        "tolerant_grid_pct": 100.0,
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "block_size": 6,
+        "codec": "jpeg_q75_420",
+        "codec_label": "JPEG Q=75 (4:2:0)",
+        "strict_grid_pct": 0.0,
+        "tolerant_grid_pct": 100.0,
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "block_size": 6,
+        "codec": "webp_q85",
+        "codec_label": "WebP Q=85",
+        "strict_grid_pct": 0.0,
+        "tolerant_grid_pct": 100.0,
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "block_size": 6,
+        "codec": "webp_q75",
+        "codec_label": "WebP Q=75",
+        "strict_grid_pct": 0.0,
+        "tolerant_grid_pct": 100.0,
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "block_size": 8,
+        "codec": "png_lossless",
+        "codec_label": "PNG (Lossless)",
+        "strict_grid_pct": 100.0,
+        "tolerant_grid_pct": 100.0,
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "block_size": 8,
+        "codec": "jpeg_q95_444",
+        "codec_label": "JPEG Q=95 (4:4:4)",
+        "strict_grid_pct": 0.0,
+        "tolerant_grid_pct": 100.0,
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "block_size": 8,
+        "codec": "jpeg_q95_420",
+        "codec_label": "JPEG Q=95 (4:2:0)",
+        "strict_grid_pct": 0.0,
+        "tolerant_grid_pct": 100.0,
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "block_size": 8,
+        "codec": "jpeg_q85_420",
+        "codec_label": "JPEG Q=85 (4:2:0)",
+        "strict_grid_pct": 0.0,
+        "tolerant_grid_pct": 100.0,
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "block_size": 8,
+        "codec": "jpeg_q75_420",
+        "codec_label": "JPEG Q=75 (4:2:0)",
+        "strict_grid_pct": 0.0,
+        "tolerant_grid_pct": 100.0,
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "block_size": 8,
+        "codec": "webp_q85",
+        "codec_label": "WebP Q=85",
+        "strict_grid_pct": 0.0,
+        "tolerant_grid_pct": 100.0,
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "block_size": 8,
+        "codec": "webp_q75",
+        "codec_label": "WebP Q=75",
+        "strict_grid_pct": 0.0,
+        "tolerant_grid_pct": 100.0,
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "block_size": 10,
+        "codec": "png_lossless",
+        "codec_label": "PNG (Lossless)",
+        "strict_grid_pct": 100.0,
+        "tolerant_grid_pct": 100.0,
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "block_size": 10,
+        "codec": "jpeg_q95_444",
+        "codec_label": "JPEG Q=95 (4:4:4)",
+        "strict_grid_pct": 0.0,
+        "tolerant_grid_pct": 100.0,
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "block_size": 10,
+        "codec": "jpeg_q95_420",
+        "codec_label": "JPEG Q=95 (4:2:0)",
+        "strict_grid_pct": 0.0,
+        "tolerant_grid_pct": 100.0,
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "block_size": 10,
+        "codec": "jpeg_q85_420",
+        "codec_label": "JPEG Q=85 (4:2:0)",
+        "strict_grid_pct": 0.0,
+        "tolerant_grid_pct": 100.0,
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "block_size": 10,
+        "codec": "jpeg_q75_420",
+        "codec_label": "JPEG Q=75 (4:2:0)",
+        "strict_grid_pct": 0.0,
+        "tolerant_grid_pct": 100.0,
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "block_size": 10,
+        "codec": "webp_q85",
+        "codec_label": "WebP Q=85",
+        "strict_grid_pct": 0.0,
+        "tolerant_grid_pct": 100.0,
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      },
+      {
+        "block_size": 10,
+        "codec": "webp_q75",
+        "codec_label": "WebP Q=75",
+        "strict_grid_pct": 0.0,
+        "tolerant_grid_pct": 100.0,
+        "char_acc_pct": 100.0,
+        "exact_token_pct": 100.0
+      }
+    ],
+    "acropalypse_reencoding": [
+      {
+        "pipeline": "Raw PNG passthrough (no re-encode)",
+        "file_bytes": 209712,
+        "trailing_bytes": 142409,
+        "vulnerable": true
+      },
+      {
+        "pipeline": "Fresh PNG re-encode (server sanitize)",
+        "file_bytes": 67291,
+        "trailing_bytes": 0,
+        "vulnerable": false
+      },
+      {
+        "pipeline": "JPEG Q=85 transcode",
+        "file_bytes": 27410,
+        "trailing_bytes": 0,
+        "vulnerable": false
+      },
+      {
+        "pipeline": "WebP Q=85 transcode",
+        "file_bytes": 15318,
+        "trailing_bytes": 0,
+        "vulnerable": false
+      }
+    ]
+  },
+  "pillar4_multifont": {
+    "n_candidates": 1000,
+    "sample_targets": 30,
+    "initial_entropy_bits": 9.966,
+    "fonts": [
+      {
+        "key": "carlito",
+        "label": "Carlito (Calibri-metric)",
+        "family": "Carlito",
+        "path": "/usr/share/fonts/truetype/crosextra/Carlito-Regular.ttf"
+      },
+      {
+        "key": "caladea",
+        "label": "Caladea (Cambria-metric)",
+        "family": "Caladea",
+        "path": "/usr/share/fonts/truetype/crosextra/Caladea-Regular.ttf"
+      },
+      {
+        "key": "roboto",
+        "label": "Roboto",
+        "family": "Roboto",
+        "path": "/usr/share/fonts/truetype/roboto/unhinted/RobotoTTF/Roboto-Regular.ttf"
+      },
+      {
+        "key": "liberation_sans",
+        "label": "Liberation Sans (Arial-metric)",
+        "family": "Liberation Sans",
+        "path": "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"
+      },
+      {
+        "key": "liberation_serif",
+        "label": "Liberation Serif (Times-metric)",
+        "family": "Liberation Serif",
+        "path": "/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf"
+      },
+      {
+        "key": "dejavu_sans",
+        "label": "DejaVu Sans",
+        "family": "DejaVu Sans",
+        "path": "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+      }
+    ],
+    "matrix": [
+      {
+        "font_key": "carlito",
+        "font_label": "Carlito (Calibri-metric)",
+        "entity": "names",
+        "raster_22pt": {
+          "font_size_pt": 22,
+          "initial_entropy_bits": 9.966,
+          "by_tolerance": [
+            {
+              "tolerance_px": 0.0,
+              "mean_matches": 13.8,
+              "median_matches": 14.5,
+              "elimination_pct": 98.62,
+              "remaining_bits": 3.553,
+              "leaked_bits": 6.413
+            },
+            {
+              "tolerance_px": 1.0,
+              "mean_matches": 39.1,
+              "median_matches": 43.5,
+              "elimination_pct": 96.09,
+              "remaining_bits": 5.014,
+              "leaked_bits": 4.951
+            },
+            {
+              "tolerance_px": 2.0,
+              "mean_matches": 64.17,
+              "median_matches": 73.0,
+              "elimination_pct": 93.58,
+              "remaining_bits": 5.728,
+              "leaked_bits": 4.237
+            }
+          ],
+          "fixed_width_safe": {
+            "matches": 1000,
+            "leaked_bits": 0.0
+          }
+        },
+        "vector_pdf_11pt": {
+          "font_size_pt": 11.0,
+          "initial_entropy_bits": 9.966,
+          "by_tolerance": [
+            {
+              "tolerance_pt": 0.05,
+              "mean_matches": 3.3,
+              "median_matches": 3.0,
+              "elimination_pct": 99.67,
+              "remaining_bits": 1.523,
+              "leaked_bits": 8.443
+            },
+            {
+              "tolerance_pt": 0.25,
+              "mean_matches": 13.7,
+              "median_matches": 14.5,
+              "elimination_pct": 98.63,
+              "remaining_bits": 3.494,
+              "leaked_bits": 6.472
+            }
+          ],
+          "fixed_width_safe": {
+            "matches": 1000,
+            "leaked_bits": 0.0
+          }
+        }
+      },
+      {
+        "font_key": "carlito",
+        "font_label": "Carlito (Calibri-metric)",
+        "entity": "emails",
+        "raster_22pt": {
+          "font_size_pt": 22,
+          "initial_entropy_bits": 9.966,
+          "by_tolerance": [
+            {
+              "tolerance_px": 0.0,
+              "mean_matches": 13.0,
+              "median_matches": 15.0,
+              "elimination_pct": 98.7,
+              "remaining_bits": 3.313,
+              "leaked_bits": 6.653
+            },
+            {
+              "tolerance_px": 1.0,
+              "mean_matches": 39.57,
+              "median_matches": 49.0,
+              "elimination_pct": 96.04,
+              "remaining_bits": 4.866,
+              "leaked_bits": 5.099
+            },
+            {
+              "tolerance_px": 2.0,
+              "mean_matches": 67.0,
+              "median_matches": 81.5,
+              "elimination_pct": 93.3,
+              "remaining_bits": 5.629,
+              "leaked_bits": 4.337
+            }
+          ],
+          "fixed_width_safe": {
+            "matches": 1000,
+            "leaked_bits": 0.0
+          }
+        },
+        "vector_pdf_11pt": {
+          "font_size_pt": 11.0,
+          "initial_entropy_bits": 9.966,
+          "by_tolerance": [
+            {
+              "tolerance_pt": 0.05,
+              "mean_matches": 3.17,
+              "median_matches": 3.0,
+              "elimination_pct": 99.68,
+              "remaining_bits": 1.448,
+              "leaked_bits": 8.518
+            },
+            {
+              "tolerance_pt": 0.25,
+              "mean_matches": 13.13,
+              "median_matches": 15.0,
+              "elimination_pct": 98.69,
+              "remaining_bits": 3.352,
+              "leaked_bits": 6.614
+            }
+          ],
+          "fixed_width_safe": {
+            "matches": 1000,
+            "leaked_bits": 0.0
+          }
+        }
+      },
+      {
+        "font_key": "carlito",
+        "font_label": "Carlito (Calibri-metric)",
+        "entity": "dates_ids",
+        "raster_22pt": {
+          "font_size_pt": 22,
+          "initial_entropy_bits": 9.966,
+          "by_tolerance": [
+            {
+              "tolerance_px": 0.0,
+              "mean_matches": 34.47,
+              "median_matches": 32.0,
+              "elimination_pct": 96.55,
+              "remaining_bits": 5.013,
+              "leaked_bits": 4.952
+            },
+            {
+              "tolerance_px": 1.0,
+              "mean_matches": 88.13,
+              "median_matches": 88.0,
+              "elimination_pct": 91.19,
+              "remaining_bits": 6.259,
+              "leaked_bits": 3.706
+            },
+            {
+              "tolerance_px": 2.0,
+              "mean_matches": 135.27,
+              "median_matches": 140.0,
+              "elimination_pct": 86.47,
+              "remaining_bits": 6.838,
+              "leaked_bits": 3.128
+            }
+          ],
+          "fixed_width_safe": {
+            "matches": 1000,
+            "leaked_bits": 0.0
+          }
+        },
+        "vector_pdf_11pt": {
+          "font_size_pt": 11.0,
+          "initial_entropy_bits": 9.966,
+          "by_tolerance": [
+            {
+              "tolerance_pt": 0.05,
+              "mean_matches": 33.4,
+              "median_matches": 28.0,
+              "elimination_pct": 96.66,
+              "remaining_bits": 4.959,
+              "leaked_bits": 5.007
+            },
+            {
+              "tolerance_pt": 0.25,
+              "mean_matches": 34.47,
+              "median_matches": 28.0,
+              "elimination_pct": 96.55,
+              "remaining_bits": 4.994,
+              "leaked_bits": 4.972
+            }
+          ],
+          "fixed_width_safe": {
+            "matches": 1000,
+            "leaked_bits": 0.0
+          }
+        }
+      },
+      {
+        "font_key": "caladea",
+        "font_label": "Caladea (Cambria-metric)",
+        "entity": "names",
+        "raster_22pt": {
+          "font_size_pt": 22,
+          "initial_entropy_bits": 9.966,
+          "by_tolerance": [
+            {
+              "tolerance_px": 0.0,
+              "mean_matches": 13.33,
+              "median_matches": 12.0,
+              "elimination_pct": 98.67,
+              "remaining_bits": 3.462,
+              "leaked_bits": 6.503
+            },
+            {
+              "tolerance_px": 1.0,
+              "mean_matches": 38.63,
+              "median_matches": 44.0,
+              "elimination_pct": 96.14,
+              "remaining_bits": 4.965,
+              "leaked_bits": 5.001
+            },
+            {
+              "tolerance_px": 2.0,
+              "mean_matches": 63.4,
+              "median_matches": 74.0,
+              "elimination_pct": 93.66,
+              "remaining_bits": 5.7,
+              "leaked_bits": 4.266
+            }
+          ],
+          "fixed_width_safe": {
+            "matches": 1000,
+            "leaked_bits": 0.0
+          }
+        },
+        "vector_pdf_11pt": {
+          "font_size_pt": 11.0,
+          "initial_entropy_bits": 9.966,
+          "by_tolerance": [
+            {
+              "tolerance_pt": 0.05,
+              "mean_matches": 3.23,
+              "median_matches": 3.0,
+              "elimination_pct": 99.68,
+              "remaining_bits": 1.378,
+              "leaked_bits": 8.588
+            },
+            {
+              "tolerance_pt": 0.25,
+              "mean_matches": 13.33,
+              "median_matches": 15.0,
+              "elimination_pct": 98.67,
+              "remaining_bits": 3.457,
+              "leaked_bits": 6.509
+            }
+          ],
+          "fixed_width_safe": {
+            "matches": 1000,
+            "leaked_bits": 0.0
+          }
+        }
+      },
+      {
+        "font_key": "caladea",
+        "font_label": "Caladea (Cambria-metric)",
+        "entity": "emails",
+        "raster_22pt": {
+          "font_size_pt": 22,
+          "initial_entropy_bits": 9.966,
+          "by_tolerance": [
+            {
+              "tolerance_px": 0.0,
+              "mean_matches": 13.03,
+              "median_matches": 14.0,
+              "elimination_pct": 98.7,
+              "remaining_bits": 3.417,
+              "leaked_bits": 6.549
+            },
+            {
+              "tolerance_px": 1.0,
+              "mean_matches": 39.93,
+              "median_matches": 49.0,
+              "elimination_pct": 96.01,
+              "remaining_bits": 4.943,
+              "leaked_bits": 5.023
+            },
+            {
+              "tolerance_px": 2.0,
+              "mean_matches": 65.23,
+              "median_matches": 83.0,
+              "elimination_pct": 93.48,
+              "remaining_bits": 5.616,
+              "leaked_bits": 4.35
+            }
+          ],
+          "fixed_width_safe": {
+            "matches": 1000,
+            "leaked_bits": 0.0
+          }
+        },
+        "vector_pdf_11pt": {
+          "font_size_pt": 11.0,
+          "initial_entropy_bits": 9.966,
+          "by_tolerance": [
+            {
+              "tolerance_pt": 0.05,
+              "mean_matches": 4.0,
+              "median_matches": 4.0,
+              "elimination_pct": 99.6,
+              "remaining_bits": 1.79,
+              "leaked_bits": 8.176
+            },
+            {
+              "tolerance_pt": 0.25,
+              "mean_matches": 13.6,
+              "median_matches": 15.0,
+              "elimination_pct": 98.64,
+              "remaining_bits": 3.468,
+              "leaked_bits": 6.498
+            }
+          ],
+          "fixed_width_safe": {
+            "matches": 1000,
+            "leaked_bits": 0.0
+          }
+        }
+      },
+      {
+        "font_key": "caladea",
+        "font_label": "Caladea (Cambria-metric)",
+        "entity": "dates_ids",
+        "raster_22pt": {
+          "font_size_pt": 22,
+          "initial_entropy_bits": 9.966,
+          "by_tolerance": [
+            {
+              "tolerance_px": 0.0,
+              "mean_matches": 22.77,
+              "median_matches": 20.5,
+              "elimination_pct": 97.72,
+              "remaining_bits": 4.227,
+              "leaked_bits": 5.739
+            },
+            {
+              "tolerance_px": 1.0,
+              "mean_matches": 72.4,
+              "median_matches": 74.5,
+              "elimination_pct": 92.76,
+              "remaining_bits": 5.932,
+              "leaked_bits": 4.034
+            },
+            {
+              "tolerance_px": 2.0,
+              "mean_matches": 116.73,
+              "median_matches": 120.0,
+              "elimination_pct": 88.33,
+              "remaining_bits": 6.641,
+              "leaked_bits": 3.324
+            }
+          ],
+          "fixed_width_safe": {
+            "matches": 1000,
+            "leaked_bits": 0.0
+          }
+        },
+        "vector_pdf_11pt": {
+          "font_size_pt": 11.0,
+          "initial_entropy_bits": 9.966,
+          "by_tolerance": [
+            {
+              "tolerance_pt": 0.05,
+              "mean_matches": 4.4,
+              "median_matches": 4.0,
+              "elimination_pct": 99.56,
+              "remaining_bits": 1.936,
+              "leaked_bits": 8.03
+            },
+            {
+              "tolerance_pt": 0.25,
+              "mean_matches": 23.2,
+              "median_matches": 22.0,
+              "elimination_pct": 97.68,
+              "remaining_bits": 4.331,
+              "leaked_bits": 5.634
+            }
+          ],
+          "fixed_width_safe": {
+            "matches": 1000,
+            "leaked_bits": 0.0
+          }
+        }
+      },
+      {
+        "font_key": "roboto",
+        "font_label": "Roboto",
+        "entity": "names",
+        "raster_22pt": {
+          "font_size_pt": 22,
+          "initial_entropy_bits": 9.966,
+          "by_tolerance": [
+            {
+              "tolerance_px": 0.0,
+              "mean_matches": 14.67,
+              "median_matches": 16.0,
+              "elimination_pct": 98.53,
+              "remaining_bits": 3.629,
+              "leaked_bits": 6.337
+            },
+            {
+              "tolerance_px": 1.0,
+              "mean_matches": 40.7,
+              "median_matches": 46.0,
+              "elimination_pct": 95.93,
+              "remaining_bits": 5.101,
+              "leaked_bits": 4.865
+            },
+            {
+              "tolerance_px": 2.0,
+              "mean_matches": 62.73,
+              "median_matches": 72.0,
+              "elimination_pct": 93.73,
+              "remaining_bits": 5.709,
+              "leaked_bits": 4.256
+            }
+          ],
+          "fixed_width_safe": {
+            "matches": 1000,
+            "leaked_bits": 0.0
+          }
+        },
+        "vector_pdf_11pt": {
+          "font_size_pt": 11.0,
+          "initial_entropy_bits": 9.966,
+          "by_tolerance": [
+            {
+              "tolerance_pt": 0.05,
+              "mean_matches": 3.97,
+              "median_matches": 4.0,
+              "elimination_pct": 99.6,
+              "remaining_bits": 1.718,
+              "leaked_bits": 8.248
+            },
+            {
+              "tolerance_pt": 0.25,
+              "mean_matches": 14.53,
+              "median_matches": 14.5,
+              "elimination_pct": 98.55,
+              "remaining_bits": 3.648,
+              "leaked_bits": 6.318
+            }
+          ],
+          "fixed_width_safe": {
+            "matches": 1000,
+            "leaked_bits": 0.0
+          }
+        }
+      },
+      {
+        "font_key": "roboto",
+        "font_label": "Roboto",
+        "entity": "emails",
+        "raster_22pt": {
+          "font_size_pt": 22,
+          "initial_entropy_bits": 9.966,
+          "by_tolerance": [
+            {
+              "tolerance_px": 0.0,
+              "mean_matches": 13.03,
+              "median_matches": 14.0,
+              "elimination_pct": 98.7,
+              "remaining_bits": 3.309,
+              "leaked_bits": 6.657
+            },
+            {
+              "tolerance_px": 1.0,
+              "mean_matches": 37.23,
+              "median_matches": 44.0,
+              "elimination_pct": 96.28,
+              "remaining_bits": 4.744,
+              "leaked_bits": 5.222
+            },
+            {
+              "tolerance_px": 2.0,
+              "mean_matches": 60.1,
+              "median_matches": 69.0,
+              "elimination_pct": 93.99,
+              "remaining_bits": 5.502,
+              "leaked_bits": 4.464
+            }
+          ],
+          "fixed_width_safe": {
+            "matches": 1000,
+            "leaked_bits": 0.0
+          }
+        },
+        "vector_pdf_11pt": {
+          "font_size_pt": 11.0,
+          "initial_entropy_bits": 9.966,
+          "by_tolerance": [
+            {
+              "tolerance_pt": 0.05,
+              "mean_matches": 3.33,
+              "median_matches": 3.0,
+              "elimination_pct": 99.67,
+              "remaining_bits": 1.512,
+              "leaked_bits": 8.454
+            },
+            {
+              "tolerance_pt": 0.25,
+              "mean_matches": 12.63,
+              "median_matches": 14.0,
+              "elimination_pct": 98.74,
+              "remaining_bits": 3.162,
+              "leaked_bits": 6.804
+            }
+          ],
+          "fixed_width_safe": {
+            "matches": 1000,
+            "leaked_bits": 0.0
+          }
+        }
+      },
+      {
+        "font_key": "roboto",
+        "font_label": "Roboto",
+        "entity": "dates_ids",
+        "raster_22pt": {
+          "font_size_pt": 22,
+          "initial_entropy_bits": 9.966,
+          "by_tolerance": [
+            {
+              "tolerance_px": 0.0,
+              "mean_matches": 64.33,
+              "median_matches": 56.0,
+              "elimination_pct": 93.57,
+              "remaining_bits": 5.804,
+              "leaked_bits": 4.162
+            },
+            {
+              "tolerance_px": 1.0,
+              "mean_matches": 109.67,
+              "median_matches": 107.0,
+              "elimination_pct": 89.03,
+              "remaining_bits": 6.453,
+              "leaked_bits": 3.513
+            },
+            {
+              "tolerance_px": 2.0,
+              "mean_matches": 170.6,
+              "median_matches": 173.0,
+              "elimination_pct": 82.94,
+              "remaining_bits": 7.009,
+              "leaked_bits": 2.957
+            }
+          ],
+          "fixed_width_safe": {
+            "matches": 1000,
+            "leaked_bits": 0.0
+          }
+        },
+        "vector_pdf_11pt": {
+          "font_size_pt": 11.0,
+          "initial_entropy_bits": 9.966,
+          "by_tolerance": [
+            {
+              "tolerance_pt": 0.05,
+              "mean_matches": 36.47,
+              "median_matches": 30.0,
+              "elimination_pct": 96.35,
+              "remaining_bits": 5.059,
+              "leaked_bits": 4.907
+            },
+            {
+              "tolerance_pt": 0.25,
+              "mean_matches": 61.13,
+              "median_matches": 56.0,
+              "elimination_pct": 93.89,
+              "remaining_bits": 5.747,
+              "leaked_bits": 4.218
+            }
+          ],
+          "fixed_width_safe": {
+            "matches": 1000,
+            "leaked_bits": 0.0
+          }
+        }
+      },
+      {
+        "font_key": "liberation_sans",
+        "font_label": "Liberation Sans (Arial-metric)",
+        "entity": "names",
+        "raster_22pt": {
+          "font_size_pt": 22,
+          "initial_entropy_bits": 9.966,
+          "by_tolerance": [
+            {
+              "tolerance_px": 0.0,
+              "mean_matches": 16.5,
+              "median_matches": 15.5,
+              "elimination_pct": 98.35,
+              "remaining_bits": 3.739,
+              "leaked_bits": 6.226
+            },
+            {
+              "tolerance_px": 1.0,
+              "mean_matches": 40.7,
+              "median_matches": 41.0,
+              "elimination_pct": 95.93,
+              "remaining_bits": 5.123,
+              "leaked_bits": 4.843
+            },
+            {
+              "tolerance_px": 2.0,
+              "mean_matches": 65.0,
+              "median_matches": 75.5,
+              "elimination_pct": 93.5,
+              "remaining_bits": 5.797,
+              "leaked_bits": 4.169
+            }
+          ],
+          "fixed_width_safe": {
+            "matches": 1000,
+            "leaked_bits": 0.0
+          }
+        },
+        "vector_pdf_11pt": {
+          "font_size_pt": 11.0,
+          "initial_entropy_bits": 9.966,
+          "by_tolerance": [
+            {
+              "tolerance_pt": 0.05,
+              "mean_matches": 17.27,
+              "median_matches": 18.5,
+              "elimination_pct": 98.27,
+              "remaining_bits": 3.809,
+              "leaked_bits": 6.157
+            },
+            {
+              "tolerance_pt": 0.25,
+              "mean_matches": 17.27,
+              "median_matches": 18.5,
+              "elimination_pct": 98.27,
+              "remaining_bits": 3.809,
+              "leaked_bits": 6.157
+            }
+          ],
+          "fixed_width_safe": {
+            "matches": 1000,
+            "leaked_bits": 0.0
+          }
+        }
+      },
+      {
+        "font_key": "liberation_sans",
+        "font_label": "Liberation Sans (Arial-metric)",
+        "entity": "emails",
+        "raster_22pt": {
+          "font_size_pt": 22,
+          "initial_entropy_bits": 9.966,
+          "by_tolerance": [
+            {
+              "tolerance_px": 0.0,
+              "mean_matches": 15.53,
+              "median_matches": 18.0,
+              "elimination_pct": 98.45,
+              "remaining_bits": 3.505,
+              "leaked_bits": 6.461
+            },
+            {
+              "tolerance_px": 1.0,
+              "mean_matches": 40.17,
+              "median_matches": 43.5,
+              "elimination_pct": 95.98,
+              "remaining_bits": 4.877,
+              "leaked_bits": 5.088
+            },
+            {
+              "tolerance_px": 2.0,
+              "mean_matches": 61.93,
+              "median_matches": 77.0,
+              "elimination_pct": 93.81,
+              "remaining_bits": 5.524,
+              "leaked_bits": 4.442
+            }
+          ],
+          "fixed_width_safe": {
+            "matches": 1000,
+            "leaked_bits": 0.0
+          }
+        },
+        "vector_pdf_11pt": {
+          "font_size_pt": 11.0,
+          "initial_entropy_bits": 9.966,
+          "by_tolerance": [
+            {
+              "tolerance_pt": 0.05,
+              "mean_matches": 15.93,
+              "median_matches": 18.0,
+              "elimination_pct": 98.41,
+              "remaining_bits": 3.51,
+              "leaked_bits": 6.456
+            },
+            {
+              "tolerance_pt": 0.25,
+              "mean_matches": 15.93,
+              "median_matches": 18.0,
+              "elimination_pct": 98.41,
+              "remaining_bits": 3.51,
+              "leaked_bits": 6.456
+            }
+          ],
+          "fixed_width_safe": {
+            "matches": 1000,
+            "leaked_bits": 0.0
+          }
+        }
+      },
+      {
+        "font_key": "liberation_sans",
+        "font_label": "Liberation Sans (Arial-metric)",
+        "entity": "dates_ids",
+        "raster_22pt": {
+          "font_size_pt": 22,
+          "initial_entropy_bits": 9.966,
+          "by_tolerance": [
+            {
+              "tolerance_px": 0.0,
+              "mean_matches": 51.77,
+              "median_matches": 34.0,
+              "elimination_pct": 94.82,
+              "remaining_bits": 5.18,
+              "leaked_bits": 4.785
+            },
+            {
+              "tolerance_px": 1.0,
+              "mean_matches": 105.9,
+              "median_matches": 92.0,
+              "elimination_pct": 89.41,
+              "remaining_bits": 6.217,
+              "leaked_bits": 3.749
+            },
+            {
+              "tolerance_px": 2.0,
+              "mean_matches": 135.13,
+              "median_matches": 118.0,
+              "elimination_pct": 86.49,
+              "remaining_bits": 6.737,
+              "leaked_bits": 3.229
+            }
+          ],
+          "fixed_width_safe": {
+            "matches": 1000,
+            "leaked_bits": 0.0
+          }
+        },
+        "vector_pdf_11pt": {
+          "font_size_pt": 11.0,
+          "initial_entropy_bits": 9.966,
+          "by_tolerance": [
+            {
+              "tolerance_pt": 0.05,
+              "mean_matches": 76.13,
+              "median_matches": 56.0,
+              "elimination_pct": 92.39,
+              "remaining_bits": 5.957,
+              "leaked_bits": 4.009
+            },
+            {
+              "tolerance_pt": 0.25,
+              "mean_matches": 76.13,
+              "median_matches": 56.0,
+              "elimination_pct": 92.39,
+              "remaining_bits": 5.957,
+              "leaked_bits": 4.009
+            }
+          ],
+          "fixed_width_safe": {
+            "matches": 1000,
+            "leaked_bits": 0.0
+          }
+        }
+      },
+      {
+        "font_key": "liberation_serif",
+        "font_label": "Liberation Serif (Times-metric)",
+        "entity": "names",
+        "raster_22pt": {
+          "font_size_pt": 22,
+          "initial_entropy_bits": 9.966,
+          "by_tolerance": [
+            {
+              "tolerance_px": 0.0,
+              "mean_matches": 14.03,
+              "median_matches": 14.0,
+              "elimination_pct": 98.6,
+              "remaining_bits": 3.51,
+              "leaked_bits": 6.456
+            },
+            {
+              "tolerance_px": 1.0,
+              "mean_matches": 37.1,
+              "median_matches": 40.5,
+              "elimination_pct": 96.29,
+              "remaining_bits": 4.948,
+              "leaked_bits": 5.018
+            },
+            {
+              "tolerance_px": 2.0,
+              "mean_matches": 62.9,
+              "median_matches": 73.5,
+              "elimination_pct": 93.71,
+              "remaining_bits": 5.719,
+              "leaked_bits": 4.247
+            }
+          ],
+          "fixed_width_safe": {
+            "matches": 1000,
+            "leaked_bits": 0.0
+          }
+        },
+        "vector_pdf_11pt": {
+          "font_size_pt": 11.0,
+          "initial_entropy_bits": 9.966,
+          "by_tolerance": [
+            {
+              "tolerance_pt": 0.05,
+              "mean_matches": 16.27,
+              "median_matches": 18.5,
+              "elimination_pct": 98.37,
+              "remaining_bits": 3.762,
+              "leaked_bits": 6.204
+            },
+            {
+              "tolerance_pt": 0.25,
+              "mean_matches": 17.3,
+              "median_matches": 20.0,
+              "elimination_pct": 98.27,
+              "remaining_bits": 3.838,
+              "leaked_bits": 6.127
+            }
+          ],
+          "fixed_width_safe": {
+            "matches": 1000,
+            "leaked_bits": 0.0
+          }
+        }
+      },
+      {
+        "font_key": "liberation_serif",
+        "font_label": "Liberation Serif (Times-metric)",
+        "entity": "emails",
+        "raster_22pt": {
+          "font_size_pt": 22,
+          "initial_entropy_bits": 9.966,
+          "by_tolerance": [
+            {
+              "tolerance_px": 0.0,
+              "mean_matches": 16.7,
+              "median_matches": 19.5,
+              "elimination_pct": 98.33,
+              "remaining_bits": 3.773,
+              "leaked_bits": 6.193
+            },
+            {
+              "tolerance_px": 1.0,
+              "mean_matches": 41.5,
+              "median_matches": 41.0,
+              "elimination_pct": 95.85,
+              "remaining_bits": 5.039,
+              "leaked_bits": 4.927
+            },
+            {
+              "tolerance_px": 2.0,
+              "mean_matches": 66.37,
+              "median_matches": 81.5,
+              "elimination_pct": 93.36,
+              "remaining_bits": 5.691,
+              "leaked_bits": 4.275
+            }
+          ],
+          "fixed_width_safe": {
+            "matches": 1000,
+            "leaked_bits": 0.0
+          }
+        },
+        "vector_pdf_11pt": {
+          "font_size_pt": 11.0,
+          "initial_entropy_bits": 9.966,
+          "by_tolerance": [
+            {
+              "tolerance_pt": 0.05,
+              "mean_matches": 15.3,
+              "median_matches": 17.0,
+              "elimination_pct": 98.47,
+              "remaining_bits": 3.656,
+              "leaked_bits": 6.31
+            },
+            {
+              "tolerance_pt": 0.25,
+              "mean_matches": 16.47,
+              "median_matches": 19.0,
+              "elimination_pct": 98.35,
+              "remaining_bits": 3.781,
+              "leaked_bits": 6.185
+            }
+          ],
+          "fixed_width_safe": {
+            "matches": 1000,
+            "leaked_bits": 0.0
+          }
+        }
+      },
+      {
+        "font_key": "liberation_serif",
+        "font_label": "Liberation Serif (Times-metric)",
+        "entity": "dates_ids",
+        "raster_22pt": {
+          "font_size_pt": 22,
+          "initial_entropy_bits": 9.966,
+          "by_tolerance": [
+            {
+              "tolerance_px": 0.0,
+              "mean_matches": 37.97,
+              "median_matches": 34.0,
+              "elimination_pct": 96.2,
+              "remaining_bits": 4.898,
+              "leaked_bits": 5.068
+            },
+            {
+              "tolerance_px": 1.0,
+              "mean_matches": 87.27,
+              "median_matches": 82.0,
+              "elimination_pct": 91.27,
+              "remaining_bits": 6.205,
+              "leaked_bits": 3.761
+            },
+            {
+              "tolerance_px": 2.0,
+              "mean_matches": 123.47,
+              "median_matches": 135.0,
+              "elimination_pct": 87.65,
+              "remaining_bits": 6.723,
+              "leaked_bits": 3.243
+            }
+          ],
+          "fixed_width_safe": {
+            "matches": 1000,
+            "leaked_bits": 0.0
+          }
+        },
+        "vector_pdf_11pt": {
+          "font_size_pt": 11.0,
+          "initial_entropy_bits": 9.966,
+          "by_tolerance": [
+            {
+              "tolerance_pt": 0.05,
+              "mean_matches": 39.0,
+              "median_matches": 28.0,
+              "elimination_pct": 96.1,
+              "remaining_bits": 5.127,
+              "leaked_bits": 4.839
+            },
+            {
+              "tolerance_pt": 0.25,
+              "mean_matches": 39.0,
+              "median_matches": 28.0,
+              "elimination_pct": 96.1,
+              "remaining_bits": 5.127,
+              "leaked_bits": 4.839
+            }
+          ],
+          "fixed_width_safe": {
+            "matches": 1000,
+            "leaked_bits": 0.0
+          }
+        }
+      },
+      {
+        "font_key": "dejavu_sans",
+        "font_label": "DejaVu Sans",
+        "entity": "names",
+        "raster_22pt": {
+          "font_size_pt": 22,
+          "initial_entropy_bits": 9.966,
+          "by_tolerance": [
+            {
+              "tolerance_px": 0.0,
+              "mean_matches": 11.1,
+              "median_matches": 11.5,
+              "elimination_pct": 98.89,
+              "remaining_bits": 3.235,
+              "leaked_bits": 6.731
+            },
+            {
+              "tolerance_px": 1.0,
+              "mean_matches": 31.27,
+              "median_matches": 32.0,
+              "elimination_pct": 96.87,
+              "remaining_bits": 4.722,
+              "leaked_bits": 5.244
+            },
+            {
+              "tolerance_px": 2.0,
+              "mean_matches": 52.5,
+              "median_matches": 61.5,
+              "elimination_pct": 94.75,
+              "remaining_bits": 5.464,
+              "leaked_bits": 4.502
+            }
+          ],
+          "fixed_width_safe": {
+            "matches": 1000,
+            "leaked_bits": 0.0
+          }
+        },
+        "vector_pdf_11pt": {
+          "font_size_pt": 11.0,
+          "initial_entropy_bits": 9.966,
+          "by_tolerance": [
+            {
+              "tolerance_pt": 0.05,
+              "mean_matches": 2.97,
+              "median_matches": 3.0,
+              "elimination_pct": 99.7,
+              "remaining_bits": 1.374,
+              "leaked_bits": 8.592
+            },
+            {
+              "tolerance_pt": 0.25,
+              "mean_matches": 12.6,
+              "median_matches": 13.0,
+              "elimination_pct": 98.74,
+              "remaining_bits": 3.406,
+              "leaked_bits": 6.56
+            }
+          ],
+          "fixed_width_safe": {
+            "matches": 1000,
+            "leaked_bits": 0.0
+          }
+        }
+      },
+      {
+        "font_key": "dejavu_sans",
+        "font_label": "DejaVu Sans",
+        "entity": "emails",
+        "raster_22pt": {
+          "font_size_pt": 22,
+          "initial_entropy_bits": 9.966,
+          "by_tolerance": [
+            {
+              "tolerance_px": 0.0,
+              "mean_matches": 12.63,
+              "median_matches": 13.0,
+              "elimination_pct": 98.74,
+              "remaining_bits": 3.229,
+              "leaked_bits": 6.737
+            },
+            {
+              "tolerance_px": 1.0,
+              "mean_matches": 34.23,
+              "median_matches": 40.0,
+              "elimination_pct": 96.58,
+              "remaining_bits": 4.675,
+              "leaked_bits": 5.291
+            },
+            {
+              "tolerance_px": 2.0,
+              "mean_matches": 55.4,
+              "median_matches": 66.0,
+              "elimination_pct": 94.46,
+              "remaining_bits": 5.349,
+              "leaked_bits": 4.616
+            }
+          ],
+          "fixed_width_safe": {
+            "matches": 1000,
+            "leaked_bits": 0.0
+          }
+        },
+        "vector_pdf_11pt": {
+          "font_size_pt": 11.0,
+          "initial_entropy_bits": 9.966,
+          "by_tolerance": [
+            {
+              "tolerance_pt": 0.05,
+              "mean_matches": 3.33,
+              "median_matches": 3.0,
+              "elimination_pct": 99.67,
+              "remaining_bits": 1.48,
+              "leaked_bits": 8.486
+            },
+            {
+              "tolerance_pt": 0.25,
+              "mean_matches": 11.9,
+              "median_matches": 13.5,
+              "elimination_pct": 98.81,
+              "remaining_bits": 3.181,
+              "leaked_bits": 6.784
+            }
+          ],
+          "fixed_width_safe": {
+            "matches": 1000,
+            "leaked_bits": 0.0
+          }
+        }
+      },
+      {
+        "font_key": "dejavu_sans",
+        "font_label": "DejaVu Sans",
+        "entity": "dates_ids",
+        "raster_22pt": {
+          "font_size_pt": 22,
+          "initial_entropy_bits": 9.966,
+          "by_tolerance": [
+            {
+              "tolerance_px": 0.0,
+              "mean_matches": 48.27,
+              "median_matches": 45.0,
+              "elimination_pct": 95.17,
+              "remaining_bits": 5.452,
+              "leaked_bits": 4.514
+            },
+            {
+              "tolerance_px": 1.0,
+              "mean_matches": 86.07,
+              "median_matches": 84.0,
+              "elimination_pct": 91.39,
+              "remaining_bits": 6.184,
+              "leaked_bits": 3.782
+            },
+            {
+              "tolerance_px": 2.0,
+              "mean_matches": 110.6,
+              "median_matches": 84.0,
+              "elimination_pct": 88.94,
+              "remaining_bits": 6.429,
+              "leaked_bits": 3.537
+            }
+          ],
+          "fixed_width_safe": {
+            "matches": 1000,
+            "leaked_bits": 0.0
+          }
+        },
+        "vector_pdf_11pt": {
+          "font_size_pt": 11.0,
+          "initial_entropy_bits": 9.966,
+          "by_tolerance": [
+            {
+              "tolerance_pt": 0.05,
+              "mean_matches": 44.6,
+              "median_matches": 36.0,
+              "elimination_pct": 95.54,
+              "remaining_bits": 5.325,
+              "leaked_bits": 4.641
+            },
+            {
+              "tolerance_pt": 0.25,
+              "mean_matches": 61.8,
+              "median_matches": 56.0,
+              "elimination_pct": 93.82,
+              "remaining_bits": 5.776,
+              "leaked_bits": 4.19
+            }
+          ],
+          "fixed_width_safe": {
+            "matches": 1000,
+            "leaked_bits": 0.0
+          }
+        }
+      }
+    ],
+    "size_sweep": [
+      {
+        "font_key": "carlito",
+        "font_label": "Carlito (Calibri-metric)",
+        "font_size_pt": 11,
+        "tol_0_elim_pct": 97.31,
+        "tol_0_leaked_bits": 5.505,
+        "tol_1_elim_pct": 92.27,
+        "tol_1_leaked_bits": 3.992
+      },
+      {
+        "font_key": "carlito",
+        "font_label": "Carlito (Calibri-metric)",
+        "font_size_pt": 14,
+        "tol_0_elim_pct": 97.89,
+        "tol_0_leaked_bits": 5.836,
+        "tol_1_elim_pct": 93.93,
+        "tol_1_leaked_bits": 4.329
+      },
+      {
+        "font_key": "carlito",
+        "font_label": "Carlito (Calibri-metric)",
+        "font_size_pt": 18,
+        "tol_0_elim_pct": 98.26,
+        "tol_0_leaked_bits": 6.118,
+        "tol_1_elim_pct": 95.22,
+        "tol_1_leaked_bits": 4.652
+      },
+      {
+        "font_key": "carlito",
+        "font_label": "Carlito (Calibri-metric)",
+        "font_size_pt": 22,
+        "tol_0_elim_pct": 98.62,
+        "tol_0_leaked_bits": 6.413,
+        "tol_1_elim_pct": 96.09,
+        "tol_1_leaked_bits": 4.951
+      },
+      {
+        "font_key": "roboto",
+        "font_label": "Roboto",
+        "font_size_pt": 11,
+        "tol_0_elim_pct": 97.18,
+        "tol_0_leaked_bits": 5.396,
+        "tol_1_elim_pct": 92.29,
+        "tol_1_leaked_bits": 3.966
+      },
+      {
+        "font_key": "roboto",
+        "font_label": "Roboto",
+        "font_size_pt": 14,
+        "tol_0_elim_pct": 97.86,
+        "tol_0_leaked_bits": 5.799,
+        "tol_1_elim_pct": 93.96,
+        "tol_1_leaked_bits": 4.304
+      },
+      {
+        "font_key": "roboto",
+        "font_label": "Roboto",
+        "font_size_pt": 18,
+        "tol_0_elim_pct": 98.22,
+        "tol_0_leaked_bits": 6.03,
+        "tol_1_elim_pct": 95.22,
+        "tol_1_leaked_bits": 4.634
+      },
+      {
+        "font_key": "roboto",
+        "font_label": "Roboto",
+        "font_size_pt": 22,
+        "tol_0_elim_pct": 98.53,
+        "tol_0_leaked_bits": 6.337,
+        "tol_1_elim_pct": 95.93,
+        "tol_1_leaked_bits": 4.865
+      }
+    ]
+  }
+}

@@ -1,10 +1,13 @@
-"""Unified pre-publication redaction & container safety auditor for PNG, JPEG, and PDF files."""
+"""Unified pre-publication redaction & container safety auditor for PNG, JPEG, WebP, and PDF files."""
 
 from __future__ import annotations
 
 import argparse
 import importlib.util
+import io
 import json
+import logging
+import re
 import struct
 import sys
 from pathlib import Path
@@ -12,6 +15,15 @@ from typing import Any
 
 import numpy as np
 from PIL import Image, ImageDraw
+from pypdf import PdfReader
+
+logging.getLogger("pypdf").setLevel(logging.ERROR)
+
+try:
+    import pymupdf  # type: ignore[import-untyped]
+    pymupdf.TOOLS.mupdf_display_errors(False)
+except Exception:  # pragma: no cover
+    pymupdf = None  # type: ignore[assignment]
 
 PNG_SIG = b"\x89PNG\r\n\x1a\n"
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -41,6 +53,39 @@ def _audit_png_bytes(raw: bytes) -> list[dict[str, Any]]:
             break
         if ctype in ("tEXt", "iTXt", "zTXt", "eXIf"):
             metadata_chunks.append(ctype)
+        if ctype == "oFFs" and clen >= 9:
+            ox, oy, unit = struct.unpack(">iiB", raw[pos + 8 : pos + 17])
+            if ox != 0 or oy != 0:
+                findings.append(
+                    {
+                        "severity": "MEDIUM",
+                        "code": "PNG_OFFS_CROP_OFFSET",
+                        "detail": (
+                            f"PNG oFFs chunk retains virtual-canvas crop offset "
+                            f"({ox}, {oy}, unit={unit})."
+                        ),
+                        "offset_x": ox,
+                        "offset_y": oy,
+                        "unit": unit,
+                    }
+                )
+        if ctype == "caNv" and clen >= 16:
+            cw, ch, ox, oy = struct.unpack(">IIII", raw[pos + 8 : pos + 24])
+            if ox != 0 or oy != 0 or cw != 0 or ch != 0:
+                findings.append(
+                    {
+                        "severity": "MEDIUM",
+                        "code": "PNG_OFFS_CROP_OFFSET",
+                        "detail": (
+                            f"PNG caNv chunk retains virtual-canvas crop geometry "
+                            f"({cw}x{ch}+{ox}+{oy})."
+                        ),
+                        "canvas_width": cw,
+                        "canvas_height": ch,
+                        "offset_x": ox,
+                        "offset_y": oy,
+                    }
+                )
         if ctype == "IEND":
             iend_end = chunk_end
             break
@@ -98,6 +143,215 @@ def _audit_jpeg_bytes(raw: bytes) -> list[dict[str, Any]]:
     return findings
 
 
+def _audit_webp_bytes(raw: bytes) -> list[dict[str, Any]]:
+    findings: list[dict[str, Any]] = []
+    if len(raw) < 12 or raw[:4] != b"RIFF" or raw[8:12] != b"WEBP":
+        return findings
+    riff_size = struct.unpack("<I", raw[4:8])[0]
+    declared_end = 8 + riff_size
+    if len(raw) > declared_end + 1:
+        trailing = len(raw) - declared_end
+        findings.append(
+            {
+                "severity": "CRITICAL",
+                "code": "WEBP_TRAILING_BYTES",
+                "detail": f"Found {trailing} trailing bytes beyond declared RIFF/WEBP container size.",
+                "trailing_bytes": trailing,
+            }
+        )
+
+    pos = 12
+    meta_chunks: list[str] = []
+    limit = min(len(raw), declared_end)
+    while pos + 8 <= limit:
+        fourcc = raw[pos : pos + 4].decode("latin1", errors="replace")
+        clen = struct.unpack("<I", raw[pos + 4 : pos + 8])[0]
+        if fourcc in ("EXIF", "XMP "):
+            meta_chunks.append(fourcc.strip())
+        step = 8 + clen + (clen & 1)
+        if step <= 8 or pos + step > len(raw):
+            break
+        pos += step
+
+    if meta_chunks:
+        findings.append(
+            {
+                "severity": "LOW",
+                "code": "WEBP_METADATA_PRESENT",
+                "detail": f"Found unstripped WebP metadata chunks: {', '.join(sorted(set(meta_chunks)))}.",
+                "chunks": meta_chunks,
+            }
+        )
+    return findings
+
+
+def _extract_pdf_tokens(pdf_bytes: bytes) -> set[str]:
+    text_parts: list[str] = []
+    if pymupdf is not None:
+        try:
+            with pymupdf.open(stream=pdf_bytes, filetype="pdf") as doc:
+                for page in doc:
+                    text_parts.append(page.get_text("text"))
+        except Exception:
+            text_parts = []
+    if not text_parts:
+        try:
+            reader = PdfReader(io.BytesIO(pdf_bytes))
+            for page in reader.pages:
+                text_parts.append(page.extract_text() or "")
+        except Exception:
+            return set()
+    joined = "\n".join(text_parts)
+    return set(re.findall(r"[A-Za-z0-9][A-Za-z0-9@._:-]{2,}", joined))
+
+
+def _audit_pdf_incremental_revisions(raw: bytes) -> list[dict[str, Any]]:
+    findings: list[dict[str, Any]] = []
+    eof_ends: list[int] = []
+    idx = 0
+    while True:
+        pos = raw.find(b"%%EOF", idx)
+        if pos == -1:
+            break
+        end = pos + 5
+        while end < len(raw) and raw[end : end + 1] in (b"\r", b"\n"):
+            end += 1
+        eof_ends.append(end)
+        idx = pos + 5
+
+    prior_ends = eof_ends[1:-1] if b"/Linearized" in raw[:1024] else eof_ends[:-1]
+    if not prior_ends:
+        return findings
+
+    latest_tokens = _extract_pdf_tokens(raw[: eof_ends[-1]])
+    leaked: set[str] = set()
+    for end in prior_ends:
+        prev_tokens = _extract_pdf_tokens(raw[:end])
+        leaked.update(prev_tokens - latest_tokens)
+
+    if leaked:
+        leaked_sorted = sorted(leaked)
+        findings.append(
+            {
+                "severity": "CRITICAL",
+                "code": "PDF_INCREMENTAL_REVISION_LEAK",
+                "detail": (
+                    f"PDF contains {len(eof_ends)} incremental revisions; "
+                    f"prior revision(s) retain {len(leaked_sorted)} removed token(s)."
+                ),
+                "revision_count": len(eof_ends),
+                "leaked_tokens": leaked_sorted[:25],
+            }
+        )
+    return findings
+
+
+def _audit_pdf_embedded_images_and_metadata(pdf_path: Path) -> list[dict[str, Any]]:
+    if pymupdf is None:
+        return []
+    findings: list[dict[str, Any]] = []
+    try:
+        doc = pymupdf.open(str(pdf_path))
+    except Exception:
+        return findings
+
+    try:
+        meta = doc.metadata or {}
+        populated = [
+            k
+            for k in ("author", "creator", "title", "subject", "keywords")
+            if isinstance(meta.get(k), str) and meta[k].strip()
+        ]
+        try:
+            has_xmp = bool(doc.get_xml_metadata().strip())
+        except Exception:
+            has_xmp = False
+        if has_xmp:
+            populated.append("XMP")
+        if populated:
+            findings.append(
+                {
+                    "severity": "LOW",
+                    "code": "PDF_METADATA_PRESENT",
+                    "detail": f"Unstripped PDF metadata fields present: {', '.join(populated)}.",
+                    "fields": populated,
+                }
+            )
+
+        for page_idx, page in enumerate(doc):
+            dark_rects: list[Any] = []
+            for d in page.get_drawings():
+                fill = d.get("fill")
+                rect = d.get("rect")
+                if fill is not None and rect is not None and len(fill) >= 3:
+                    lum = 0.299 * float(fill[0]) + 0.587 * float(fill[1]) + 0.114 * float(fill[2])
+                    if lum < 0.20 and rect.width >= 16.0 and rect.height >= 8.0:
+                        dark_rects.append(rect)
+            for annot in page.annots() or []:
+                colors = annot.colors or {}
+                fill = colors.get("fill") or colors.get("stroke")
+                rect = annot.rect
+                if fill and len(fill) >= 3:
+                    lum = 0.299 * float(fill[0]) + 0.587 * float(fill[1]) + 0.114 * float(fill[2])
+                    if lum < 0.25 and rect.width >= 16.0 and rect.height >= 8.0:
+                        dark_rects.append(rect)
+
+            if not dark_rects:
+                continue
+
+            for info in page.get_image_info(xrefs=True):
+                xref = int(info.get("xref", 0))
+                if xref <= 0:
+                    continue
+                img_rect = pymupdf.Rect(info["bbox"])
+                if img_rect.width <= 0 or img_rect.height <= 0:
+                    continue
+                for drect in dark_rects:
+                    overlap = img_rect & drect
+                    if overlap.is_empty or overlap.width < 12.0 or overlap.height < 8.0:
+                        continue
+                    try:
+                        img_dict = doc.extract_image(xref)
+                        with Image.open(io.BytesIO(img_dict["image"])) as im:
+                            arr = np.asarray(im.convert("RGB"), dtype=np.float64)
+                    except Exception:
+                        continue
+                    ih, iw = arr.shape[:2]
+                    px0 = max(0, min(iw - 1, int(np.floor(((overlap.x0 - img_rect.x0) / img_rect.width) * iw))))
+                    px1 = max(px0 + 1, min(iw, int(np.ceil(((overlap.x1 - img_rect.x0) / img_rect.width) * iw))))
+                    py0 = max(0, min(ih - 1, int(np.floor(((overlap.y0 - img_rect.y0) / img_rect.height) * ih))))
+                    py1 = max(py0 + 1, min(ih, int(np.ceil(((overlap.y1 - img_rect.y0) / img_rect.height) * ih))))
+                    if px1 - px0 >= 8 and py1 - py0 >= 8:
+                        px0 += 1
+                        px1 -= 1
+                        py0 += 1
+                        py1 -= 1
+                    sub = arr[py0:py1, px0:px1]
+                    if sub.size == 0:
+                        continue
+                    delta = float(np.max(sub.max(axis=(0, 1)) - sub.min(axis=(0, 1))))
+                    gray_sub = 0.299 * sub[:, :, 0] + 0.587 * sub[:, :, 1] + 0.114 * sub[:, :, 2]
+                    if delta > 8.0 and float(np.std(gray_sub)) > 1.5:
+                        findings.append(
+                            {
+                                "severity": "HIGH",
+                                "code": "PDF_EMBEDDED_IMAGE_UNDER_OVERLAY",
+                                "detail": (
+                                    f"Page {page_idx + 1} dark rectangle covers unexcised embedded "
+                                    f"image XObject (xref={xref}, contrast delta={int(round(delta))})."
+                                ),
+                                "page": page_idx,
+                                "xref": xref,
+                                "bbox": [round(float(v), 2) for v in (overlap.x0, overlap.y0, overlap.x1, overlap.y1)],
+                                "delta_levels": int(round(delta)),
+                            }
+                        )
+                        break
+    finally:
+        doc.close()
+    return findings
+
+
 def _audit_image_pixels(img_arr: np.ndarray) -> list[dict[str, Any]]:
     findings: list[dict[str, Any]] = []
     f = img_arr.astype(np.float64)
@@ -105,7 +359,7 @@ def _audit_image_pixels(img_arr: np.ndarray) -> list[dict[str, Any]]:
     h, w = gray.shape
 
     # 1. Check for translucent alpha-highlighter boxes (dark region with residual contrast delta > 0)
-    dark_mask = gray < 70.0
+    dark_mask = gray < 85.0
     col_dark = np.sum(dark_mask, axis=0)
     dark_cols = np.where(col_dark >= 14)[0]
     if len(dark_cols) >= 24:
@@ -122,7 +376,7 @@ def _audit_image_pixels(img_arr: np.ndarray) -> list[dict[str, Any]]:
             by0, by1 = int(rows[0]), int(rows[-1]) + 1
             roi = f[by0:by1, bx0:bx1]
             delta = float(np.max(roi.max(axis=(0, 1)) - roi.min(axis=(0, 1)))) if f.ndim == 3 else float(roi.max() - roi.min())
-            if 0.5 < delta <= 55.0:
+            if 0.5 < delta <= 80.0:
                 findings.append(
                     {
                         "severity": "HIGH",
@@ -183,8 +437,56 @@ def _audit_image_pixels(img_arr: np.ndarray) -> list[dict[str, Any]]:
     return findings
 
 
+def _collect_pymupdf_text_overlays(pdf_path: Path) -> list[dict[str, Any]]:
+    if pymupdf is None:
+        return []
+    hits: list[dict[str, Any]] = []
+    try:
+        with pymupdf.open(str(pdf_path)) as doc:
+            for page_idx, page in enumerate(doc):
+                dark_rects: list[Any] = []
+                for d in page.get_drawings():
+                    fill = d.get("fill")
+                    rect = d.get("rect")
+                    if fill is not None and rect is not None and len(fill) >= 3:
+                        lum = 0.299 * float(fill[0]) + 0.587 * float(fill[1]) + 0.114 * float(fill[2])
+                        if lum < 0.20 and rect.width >= 14.0 and rect.height >= 7.0:
+                            dark_rects.append(rect)
+                for annot in page.annots() or []:
+                    colors = annot.colors or {}
+                    fill = colors.get("fill") or colors.get("stroke")
+                    rect = annot.rect
+                    if fill and len(fill) >= 3:
+                        lum = 0.299 * float(fill[0]) + 0.587 * float(fill[1]) + 0.114 * float(fill[2])
+                        if lum < 0.25 and rect.width >= 14.0 and rect.height >= 7.0:
+                            dark_rects.append(rect)
+                if not dark_rects:
+                    continue
+                words = page.get_text("words")
+                for drect in dark_rects:
+                    covered = []
+                    for w in words:
+                        wrect = pymupdf.Rect(w[:4])
+                        if wrect.is_empty:
+                            continue
+                        inter = wrect & drect
+                        if not inter.is_empty and (inter.get_area() / max(wrect.get_area(), 1e-6)) >= 0.45:
+                            covered.append(str(w[4]))
+                    if covered:
+                        hits.append(
+                            {
+                                "page": page_idx,
+                                "box_bbox": [round(float(v), 2) for v in (drect.x0, drect.y0, drect.x1, drect.y1)],
+                                "recovered_text": " ".join(covered),
+                            }
+                        )
+    except Exception:
+        return []
+    return hits
+
+
 def audit_file(path: Path | str) -> dict[str, Any]:
-    """Run all applicable redaction safety checks on a PNG, JPEG, or PDF file."""
+    """Run all applicable redaction safety checks on a PNG, JPEG, WebP, or PDF file."""
     p = Path(path)
     if not p.exists():
         raise FileNotFoundError(f"File not found: {p}")
@@ -204,20 +506,33 @@ def audit_file(path: Path | str) -> dict[str, Any]:
         findings.extend(_audit_jpeg_bytes(raw))
         with Image.open(p) as im:
             findings.extend(_audit_image_pixels(np.asarray(im.convert("RGB"), dtype=np.uint8)))
+    elif (len(raw) >= 12 and raw[:4] == b"RIFF" and raw[8:12] == b"WEBP") or ext == ".webp":
+        file_type = "webp"
+        findings.extend(_audit_webp_bytes(raw))
+        with Image.open(p) as im:
+            findings.extend(_audit_image_pixels(np.asarray(im.convert("RGB"), dtype=np.uint8)))
     elif raw.startswith(b"%PDF") or ext == ".pdf":
         file_type = "pdf"
-        pdf_mod = _load_module("pdf_overlay", TRACK_DIR / "02-blackbox-pdf-highlighter" / "pdf_overlay.py")
-        pdf_res = pdf_mod.audit_pdf_redaction(p)
-        if pdf_res["vulnerable"]:
+        if pymupdf is not None:
+            overlay_hits = _collect_pymupdf_text_overlays(p)
+            recovered_spans = [h["recovered_text"] for h in overlay_hits]
+        else:
+            pdf_mod = _load_module("pdf_overlay", TRACK_DIR / "02-blackbox-pdf-highlighter" / "pdf_overlay.py")
+            pdf_res = pdf_mod.audit_pdf_redaction(p)
+            recovered_spans = list(pdf_res.get("recovered_text", []))
+            overlay_hits = list(pdf_res.get("findings", []))
+        if recovered_spans:
             findings.append(
                 {
                     "severity": "CRITICAL",
                     "code": "PDF_TEXT_UNDER_OVERLAY",
-                    "detail": f"Recovered {len(pdf_res['recovered_text'])} text span(s) beneath dark PDF rectangles.",
-                    "recovered_text": pdf_res["recovered_text"],
-                    "overlays": pdf_res["findings"],
+                    "detail": f"Recovered {len(recovered_spans)} text span(s) beneath dark PDF rectangles.",
+                    "recovered_text": recovered_spans,
+                    "overlays": overlay_hits,
                 }
             )
+        findings.extend(_audit_pdf_incremental_revisions(raw))
+        findings.extend(_audit_pdf_embedded_images_and_metadata(p))
     else:
         raise ValueError(f"Unsupported file format: {p}")
 
@@ -272,8 +587,8 @@ def safe_redact_image(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Defensive Pre-Publication Redaction Auditor (PNG/JPEG/PDF)")
-    parser.add_argument("target", type=Path, help="Input file (.png, .jpg, .pdf)")
+    parser = argparse.ArgumentParser(description="Defensive Pre-Publication Redaction Auditor (PNG/JPEG/WebP/PDF)")
+    parser.add_argument("target", type=Path, help="Input file (.png, .jpg, .webp, .pdf)")
     parser.add_argument("--json", action="store_true", help="Emit JSON report")
     parser.add_argument(
         "--safe-redact-box",

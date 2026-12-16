@@ -177,3 +177,187 @@ def test_redaction_auditor_and_safe_redact(tmp_path: Path):
     redact_res = redaction_audit.safe_redact_image(bad_png, safe_out, bbox, full_line=True)
     assert redact_res["post_audit"]["status"] == "PASS"
     assert redact_res["post_audit"]["safe_to_publish"] is True
+
+
+def test_upgraded_auditor_realworld_checks(tmp_path: Path):
+    import io
+    import struct
+    import subprocess
+    import pymupdf
+
+    # 1. PNG caNv chunk from ImageMagick crop without +repage + clean +repage -strip
+    card = common.render_document_card(width=320, height=240)
+    raw_card = tmp_path / "card.png"
+    crop_caNv = tmp_path / "crop_canv.png"
+    crop_clean = tmp_path / "crop_clean.png"
+    Image.fromarray(card).save(raw_card)
+    subprocess.check_call(["convert", str(raw_card), "-crop", "200x120+40+60", str(crop_caNv)])
+    subprocess.check_call(["convert", str(raw_card), "-crop", "200x120+40+60", "+repage", "-strip", str(crop_clean)])
+    rep_canv = redaction_audit.audit_file(crop_caNv)
+    assert rep_canv["status"] == "FAIL"
+    assert any(f["code"] == "PNG_OFFS_CROP_OFFSET" for f in rep_canv["findings"])
+    rep_clean = redaction_audit.audit_file(crop_clean)
+    assert rep_clean["status"] == "PASS"
+
+    # 2. WebP trailing payload beyond RIFF/WEBP size
+    webp_path = tmp_path / "trailing.webp"
+    buf = io.BytesIO()
+    Image.fromarray(card).save(buf, format="WEBP", quality=85)
+    webp_path.write_bytes(buf.getvalue() + b"SECRET_TAIL_DATA_1234")
+    rep_webp = redaction_audit.audit_file(webp_path)
+    assert rep_webp["status"] == "FAIL"
+    assert any(f["code"] == "WEBP_TRAILING_BYTES" for f in rep_webp["findings"])
+
+    # 3. Linear-light high-brightness 95% overlay (delta ~61, gray < 85) caught by auditor
+    ref, bbox = highlighter.render_highlighter_fixture()
+    x0, y0, x1, y1 = bbox
+    lin = np.where(ref / 255.0 <= 0.04045, (ref / 255.0) / 12.92, ((ref / 255.0 + 0.055) / 1.055) ** 2.4)
+    lin[y0:y1, x0:x1] *= 0.05
+    srgb = np.where(lin <= 0.0031308, lin * 12.92, 1.055 * (np.clip(lin, 0.0, 1.0) ** (1.0 / 2.4)) - 0.055)
+    lin_png = tmp_path / "lin_95.png"
+    Image.fromarray(np.clip(np.round(srgb * 255.0), 0, 255).astype(np.uint8)).save(lin_png)
+    rep_lin = redaction_audit.audit_file(lin_png)
+    assert rep_lin["status"] == "FAIL"
+    assert any(f["code"] == "ALPHA_HIGHLIGHTER_LEAK" for f in rep_lin["findings"])
+
+    # 4. PyMuPDF Mode B (embedded image under rect), Mode C (incremental history), and Mode D (clean full scrub)
+    emb_strip = common.render_token_strip("EMB-991", font_size=26, pad=10)
+    emb_path = tmp_path / "emb.png"
+    Image.fromarray(emb_strip).save(emb_path)
+    src_pdf = tmp_path / "src.pdf"
+    with pymupdf.open() as doc:
+        p = doc.new_page(width=612, height=400)
+        p.insert_text((50, 70), "Secret: TOK-1122-AB", fontsize=14)
+        p.insert_image(pymupdf.Rect(50, 120, 300, 180), filename=str(emb_path))
+        doc.set_metadata({"author": "Audit Test"})
+        doc.save(str(src_pdf))
+
+    mode_b = tmp_path / "mode_b.pdf"
+    with pymupdf.open(str(src_pdf)) as doc:
+        pg = doc[0]
+        pg.add_redact_annot(pg.search_for("TOK-1122-AB")[0], fill=(0, 0, 0))
+        pg.add_redact_annot(pymupdf.Rect(55, 125, 295, 175), fill=(0, 0, 0))
+        pg.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_NONE)
+        doc.save(str(mode_b), garbage=4, deflate=True)
+    rep_b = redaction_audit.audit_file(mode_b)
+    assert any(f["code"] == "PDF_EMBEDDED_IMAGE_UNDER_OVERLAY" for f in rep_b["findings"])
+
+    mode_c = tmp_path / "mode_c.pdf"
+    mode_c.write_bytes(src_pdf.read_bytes())
+    with pymupdf.open(str(mode_c)) as doc:
+        pg = doc[0]
+        pg.add_redact_annot(pg.search_for("TOK-1122-AB")[0], fill=(0, 0, 0))
+        pg.add_redact_annot(pymupdf.Rect(55, 125, 295, 175), fill=(0, 0, 0))
+        pg.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_PIXELS)
+        doc.saveIncr()
+    rep_c = redaction_audit.audit_file(mode_c)
+    assert any(f["code"] == "PDF_INCREMENTAL_REVISION_LEAK" for f in rep_c["findings"])
+
+    mode_d = tmp_path / "mode_d.pdf"
+    with pymupdf.open(str(src_pdf)) as doc:
+        pg = doc[0]
+        pg.add_redact_annot(pg.search_for("TOK-1122-AB")[0], fill=(0, 0, 0))
+        pg.add_redact_annot(pymupdf.Rect(55, 125, 295, 175), fill=(0, 0, 0))
+        pg.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_PIXELS)
+        doc.set_metadata({})
+        doc.del_xml_metadata()
+        doc.save(str(mode_d), garbage=4, deflate=True)
+    rep_d = redaction_audit.audit_file(mode_d)
+    assert rep_d["status"] == "PASS"
+    assert rep_d["findings"] == []
+
+
+def test_pillar1_live_imagemagick_and_ghostscript(tmp_path: Path):
+    import subprocess
+    import pymupdf
+
+    tok = "K8M3-P7Q2"
+    strip = common.render_token_strip(tok, font_size=36, pad=24)
+    in_png = tmp_path / "tok.png"
+    blr_png = tmp_path / "tok_blur.png"
+    scl_png = tmp_path / "tok_scale.png"
+    h, w = strip.shape[:2]
+    b = 8
+    w_pad, h_pad = ((w + b - 1) // b) * b, ((h + b - 1) // b) * b
+    canvas = np.full((h_pad, w_pad, 3), 255, dtype=np.uint8)
+    canvas[:h, :w] = strip
+    Image.fromarray(canvas).save(in_png)
+
+    subprocess.check_call(["convert", str(in_png), "-gaussian-blur", "0x3.0", str(blr_png)])
+    subprocess.check_call(["convert", str(in_png), "-scale", f"{w_pad // b}x{h_pad // b}!", "-scale", f"{w_pad}x{h_pad}!", str(scl_png)])
+
+    pred_blr, _, _ = blur_lab.decode_blurred_text_beam(np.asarray(Image.open(blr_png).convert("RGB")), sigma=3.0, n_chars=len(tok))
+    pred_scl, _, _ = depix_lab.decode_pixelated_text_beam(np.asarray(Image.open(scl_png).convert("RGB")), block_size=b, n_chars=len(tok))
+    assert pred_blr == tok
+    assert pred_scl == tok
+
+    naive_pdf = pdf_overlay.generate_naive_redacted_pdf(tmp_path / "naive.pdf", secrets={"K": "SYNTH-GS-771"})
+    gs_pdf = tmp_path / "gs_pw.pdf"
+    subprocess.check_call(["gs", "-q", "-dNOPAUSE", "-dBATCH", "-sDEVICE=pdfwrite", f"-sOutputFile={gs_pdf}", str(naive_pdf)])
+    assert redaction_audit.audit_file(gs_pdf)["status"] == "FAIL"
+
+    gs_png = tmp_path / "gs_p1.png"
+    subprocess.check_call(["gs", "-q", "-dNOPAUSE", "-dBATCH", "-r120", "-sDEVICE=png16m", f"-sOutputFile={gs_png}", str(naive_pdf)])
+    gs_rast_pdf = tmp_path / "gs_rast.pdf"
+    with pymupdf.open() as rdoc:
+        p = rdoc.new_page(width=612, height=792)
+        p.insert_image(p.rect, filename=str(gs_png))
+        rdoc.save(str(gs_rast_pdf), garbage=4, deflate=True)
+    assert redaction_audit.audit_file(gs_rast_pdf)["status"] == "PASS"
+
+
+def test_pillar2_oss_upstream_ports_and_safe_control():
+    AUDIT_DIR = TRACK_DIR / "04-realworld-ecosystem-audit"
+    oss = _load("oss_source_audit", AUDIT_DIR / "oss_source_audit.py")
+    tok = "X7R9-4K2N"
+    strip = common.render_token_strip(tok, font_size=36, pad=24)
+
+    sx_obs = oss.apply_sharex_pixelate(strip, pixel_amount=10)
+    pred_sx, _ = oss._decode_linear_operator_beam(sx_obs, lambda a: oss.apply_sharex_pixelate(a, pixel_amount=10), n_chars=len(tok))
+    assert common.char_accuracy(tok, pred_sx) >= 0.75
+
+    ks_obs = oss.apply_kimageannotator_iir_blur(strip, radius=8)
+    pred_ks, _ = oss._decode_linear_operator_beam(ks_obs, lambda a: oss.apply_kimageannotator_iir_blur(a, radius=8), n_chars=len(tok))
+    assert common.char_accuracy(tok, pred_ks) >= 0.75
+
+    fl_obs = oss.apply_flameshot_safe_fringe_pixelate(strip, size=3)
+    pred_fl, _, _ = depix_lab.decode_pixelated_text_beam(fl_obs, block_size=8, offset_x=0, offset_y=0, n_chars=len(tok))
+    assert common.char_accuracy(tok, pred_fl) < 0.25
+
+
+def test_pillar3_compression_matrix_and_interior_f1():
+    AUDIT_DIR = TRACK_DIR / "04-realworld-ecosystem-audit"
+    comp = _load("compression_study", AUDIT_DIR / "compression_study.py")
+
+    tok = "B4M9-7W2K"
+    strip = common.render_token_strip(tok, font_size=36, pad=24)
+    pix = depix_lab.apply_pixelation(strip, block_size=8, offset_x=0, offset_y=0)
+    j75_spec = {"label": "JPEG Q=75", "fmt": "JPEG", "quality": 75, "subsampling": 2}
+    comp_pix, _ = comp.roundtrip_codec(pix, j75_spec)
+    det_b, ox, oy = comp.detect_grid_compression_tolerant(comp_pix)
+    assert (det_b, ox, oy) == (8, 0, 0)
+    pred_pix, _, _ = depix_lab.decode_pixelated_text_beam(comp_pix, block_size=det_b, offset_x=ox, offset_y=oy, n_chars=len(tok))
+    assert pred_pix == tok
+
+    hl_rows = comp.bench_highlighter_compression()
+    r95_j85 = next(r for r in hl_rows if r["alpha_pct"] == 95.0 and r["codec"] == "jpeg_q85_420")
+    r995_j85 = next(r for r in hl_rows if r["alpha_pct"] == 99.5 and r["codec"] == "jpeg_q85_420")
+    assert r95_j85["ink_f1_pct"] > 80.0
+    assert r995_j85["ink_f1_pct"] == 0.0
+
+
+def test_pillar4_multifont_vector_and_raster_oracle():
+    AUDIT_DIR = TRACK_DIR / "04-realworld-ecosystem-audit"
+    mfc = _load("multifont_corpus", AUDIT_DIR / "multifont_corpus.py")
+    cands = mfc.build_corpora(n=120, seed=42)["names"]
+    sample_idxs = list(range(10))
+
+    for family in ("Carlito", "Roboto"):
+        fpath = mfc.resolve_font_path(family)
+        ras = mfc.eval_raster_oracle(fpath, "names", cands, [cands[i] for i in sample_idxs], font_size=22, tolerances=(0.0,))
+        vec = mfc.eval_vector_pdf_oracle(fpath, "names", cands, sample_idxs, font_size=11.0, tolerances_pt=(0.05,))
+        assert ras["by_tolerance"][0]["leaked_bits"] > 4.0
+        assert vec["by_tolerance"][0]["leaked_bits"] > 4.0
+        assert ras["fixed_width_safe"]["leaked_bits"] == 0.0
+        assert vec["fixed_width_safe"]["leaked_bits"] == 0.0
+
