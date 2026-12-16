@@ -2,7 +2,7 @@
 
 Image filters, translucent overlays, tight proportional-font black boxes, and naive file cropping look destructive to human eyes while preserving mathematical, geometric, or container-level information sufficient for full or partial recovery.
 
-Track 01 provides **three complete reproducible PoC labs**, a **quantitative benchmark & figure generator**, a **publishable research paper** ([PDF](./paper/paper.pdf) · [Markdown](./paper/paper.md) · [LaTeX](./paper/paper.tex)), a **defensive pre-publication auditor** ([`redaction_audit.py`](./auditor/redaction_audit.py)), and a **live interactive browser workbench** ([`demo/index.html`](./demo/index.html)).
+Track 01 provides three complete reproducible PoC labs, a quantitative benchmark & figure generator, a publishable research paper ([PDF](./paper/paper.pdf) · [Markdown](./paper/paper.md) · [LaTeX](./paper/paper.tex)), a defensive pre-publication auditor ([`redaction_audit.py`](./auditor/redaction_audit.py)), and a live interactive browser workbench ([`demo/index.html`](./demo/index.html)).
 
 > **Synthetic-data-only:** Every script, benchmark, and live demo generates and attacks local synthetic fixtures exclusively.
 

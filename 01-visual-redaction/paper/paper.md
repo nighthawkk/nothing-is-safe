@@ -1,6 +1,6 @@
-# The Illusion of Visual Erasure: An Empirical Security Analysis of Image, Document, and Container Redaction Failures — and a Formal Framework for Safe Redaction
+# The Illusion of Visual Erasure: An Empirical Security Analysis of Image, Document, and Container Redaction Failures, and a Formal Framework for Safe Redaction
 
-**Author:** Aman Kumar (`@nighthawkk`) — Independent Security Research  
+**Author:** Aman Kumar (`@nighthawkk`), Independent Security Research  
 **Repository:** `nighthawkk/nothing-is-safe` · Track 01 (`01-visual-redaction/`)  
 **PDF Edition:** [paper.pdf](./paper.pdf) · **LaTeX Source:** [paper.tex](./paper.tex) · **BibTeX:** [references.bib](./references.bib)
 
@@ -8,19 +8,19 @@
 
 ## Abstract
 
-Visual redaction is routinely treated as an irreversible cryptographic erasure boundary: practitioners blur credentials, mosaic faces, paint translucent dark marker strokes, draw opaque rectangles in PDFs, or crop sensitive screen regions and publish the result. In reality, most widely deployed redaction workflows violate fundamental information-theoretic guarantees at one of three distinct layers:
+Visual redaction is routinely treated as an irreversible cryptographic erasure boundary: practitioners blur credentials, mosaic faces, paint translucent dark marker strokes, draw opaque rectangles in PDFs, or crop sensitive screen regions and publish the result. In reality, most widely deployed redaction workflows violate information-theoretic guarantees at one of three distinct layers:
 
 1. **Signal-preserving linear or bijective transforms** (polar swirl, Gaussian blur, mosaic pixelation),
 2. **Leaky overlay and metric channels** (unexcised PDF text streams, 8-bit alpha-blended highlighters, and proportional-font width oracles on 100%-opaque flattened boxes), and
 3. **Container persistence bugs** (un-truncated trailing DEFLATE streams past PNG `IEND`, exemplified by *aCropalypse* / CVE-2023-21036).
 
-We present a unified threat model and formal definition of **$\epsilon$-irreversible visual redaction**, construct reproducible synthetic proofs-of-concept for six distinct attack vectors, and measure exact recovery cliffs across parameter sweeps. Our experiments demonstrate blind swirl inversion exceeding **28.6 dB PSNR** at $\theta = 4.0$, **100% character-level recovery** of blurred monospace tokens up to $\sigma = 5.0\text{ px}$ and pixelated tokens up to $10 \times 10$ blocks, **$\ge 95.6\%$ binary text recovery** from 99.8%-opaque highlighters, **95.9%–98.3% candidate elimination** via flattened black-box font-width leakage over a 500-identity directory, and multi-row scanline recovery from improperly truncated PNGs. Finally, we introduce a five-rule safe-redaction standard and release [`redaction_audit.py`](../auditor/redaction_audit.py) alongside a live interactive browser workbench.
+We present a unified threat model and formal definition of $\epsilon$-irreversible visual redaction, construct reproducible synthetic proofs-of-concept for six distinct attack vectors, and measure exact recovery cliffs across parameter sweeps. Our experiments demonstrate blind swirl inversion exceeding 28.6 dB PSNR at $\theta = 4.0$, 100% character-level recovery of blurred monospace tokens up to $\sigma = 5.0\text{ px}$ and pixelated tokens up to $10 \times 10$ blocks, $\ge 95.6\%$ binary text recovery from 99.8%-opaque highlighters, 95.9%–98.3% candidate elimination via flattened black-box font-width leakage over a 500-identity directory, and multi-row scanline recovery from improperly truncated PNGs. Finally, we introduce a five-rule safe-redaction standard and release [`redaction_audit.py`](../auditor/redaction_audit.py) alongside a live interactive browser workbench.
 
 ---
 
 ## 1. Introduction
 
-Across engineering bug reports, journalism, legal discovery, and social media, visual redaction serves as the primary barrier separating public artifacts from sensitive secrets. Yet security failures in redacted media rarely stem from exotic cryptanalysis; they stem from a broken mental model that equates **human illegibility** with **mathematical unrecoverability**.
+Across engineering bug reports, journalism, legal discovery, and social media, visual redaction is the primary barrier separating public artifacts from sensitive secrets. Security failures in redacted media stem from a broken mental model that equates *human illegibility* with *mathematical unrecoverability*.
 
 Each common heuristic fails under elementary signal processing, typesetting geometry, or container forensics: a Gaussian blur is linear convolution; a mosaic grid is a low-rank box-filter projection; a 98%-opacity black marker preserves surviving 8-bit quantization steps; a tight solid `#000000` box over proportional text broadcasts exact glyph-width constraints; and an un-truncated PNG crop leaves its compressed tail intact past `IEND`.
 
@@ -35,8 +35,8 @@ Consider a source artifact $X$ containing a sensitive target region $S$ drawn fr
 
 Whenever $\mathcal{R}$ is a deterministic linear operator (Gaussian blur, box averaging) or bijective coordinate map (polar swirl), conditional mutual information remains high unless quantization destroys distinguishability. Even if $\mathcal{R}$ zeroes every pixel inside bounding box $B$, $\epsilon$-irreversibility still fails when $B$'s dimensions or surrounding glyph offsets depend on $S$, or when original compressed chunks survive outside the parser's display viewport.
 
-![Track 01 Visual Redaction Showcase](./figures/fig1_visual_showcase.png)
-*Figure 1: Visual comparison across all six synthetic redaction failure modes studied in Track 01 — original synthetic input (left), naive "redacted" output (center), and mathematical/forensic recovery (right).*
+![Track 01 Visual Redaction Comparison](./figures/fig1_visual_showcase.png)
+*Figure 1: Visual comparison across all six synthetic redaction failure modes studied in Track 01: original synthetic input (left), naive "redacted" output (center), and mathematical or forensic recovery (right).*
 
 ---
 
@@ -57,7 +57,7 @@ Polar swirl maps $(r, \theta) \mapsto (r, \theta + s(1 - r/R)^2)$ for $r < R$. B
 | 4.0 | 3.988 | 15.40 | 28.92 | **28.66** | 0.9731 |
 
 ### 3.2 Gaussian Blur Deconvolution & Linear Known-Font Beam Search
-Linearity of convolution implies $G_\sigma * \sum_p I_p(c_p) = \sum_p (G_\sigma * I_p(c_p))$. Across 10 randomized 8-character synthetic tokens over $|\Sigma|=37$, precomputed blurred-glyph beam decoding ($W=12$) with future-tail expectation recovers **100.0% of characters and 100% of full tokens up to $\sigma = 5.0\text{ px}$**, and **95.0% character accuracy at $\sigma = 7.0\text{ px}$**:
+Linearity of convolution implies $G_\sigma * \sum_p I_p(c_p) = \sum_p (G_\sigma * I_p(c_p))$. Across 10 randomized 8-character synthetic tokens over $|\Sigma|=37$, precomputed blurred-glyph beam decoding ($W=12$) with future-tail expectation recovers 100.0% of characters and 100% of full tokens up to $\sigma = 5.0\text{ px}$, and 95.0% character accuracy at $\sigma = 7.0\text{ px}$:
 
 | $\sigma$ (px) | Blurred PSNR (dB) | Wiener PSNR (dB) | RL PSNR (dB) | Beam Char Acc | Exact 8-Char Tokens |
 | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -72,7 +72,7 @@ Linearity of convolution implies $G_\sigma * \sum_p I_p(c_p) = \sum_p (G_\sigma 
 | 7.0 | 12.33 | 13.11 | 12.83 | **95.0%** | 70% |
 
 ### 3.3 Mosaic Pixelation & Blind Grid Detection
-Because block averaging zeroes pixel differences strictly inside grid cells, selecting the largest block size $b$ whose interior jump energy ratio falls below $10^{-3}$ detects exact grid size and sub-block phase $(o_x, o_y)$ with **100% accuracy** across all 70 test runs, while linear block-matching beam search achieves **100.0% recovery up to $10 \times 10$ blocks**:
+Because block averaging zeroes pixel differences strictly inside grid cells, selecting the largest block size $b$ whose interior jump energy ratio falls below $10^{-3}$ detects exact grid size and sub-block phase $(o_x, o_y)$ with 100% accuracy across all 70 test runs, while linear block-matching beam search achieves 100.0% recovery up to $10 \times 10$ blocks:
 
 | Block $b$ | Pixelated PSNR (dB) | Blind Grid Det | Beam Char Acc | Exact 8-Char Tokens |
 | ---: | ---: | ---: | ---: | ---: |
@@ -114,7 +114,7 @@ Whenever $\Delta = \text{round}(255(1 - \alpha)) \ge 1$ ($\alpha \le 99.8\%$), l
 *Figure 3: Residual 8-bit dynamic range $\Delta$ and Otsu binary text recovery vs. opacity $\alpha$.*
 
 ### 4.3 Flattened Black-Box Proportional-Font Width Oracle
-Even with 100%-opaque `#000000` boxes ($\Delta = 0$), measuring the visible pixel gap between surrounding proportional-font anchor glyphs across 25 random targets from a 500-identity synthetic directory ($H_0 = 8.966$ bits) collapses the universe dramatically, whereas constant fixed-width bars leak **0.00 bits**:
+Even with 100%-opaque `#000000` boxes ($\Delta = 0$), measuring the visible pixel gap between surrounding proportional-font anchor glyphs across 25 random targets from a 500-identity synthetic directory ($H_0 = 8.966$ bits) collapses the candidate pool, whereas constant fixed-width bars leak 0.00 bits:
 
 | Tolerance $\tau$ | Tight Median Matches | Tight Mean Matches | Eliminated | Leaked Bits | Fixed-Width Safe |
 | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -148,11 +148,11 @@ When an image editor crops a screenshot and writes the shorter PNG over the orig
 
 ## 6. Evolution: Five-Rule Safe-Redaction Standard
 
-1. **R1 — Excise, Never Filter:** Overwrite sensitive pixels with flat opaque fill or fresh CSPRNG noise over padded bounds.
-2. **R2 — Enforce 100% Opacity & Fixed-Width Bars:** Eliminate translucent strokes and conceal string widths by anchoring trailing text independently of masked content.
-3. **R3 — Strip Underlying PDF Objects:** Physically remove text/vector objects underneath redaction areas prior to export.
-4. **R4 — Fresh-Buffer Container Serialization:** Always export into newly allocated files/buffers, strip metadata chunks, and verify zero trailing bytes past `IEND` / `EOI`.
-5. **R5 — Automated Pre-Publication Auditing:** Gate exports through [`redaction_audit.py`](../auditor/redaction_audit.py) before publication.
+1. **R1: Excise, Never Filter.** Overwrite sensitive pixels with flat opaque fill or fresh CSPRNG noise over padded bounds.
+2. **R2: Enforce 100% Opacity & Fixed-Width Bars.** Eliminate translucent strokes and conceal string widths by anchoring trailing text independently of masked content.
+3. **R3: Strip Underlying PDF Objects.** Physically remove text/vector objects underneath redaction areas prior to export.
+4. **R4: Fresh-Buffer Container Serialization.** Always export into newly allocated files/buffers, strip metadata chunks, and verify zero trailing bytes past `IEND` / `EOI`.
+5. **R5: Automated Pre-Publication Auditing.** Gate exports through [`redaction_audit.py`](../auditor/redaction_audit.py) before publication.
 
 ---
 

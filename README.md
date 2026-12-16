@@ -1,8 +1,8 @@
-# Nothing Is Safe — We Need to Evolve
+# Nothing Is Safe: We Need to Evolve
 
-Most real-world security and privacy failures aren't exotic zero-days — they're **broken mental models**. Teams routinely treat lossy-looking transforms, naive redaction, weak randomness, side-channel-leaky encryption, or client-side obfuscation as cryptographic erasure.
+Most real-world security and privacy failures stem from broken mental models rather than exotic zero-days. Teams routinely treat lossy-looking transforms, naive redaction, weak randomness, side-channel-leaky encryption, or client-side obfuscation as cryptographic erasure.
 
-This repository is a collection of **reproducible, self-contained PoC labs** demonstrating why widely believed "irreversible & safe" assumptions fail in practice — alongside the concrete engineering fixes required to evolve past them.
+This repository collects reproducible, self-contained PoC labs showing why widely trusted "irreversible & safe" assumptions fail in practice, paired with the concrete engineering fixes required to evolve past them.
 
 > **Synthetic-data-only:** Every lab generates and attacks its own local, synthetic test fixtures. See [SECURITY.md](./SECURITY.md) for scope and responsible research guidelines.
 
@@ -68,12 +68,12 @@ nothing-is-safe/
 
 ## Responsible Research & Ethics
 
-This project exists strictly for **security education, defensive engineering, and awareness**.
-- All proofs-of-concept operate exclusively on **locally generated synthetic fixtures** (dummy credentials, generated images/audio, synthetic datasets, self-compiled sample binaries).
+This project exists strictly for security education, defensive engineering, and awareness.
+- All proofs-of-concept operate exclusively on locally generated synthetic fixtures (dummy credentials, generated images/audio, synthetic datasets, self-compiled sample binaries).
 - No live targets, third-party leaked datasets, or unredacted user data are included or targeted.
 - Every broken assumption is paired with a concrete, practical remediation ("How We Evolve").
 
 ## Author
 
-Independent personal research by **Aman Kumar** ([@nighthawkk](https://github.com/nighthawkk) · [0xNIGHTHAWK](https://nighthawkk.github.io)).
+Independent personal research by Aman Kumar ([@nighthawkk](https://github.com/nighthawkk) · [0xNIGHTHAWK](https://nighthawkk.github.io)).
 Licensed under the [MIT License](./LICENSE).
