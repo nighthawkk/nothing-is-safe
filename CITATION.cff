@@ -10,7 +10,7 @@ authors:
 repository-code: "https://github.com/nighthawkk/nothing-is-safe"
 url: "https://nighthawkk.github.io/nothing-is-safe/"
 license: MIT
-version: "1.0.0-track01"
+version: "1.0.1-track01"
 date-released: "2026-12-17"
 keywords:
   - visual-redaction
