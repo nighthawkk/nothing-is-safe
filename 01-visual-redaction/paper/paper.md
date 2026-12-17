@@ -14,7 +14,7 @@ Visual redaction is routinely treated as an irreversible erasure boundary: pract
 2. **Leaky overlay and metric channels** (unexcised PDF text or image streams, 8-bit alpha-blended highlighters, and proportional-font width oracles on 100%-opaque flattened boxes), and
 3. **Container persistence bugs** (un-truncated trailing DEFLATE streams past PNG `IEND` or virtual-canvas crop chunks).
 
-We present a unified threat model and formal definition of $\epsilon$-irreversible visual redaction, construct synthetic proofs-of-concept for six attack vectors, and pair them with an empirical evaluation across 8 live desktop and PDF tools, a pinned source-code audit of 6 open-source repositories, a 7-codec JPEG and WebP lossy re-encoding matrix, and a 6-font by 3-entity ($N=1,000$) vector-versus-raster corpus. Our experiments recover 100.0% of characters from ImageMagick blur/pixelation and GIMP 2.10 Gaussian blur, expose linear RGB gamma compositing in GIMP `gegl:pixelize` that drops naive sRGB Depix to 18.75% before IEC 61966-2-1 linearization restores **100.0%** exact tokens, break default ShareX pixelation (98.75%) and ksnip 4-pass IIR blur (82.50%) while Flameshot's outer-fringe control stays at chance (3.75%), achieve 100.0% blur deconvolution up to $\sigma = 4.0\text{ px}$ and compression-tolerant Depix recovery across lossy JPEG/WebP codecs, and leak up to 8.59 bits on proportional vector PDFs and 6.74 bits on 22 pt raster PNGs. Finally, we introduce a five-rule safe-redaction standard and release an expanded pre-publication gate ([`redaction_audit.py`](../auditor/redaction_audit.py)) blocking `oFFs`/`caNv` crop metadata, WebP trailers, incremental PDF revisions, and unexcised image XObjects.
+We formalize $\epsilon$-irreversible visual redaction and pair six deterministic synthetic attacks with an empirical study across 8 live desktop/PDF tools, 6 pinned open-source repositories, 15 end-to-end captures from proprietary OS editors and live chat services (Windows Snipping Tool/Photos/Edge, Android Markup/Photos, iOS Markup/Files PDF, Discord, and WhatsApp), a 7-codec JPEG/WebP re-encoding matrix, and a 6-font by 3-entity ($N=1,000$) vector-versus-raster corpus. Our measurements recover 100.0% of characters from ImageMagick blur/pixelation and GIMP 2.10 Gaussian blur, expose linear-RGB compositing in GIMP `gegl:pixelize` (18.8% naive sRGB vs. **100.0%** after IEC 61966-2-1 linearization), break default ShareX pixelation (98.75%) and ksnip 4-pass IIR blur (82.50%) while Flameshot's outer-fringe control stays at chance (3.75%), show that live WhatsApp JPEG transcoding preserves 97.6%/89.3% highlighter Ink F1 and 100.0% exact Depix recovery, recover 100% of text beneath Microsoft Edge `/Ink` and iOS Quartz `/Stamp` PencilKit PDF overlays, and leak 5.16 bits on real Snipping Tool/Android pen captures (up to 8.59 bits on vector PDFs). Finally, we expand [`redaction_audit.py`](../auditor/redaction_audit.py) to inspect annotation `/AP` appearance streams, PNG `oFFs`/`caNv` chunks, WebP trailers, incremental PDF revisions, and embedded image XObjects.
 
 ---
 
@@ -204,6 +204,28 @@ Attacking faithful Python ports of ShareX `PixelateAnnotation` and kImageAnnotat
 ![Real-World OSS Algorithm Attacks](./figures/fig6_realworld_tool_matrix.png)
 *Figure 6: (a) Recovered character accuracy across live tools and pinned OSS algorithms vs. Flameshot's default outer-fringe control; (b) Beam recovery sweeps across ShareX `pixelSize` and ksnip `obfuscateFactor`.*
 
+### 6.4 Live Proprietary OS & Messaging Platform Captures
+
+To measure closed-source consumer tools directly alongside headless Linux utilities, we collected and audited 15 synthetic captures across five live platforms: Windows (Snipping Tool, Photos, Microsoft Edge PDF), Android (Markup Pen, Photos Crop), iOS (Photos Markup Highlighter, Files PDF Markup), Discord (Desktop/Web), and WhatsApp (Standard Desktop/Web).
+
+**OS Editors & PDF Annotation Evasion:** Both Microsoft Edge PDF Draw and iOS Files PDF Markup leave 100% of masked text intact underneath drawn strokes. Edge appends an incremental revision containing a PDF `/Ink` annotation plus the editor's local timezone offset, exact timestamp, and UUID. iOS Quartz PDFContext rewrites the file using a removable `/Subtype /Stamp` annotation carrying an empty color array (`/C=[]`), painting dark strokes solely inside an `/AP` appearance Form XObject alongside an `/AAPL:AKExtras` (`/PPK`) PencilKit blob. That empty color array initially bypassed our color-based PDF check until we extended `redaction_audit.py` to render annotation `/AP` pixmaps, which then recovered both covered secrets verbatim. On raster images, Windows Photos and Android Photos crops confirmed post-CVE-2023-21036/28303 hardening (0 trailing bytes and 0 EXIF thumbnails), and 3 overlapping iOS black highlighter passes saturated the stroke core (`median=0`) while leaking feathered endcaps (`max=36` on `S`, `24` on `7`). Both Windows Snipping Tool filled shapes and freehand Android black pen strokes produced opaque cores yet preserved exact surrounding glyphs (`129 px` anchor gap), eliminating **97.20%** of our $N=1,000$ synthetic names (28 matches, **5.16 bits leaked**, containing the true target).
+
+**Live Chat Pipelines (Discord & WhatsApp):** Uploading our four pre-baked probes to Discord and WhatsApp exposed a clean split between container hygiene and pixel security. Both services re-encoded uploads, stripping all 143,118 trailing *aCropalypse* bytes and the 160×120 uncropped EXIF thumbnail/`UserComment`. Yet Discord losslessly preserved **100.0% / 94.3%** Interior Ink F1 on 95%/98% highlighter bands and **100.0%** exact Depix decoding (`K7M4-P9R2`). Even WhatsApp Standard JPEG transcoding (Skia $Q \approx 90$, `q0[0]=3`) left **97.6% / 89.3%** Interior Ink F1 (both hidden tokens cleanly legible) and **0 pixel error** on $8 \times 8$ pixelation (`100.0%` exact Depix recovery), because $8 \times 8$ mosaic cells coincide with JPEG's $8 \times 8$ DCT grid (zero AC energy).
+
+| Platform / App | Tested Workflow / Probe | Export Output | Measured Forensic Result | Verdict |
+| :--- | :--- | :--- | :--- | :--- |
+| Microsoft Edge (Win) | PDF Draw (`/Ink` + incr save) | 13,102 B PDF | **100%** text under `/Ink`; local TZ/UUID | FAIL (overlay) |
+| Windows Snipping Tool | Filled black shape (tight box) | 42,408 B PNG | $\Delta=0$; **129 px** gap: **97.20%** elim (5.16 b) | Width leak |
+| Windows Photos | In-place crop above Y=300 | 34,275 B PNG | 0 trailing B; 0 metadata chunks | PASS (patched) |
+| Android Markup | Freehand black pen (tight) | 56,031 B JPG | Opaque core; **129 px** gap: **97.20%** elim (5.16 b) | Width leak |
+| Android Photos | Crop above Y=300 | 39,362 B JPG | 0 trailing EOI B; 0 EXIF/thumb | PASS (patched) |
+| iOS Files PDF Markup | PencilKit `/Stamp` (`/AP` + `/PPK`) | 57,344 B PDF | **100%** text (3/3); empty `/C` bypassed v1 check | FAIL (`/AP` check) |
+| iOS Photos Markup | Black highlighter (3 passes) | 54,723 B JPG | Core `med=0`; feathered edge `max=36`/`24` | Edge leak |
+| Discord (Desktop/Web) | 95%/98% marker & $8\times8$ pixel | PNG re-encode | 95%: **100.0%**, 98%: **94.3%** F1; Depix **100%** | FAIL (pixel) |
+| Discord (Desktop/Web) | *aCropalypse* & EXIF thumb | PNG / JPG | 143 KiB trailer -> 0 B; 160×120 thumb stripped | PASS (container) |
+| WhatsApp (Standard) | 95%/98% marker & $8\times8$ pixel | JPEG ($Q\approx 90$) | 95%: **97.6%**, 98%: **89.3%** F1; Depix **100%** (`diff=0`) | FAIL (pixel) |
+| WhatsApp (Standard) | *aCropalypse* & EXIF thumb | JPEG transcode | 143 KiB trailer -> 0 B; 160×120 thumb stripped | PASS (container) |
+
 ---
 
 ## 7. Lossy Compression & Chat Platform Resilience
@@ -269,23 +291,24 @@ Raster leakage also rises monotonically with point size on $N=1,000$ synthetic n
 
 1. **R1: Excise, Never Filter.** Overwrite sensitive pixels with flat opaque fill or fresh CSPRNG noise over padded bounds; prohibit blur, pixelation, linear-light mosaics, IIR filters, and swirl.
 2. **R2: Enforce 100% Opacity & Fixed-Width Bars.** Eliminate translucent strokes across sRGB and linear-RGB stacks and mask proportional text with constant full-line bars independent of secret width.
-3. **R3: Strip Underlying PDF Text, Image XObjects & History.** Remove vector spans, covered embedded images (`PDF_REDACT_IMAGE_PIXELS`), XMP/Info metadata, and incremental history prior to export.
+3. **R3: Strip Underlying PDF Text, Image XObjects & History.** Remove vector spans, covered embedded images (`PDF_REDACT_IMAGE_PIXELS`), XMP/Info metadata, and incremental history rather than drawing boxes, PencilKit stamps, or incremental ink annotations.
 4. **R4: Fresh-Buffer Container Serialization.** Export into newly allocated PNG, JPEG, or WebP buffers, strip `oFFs`/`caNv`/EXIF/XMP metadata chunks, and verify zero trailing bytes past EOF.
-5. **R5: Automated Pre-Publication Auditing.** Gate exports through [`redaction_audit.py`](../auditor/redaction_audit.py) checking PNG/JPEG/WebP trailing bytes, `oFFs`/`caNv` chunks, dark-box contrast deltas ($\Delta \le 80$), mosaic grid periodicity, PDF text overlays, incremental PDF revisions, embedded image XObjects, and unstripped metadata.
+5. **R5: Automated Pre-Publication Auditing.** Gate exports through [`redaction_audit.py`](../auditor/redaction_audit.py) checking PNG/JPEG/WebP trailing bytes, `oFFs`/`caNv` chunks, dark-box contrast deltas ($\Delta \le 80$), mosaic grid periodicity, PDF vector and `/AP` appearance-stream annotation overlays, incremental PDF revisions, embedded image XObjects, and unstripped metadata.
 
 ---
 
 ## 10. Related Work, Scope & Reproducibility
 
-Prior work established statistical HMM attacks on blurred and mosaiced text [6], linear block matching for pixelation [7], PDF glyph-positioning leakage [8], and PNG truncation recovery [9]. This study bridges synthetic proofs-of-concept with deployed imaging tools, pinned open-source annotators, lossy codecs, and multi-font corpora.
+Prior work established statistical HMM attacks on blurred and mosaiced text [6], linear block matching for pixelation [7], PDF glyph-positioning leakage [8], and PNG truncation recovery [9]. This study bridges synthetic proofs-of-concept with deployed imaging tools, pinned open-source annotators, 15 end-to-end captures from proprietary OS editors and live chat services, lossy codecs, and multi-font corpora.
 
-Two validity boundaries apply. Known-font deconvolution and Depix assume candidate charset and font priors, while headless Linux sandboxes cannot natively execute proprietary GUI editors (macOS Preview, iOS/Android Markup, Acrobat) or closed chat upload pipelines (Slack, Discord); to close that gap cleanly without fabrication, [`device_captures/`](../04-realworld-ecosystem-audit/device_captures/README.md) provides synthetic calibration templates and a companion audit CLI (`audit_device_captures.py`) for user-exported captures. Every measurement in `nothing-is-safe` runs strictly on locally generated synthetic fixtures.
+Two validity boundaries apply. Known-font deconvolution and Depix assume candidate charset and font priors, and lossy compression thresholds depend on stroke width. Our proprietary capture matrix reflects current versions of Windows, Android, iOS, Discord, and WhatsApp (Standard); because closed apps update codecs and markup stacks silently, [`device_captures/`](../04-realworld-ecosystem-audit/device_captures/README.md) keeps our synthetic calibration templates, pre-baked probes, and companion CLI (`audit_device_captures.py`) open so reviewers or teams can re-audit new releases or additional apps (such as macOS Preview, Slack, or Telegram) under identical rules. Every measurement in `nothing-is-safe` runs strictly on locally generated synthetic fixtures.
 
-To reproduce all experiments, tests, and PDF builds (including anonymized `--anonymous` CFP drafts):
+To reproduce all experiments, tests, live-capture audits, and PDF builds (including anonymized `--anonymous` CFP drafts):
 ```bash
 python3 -m pytest -v 01-visual-redaction/tests/test_track1.py
 python3 01-visual-redaction/benchmarks/run_all_benchmarks.py
 python3 01-visual-redaction/04-realworld-ecosystem-audit/run_realworld_benchmarks.py
+python3 01-visual-redaction/04-realworld-ecosystem-audit/device_captures/audit_device_captures.py --samples-dir 01-visual-redaction/04-realworld-ecosystem-audit/device_captures/samples
 python3 01-visual-redaction/paper/build_pdf.py
 python3 01-visual-redaction/paper/build_pdf.py --anonymous
 ```

@@ -31,4 +31,12 @@ Place collected samples under `01-visual-redaction/04-realworld-ecosystem-audit/
 python3 01-visual-redaction/04-realworld-ecosystem-audit/device_captures/audit_device_captures.py
 ```
 
-The auditor executes `redaction_audit.py`, inspects `exiftool` tags and embedded `ThumbnailImage` payloads, tests PDF text survival (`pymupdf` + `pdftotext`), recovers alpha-highlighter deltas, runs compression-tolerant Depix decoding, attempts *aCropalypse* DEFLATE reconstruction, and writes structured results to `capture_results.json`.
+The auditor executes `redaction_audit.py`, inspects `exiftool` tags and embedded `ThumbnailImage` payloads, tests PDF text survival (`pymupdf` + `pdftotext`), recovers alpha-highlighter deltas (6-px eroded Interior Ink F1), runs compression-tolerant Depix decoding, evaluates tight-box proportional font-width leakage, inspects multi-pass iOS highlighter core/edge luminance, attempts *aCropalypse* DEFLATE reconstruction, and writes structured results to `capture_results.json`.
+
+## 4. Checked-In Live Captures (`samples/`, 15 Files)
+
+Fifteen synthetic captures collected across Windows (Snipping Tool, Photos, Microsoft Edge PDF), Android (Markup Pen, Photos Crop), iOS (Photos Markup Highlighter, Files PDF Markup), Discord (Desktop/Web), and WhatsApp (Standard Desktop/Web) are checked into `samples/` and audited in [`capture_results.json`](./capture_results.json) (summary merged into [`realworld_results.json`](../../benchmarks/realworld_results.json) under `pillar5_device_and_chat_captures`):
+
+- **FAIL (6):** `win_edge_pdf_draw.pdf` (100% text under `/Ink`), `ios_markup_memo.pdf` (100% text under PencilKit `/Stamp` `/AP` stream with empty `/C`), `discord_highlighter.png` (100.0% / 94.3% Ink F1), `discord_pixelated.png` (100% Depix), `whatsapp_std_highlighter.jpeg` (97.6% / 89.3% Ink F1), `whatsapp_std_pixelated.jpeg` (100% Depix, 0 pixel diff).
+- **PASS Container / Side-Channel Leaks (9):** `win_snipping_black_shape.png` & `android_pen_tight.jpg` (opaque cores, yet 129 px anchor gap leaks 5.16 bits, 97.20% eliminated on $N=1,000$ names), `ios_markup_highlighter_3pass.jpeg` (opaque core, feathered edge max=36/24), plus patched/sanitized crop and container captures (`win_photos_crop_inplace.png`, `android_crop.jpg`, `discord_acropalypse.png`, `discord_exif_thumb.jpg`, `whatsapp_std_acropalypse.jpeg`, `whatsapp_std_exif_thumb.jpeg`).
+

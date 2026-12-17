@@ -361,3 +361,50 @@ def test_pillar4_multifont_vector_and_raster_oracle():
         assert ras["fixed_width_safe"]["leaked_bits"] == 0.0
         assert vec["fixed_width_safe"]["leaked_bits"] == 0.0
 
+
+def test_live_device_captures_and_ios_stamp_ap_audit(tmp_path: Path):
+    cap_dir = TRACK_DIR / "04-realworld-ecosystem-audit" / "device_captures"
+    samples_dir = cap_dir / "samples"
+    cap_mod = _load("audit_device_captures", cap_dir / "audit_device_captures.py")
+
+    # 1. iOS Quartz /Subtype /Stamp annotation with empty /C array caught via /AP appearance rendering
+    ios_rep = redaction_audit.audit_file(samples_dir / "ios_markup_memo.pdf")
+    assert ios_rep["status"] == "FAIL"
+    ios_overlay = [f for f in ios_rep["findings"] if f["code"] == "PDF_TEXT_UNDER_OVERLAY"]
+    assert ios_overlay, "Expected PDF_TEXT_UNDER_OVERLAY on iOS /Stamp /AP overlay"
+    ios_recovered = " ".join(
+        t for f in ios_overlay for t in f.get("recovered_text", [])
+    )
+    assert "SYNTH-TOK-7741-B9E2" in ios_recovered
+    assert "maya.patel@acme-synth.example" in ios_recovered
+
+    # 2. Microsoft Edge incremental /Ink annotation caught
+    edge_rep = redaction_audit.audit_file(samples_dir / "win_edge_pdf_draw.pdf")
+    assert edge_rep["status"] == "FAIL"
+    assert any(f["code"] == "PDF_TEXT_UNDER_OVERLAY" for f in edge_rep["findings"])
+
+    # 3. Full 15-capture live OS & messaging suite verification
+    out_json = tmp_path / "capture_results.json"
+    summary = cap_mod.audit_directory(samples_dir, out_json)
+    assert summary["sample_count"] == 15
+    assert summary["failed_count"] == 6
+    assert summary["passed_count"] == 9
+
+    by_name = {s["filename"]: s for s in summary["samples"]}
+
+    # WhatsApp Standard JPEG transcoding still leaks both highlighter bands and exact 8x8 Depix
+    wa_hl = {b["band"]: b for b in by_name["whatsapp_std_highlighter.jpeg"]["targeted_recovery"]["highlighter_recovery"]}
+    assert wa_hl["band_95"]["ink_f1_pct"] > 90.0
+    assert wa_hl["band_98"]["ink_f1_pct"] > 85.0
+    wa_px = by_name["whatsapp_std_pixelated.jpeg"]["targeted_recovery"]["depix_recovery"]
+    assert wa_px["predicted_token"] == "K7M4-P9R2"
+    assert wa_px["char_acc_pct"] == 100.0
+
+    # Tight opaque redaction boxes on Windows Snipping Tool and Android Markup leak >5 bits
+    for fname in ("win_snipping_black_shape.png", "android_pen_tight.jpg"):
+        wo = by_name[fname]["targeted_recovery"]["width_oracle_recovery"]
+        assert wo["target_in_exact_matches"] is True
+        assert wo["tol_0_leaked_bits"] > 5.0
+        assert wo["tol_0_elim_pct"] > 95.0
+
+

@@ -291,10 +291,16 @@ def _audit_pdf_embedded_images_and_metadata(pdf_path: Path) -> list[dict[str, An
                 colors = annot.colors or {}
                 fill = colors.get("fill") or colors.get("stroke")
                 rect = annot.rect
+                if rect.width < 16.0 or rect.height < 8.0:
+                    continue
+                is_dark = False
                 if fill and len(fill) >= 3:
                     lum = 0.299 * float(fill[0]) + 0.587 * float(fill[1]) + 0.114 * float(fill[2])
-                    if lum < 0.25 and rect.width >= 16.0 and rect.height >= 8.0:
-                        dark_rects.append(rect)
+                    is_dark = lum < 0.25
+                elif _annot_has_dark_appearance(annot):
+                    is_dark = True
+                if is_dark:
+                    dark_rects.append(rect)
 
             if not dark_rects:
                 continue
@@ -437,6 +443,23 @@ def _audit_image_pixels(img_arr: np.ndarray) -> list[dict[str, Any]]:
     return findings
 
 
+def _annot_has_dark_appearance(annot: Any) -> bool:
+    """Detect dark strokes inside PDF annotation /AP streams (e.g., iOS Quartz /Stamp PencilKit overlays)."""
+    try:
+        pix = annot.get_pixmap(dpi=72, alpha=False)
+        if pix.width < 8 or pix.height < 4 or pix.n < 3:
+            return False
+        arr = (
+            np.frombuffer(pix.samples, dtype=np.uint8)
+            .reshape(pix.height, pix.width, pix.n)[:, :, :3]
+            .astype(np.float64)
+        )
+        lum = 0.299 * arr[:, :, 0] + 0.587 * arr[:, :, 1] + 0.114 * arr[:, :, 2]
+        return float(np.mean(lum < 80.0)) >= 0.05
+    except Exception:
+        return False
+
+
 def _collect_pymupdf_text_overlays(pdf_path: Path) -> list[dict[str, Any]]:
     if pymupdf is None:
         return []
@@ -456,10 +479,16 @@ def _collect_pymupdf_text_overlays(pdf_path: Path) -> list[dict[str, Any]]:
                     colors = annot.colors or {}
                     fill = colors.get("fill") or colors.get("stroke")
                     rect = annot.rect
+                    if rect.width < 14.0 or rect.height < 7.0:
+                        continue
+                    is_dark = False
                     if fill and len(fill) >= 3:
                         lum = 0.299 * float(fill[0]) + 0.587 * float(fill[1]) + 0.114 * float(fill[2])
-                        if lum < 0.25 and rect.width >= 14.0 and rect.height >= 7.0:
-                            dark_rects.append(rect)
+                        is_dark = lum < 0.25
+                    elif _annot_has_dark_appearance(annot):
+                        is_dark = True
+                    if is_dark:
+                        dark_rects.append(rect)
                 if not dark_rects:
                     continue
                 words = page.get_text("words")

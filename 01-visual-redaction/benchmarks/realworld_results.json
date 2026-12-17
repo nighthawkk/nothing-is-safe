@@ -2847,5 +2847,305 @@
         "tol_1_leaked_bits": 4.865
       }
     ]
+  },
+  "pillar5_device_and_chat_captures": {
+    "sample_count": 15,
+    "failed_count": 6,
+    "passed_count": 9,
+    "platforms_tested": [
+      "Windows Snipping Tool",
+      "Windows Photos",
+      "Microsoft Edge PDF",
+      "Discord",
+      "WhatsApp (Standard)",
+      "Android Markup / Photos",
+      "iOS Markup / Files PDF"
+    ],
+    "samples": [
+      {
+        "filename": "android_crop.jpg",
+        "file_type": "jpeg",
+        "file_bytes": 39362,
+        "auditor_status": "PASS",
+        "auditor_codes": [],
+        "has_exif_thumbnail": false,
+        "targeted_recovery": {}
+      },
+      {
+        "filename": "android_pen_tight.jpg",
+        "file_type": "jpeg",
+        "file_bytes": 56031,
+        "auditor_status": "PASS",
+        "auditor_codes": [],
+        "has_exif_thumbnail": false,
+        "targeted_recovery": {
+          "width_oracle_recovery": {
+            "target": "Ananya Verma",
+            "corpus_size": 1000,
+            "font": "Liberation Sans 18pt",
+            "observed_anchor_gap_px": 129,
+            "tol_0_matches": 28,
+            "tol_0_elim_pct": 97.2,
+            "tol_0_leaked_bits": 5.16,
+            "tol_1_matches": 62,
+            "tol_1_elim_pct": 93.8,
+            "tol_1_leaked_bits": 4.01,
+            "target_in_exact_matches": true
+          }
+        }
+      },
+      {
+        "filename": "discord_acropalypse.png",
+        "file_type": "png",
+        "file_bytes": 93297,
+        "auditor_status": "PASS",
+        "auditor_codes": [],
+        "has_exif_thumbnail": false,
+        "targeted_recovery": {}
+      },
+      {
+        "filename": "discord_exif_thumb.jpg",
+        "file_type": "jpeg",
+        "file_bytes": 18143,
+        "auditor_status": "PASS",
+        "auditor_codes": [],
+        "has_exif_thumbnail": false,
+        "targeted_recovery": {}
+      },
+      {
+        "filename": "discord_highlighter.png",
+        "file_type": "png",
+        "file_bytes": 26949,
+        "auditor_status": "FAIL",
+        "auditor_codes": [
+          "ALPHA_HIGHLIGHTER_LEAK",
+          "ALPHA_HIGHLIGHTER_LEAK"
+        ],
+        "has_exif_thumbnail": false,
+        "targeted_recovery": {
+          "highlighter_recovery": [
+            {
+              "band": "band_95",
+              "bbox": [
+                24,
+                96,
+                364,
+                176
+              ],
+              "interior_delta_levels": 12,
+              "ink_f1_pct": 100.0,
+              "recoverable": true
+            },
+            {
+              "band": "band_98",
+              "bbox": [
+                396,
+                96,
+                736,
+                176
+              ],
+              "interior_delta_levels": 5,
+              "ink_f1_pct": 94.3,
+              "recoverable": true
+            }
+          ]
+        }
+      },
+      {
+        "filename": "discord_pixelated.png",
+        "file_type": "png",
+        "file_bytes": 1461,
+        "auditor_status": "FAIL",
+        "auditor_codes": [
+          "MOSAIC_PIXELATION_DETECTED"
+        ],
+        "has_exif_thumbnail": false,
+        "targeted_recovery": {
+          "depix_recovery": {
+            "detected_grid": [
+              8,
+              0,
+              0
+            ],
+            "predicted_token": "K7M4-P9R2",
+            "target_token": "K7M4-P9R2",
+            "char_acc_pct": 100.0,
+            "mse": 0.0
+          }
+        }
+      },
+      {
+        "filename": "ios_markup_highlighter_3pass.jpeg",
+        "file_type": "jpeg",
+        "file_bytes": 54723,
+        "auditor_status": "PASS",
+        "auditor_codes": [],
+        "has_exif_thumbnail": false,
+        "targeted_recovery": {
+          "multipass_stroke_analysis": {
+            "core_median_lum": 0.0,
+            "core_max_lum": 0.0,
+            "feathered_left_max_lum": 36.0,
+            "feathered_right_max_lum": 24.0
+          }
+        }
+      },
+      {
+        "filename": "ios_markup_memo.pdf",
+        "file_type": "pdf",
+        "file_bytes": 57344,
+        "auditor_status": "FAIL",
+        "auditor_codes": [
+          "PDF_TEXT_UNDER_OVERLAY",
+          "PDF_METADATA_PRESENT"
+        ],
+        "has_exif_thumbnail": false,
+        "targeted_recovery": {
+          "pdf_text_survival": {
+            "found_secrets": [
+              "SYNTH-TOK-7741-B9E2",
+              "maya.patel@acme-synth.example",
+              "Ananya Verma"
+            ],
+            "survival_count": 3,
+            "total_targets": 3
+          }
+        }
+      },
+      {
+        "filename": "whatsapp_std_acropalypse.jpeg",
+        "file_type": "jpeg",
+        "file_bytes": 33036,
+        "auditor_status": "PASS",
+        "auditor_codes": [],
+        "has_exif_thumbnail": false,
+        "targeted_recovery": {}
+      },
+      {
+        "filename": "whatsapp_std_exif_thumb.jpeg",
+        "file_type": "jpeg",
+        "file_bytes": 18143,
+        "auditor_status": "PASS",
+        "auditor_codes": [],
+        "has_exif_thumbnail": false,
+        "targeted_recovery": {}
+      },
+      {
+        "filename": "whatsapp_std_highlighter.jpeg",
+        "file_type": "jpeg",
+        "file_bytes": 23467,
+        "auditor_status": "FAIL",
+        "auditor_codes": [
+          "ALPHA_HIGHLIGHTER_LEAK",
+          "ALPHA_HIGHLIGHTER_LEAK"
+        ],
+        "has_exif_thumbnail": false,
+        "targeted_recovery": {
+          "highlighter_recovery": [
+            {
+              "band": "band_95",
+              "bbox": [
+                24,
+                96,
+                364,
+                176
+              ],
+              "interior_delta_levels": 16,
+              "ink_f1_pct": 97.59,
+              "recoverable": true
+            },
+            {
+              "band": "band_98",
+              "bbox": [
+                396,
+                96,
+                736,
+                176
+              ],
+              "interior_delta_levels": 7,
+              "ink_f1_pct": 89.33,
+              "recoverable": true
+            }
+          ]
+        }
+      },
+      {
+        "filename": "whatsapp_std_pixelated.jpeg",
+        "file_type": "jpeg",
+        "file_bytes": 1055,
+        "auditor_status": "FAIL",
+        "auditor_codes": [
+          "MOSAIC_PIXELATION_DETECTED"
+        ],
+        "has_exif_thumbnail": false,
+        "targeted_recovery": {
+          "depix_recovery": {
+            "detected_grid": [
+              8,
+              0,
+              0
+            ],
+            "predicted_token": "K7M4-P9R2",
+            "target_token": "K7M4-P9R2",
+            "char_acc_pct": 100.0,
+            "mse": 0.0
+          }
+        }
+      },
+      {
+        "filename": "win_edge_pdf_draw.pdf",
+        "file_type": "pdf",
+        "file_bytes": 13102,
+        "auditor_status": "FAIL",
+        "auditor_codes": [
+          "PDF_TEXT_UNDER_OVERLAY",
+          "PDF_METADATA_PRESENT"
+        ],
+        "has_exif_thumbnail": false,
+        "targeted_recovery": {
+          "pdf_text_survival": {
+            "found_secrets": [
+              "SYNTH-TOK-7741-B9E2",
+              "maya.patel@acme-synth.example",
+              "Ananya Verma"
+            ],
+            "survival_count": 3,
+            "total_targets": 3
+          }
+        }
+      },
+      {
+        "filename": "win_photos_crop_inplace.png",
+        "file_type": "png",
+        "file_bytes": 34275,
+        "auditor_status": "PASS",
+        "auditor_codes": [],
+        "has_exif_thumbnail": false,
+        "targeted_recovery": {}
+      },
+      {
+        "filename": "win_snipping_black_shape.png",
+        "file_type": "png",
+        "file_bytes": 42408,
+        "auditor_status": "PASS",
+        "auditor_codes": [],
+        "has_exif_thumbnail": false,
+        "targeted_recovery": {
+          "width_oracle_recovery": {
+            "target": "Ananya Verma",
+            "corpus_size": 1000,
+            "font": "Liberation Sans 18pt",
+            "observed_anchor_gap_px": 129,
+            "tol_0_matches": 28,
+            "tol_0_elim_pct": 97.2,
+            "tol_0_leaked_bits": 5.16,
+            "tol_1_matches": 62,
+            "tol_1_elim_pct": 93.8,
+            "tol_1_leaked_bits": 4.01,
+            "target_in_exact_matches": true
+          }
+        }
+      }
+    ]
   }
 }

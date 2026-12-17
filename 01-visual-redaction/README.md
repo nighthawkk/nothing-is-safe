@@ -23,6 +23,7 @@ Track 01 provides three core reproducible PoC labs, a four-pillar real-world too
 | **OSS Code Audit** (`04-realworld-ecosystem-audit/`) | Open-source screenshot annotators use safe pixelation | Default ShareX (`b=10`) leaks **98.75%** char and ksnip IIR blur (`f=10`) leaks **82.50%**, while Flameshot outer-fringe noise stays at chance (**3.75%**) | Adopt non-sampling PRNG fills or container-isolated pixelizers (Dangerzone) |
 | **JPEG/WebP Codecs** (`04-realworld-ecosystem-audit/`) | Chat compression destroys blur/pixel/marker leaks | Blur stays **100%** (`σ ≤ 4.0`) and peak-jump Depix stays **100%** (`b ≤ 10`) across 7 codecs; 6-px Interior Ink F1 holds `68.2%–94.0%` at `99%` alpha before zeroing at `99.5%` | Do not rely on JPEG/WebP re-encoding to erase low-frequency leaks |
 | **6-Font Corpus (`N=1,000`)** (`04-realworld-ecosystem-audit/`) | Width oracle only affects single-font toy tests | Across 6 real fonts and 3 entity lists (`H₀ = 9.97 b`), 11 pt vector PDFs leak up to **8.59 bits** and 22 pt PNGs leak up to **6.74 bits** (`0.00 b` with fixed bars) | Replace tight boxes with uniform constant-width bars across every font |
+| **Live OS & Chat Captures (15 samples)** (`device_captures/samples/`) | Consumer OS editors and chat apps erase naive redactions | Edge `/Ink` & iOS Quartz `/Stamp` (`/AP` + `/PPK`) leak **100%** PDF text; Snipping Tool & Android pen leak **5.16 bits** (`97.2%` elim); Discord (`100%/94.3%`) & WhatsApp Std JPEG (`97.6%/89.3%` F1, `100%` Depix `diff=0`) preserve pixel leaks while stripping trailers/EXIF | Audit PDF `/AP` streams, flatten with full-line bars, never trust chat transcoding to hide markers or mosaics |
 
 ---
 
@@ -46,10 +47,13 @@ python3 01-visual-redaction/03-acropalypse-png-crop/cli.py
 
 # Real-World Suite: Live Tools, OSS Audits, Compression Curves & 6-Font Corpus
 python3 01-visual-redaction/04-realworld-ecosystem-audit/run_realworld_benchmarks.py
+
+# Audit Live OS & Messaging Captures (Windows, Android, iOS, Discord, WhatsApp)
+python3 01-visual-redaction/04-realworld-ecosystem-audit/device_captures/audit_device_captures.py
 ```
 
 ### 3. Run the Defensive Pre-Publication Auditor
-`redaction_audit.py` inspects PNG, JPEG, WebP, and PDF exports (`PNG_OFFS_CROP_OFFSET` for `oFFs`/`caNv`, `WEBP_TRAILING_BYTES`/`WEBP_METADATA_PRESENT`, `ALPHA_HIGHLIGHTER_LEAK` up to `Δ = 80`, `PDF_TEXT_UNDER_OVERLAY`, `PDF_INCREMENTAL_REVISION_LEAK`, `PDF_EMBEDDED_IMAGE_UNDER_OVERLAY`, and `PDF_METADATA_PRESENT`):
+`redaction_audit.py` inspects PNG, JPEG, WebP, and PDF exports (`PNG_OFFS_CROP_OFFSET` for `oFFs`/`caNv`, `WEBP_TRAILING_BYTES`/`WEBP_METADATA_PRESENT`, `ALPHA_HIGHLIGHTER_LEAK` up to `Δ = 80`, `PDF_TEXT_UNDER_OVERLAY` including `/AP` appearance streams on iOS `/Stamp` annotations, `PDF_INCREMENTAL_REVISION_LEAK`, `PDF_EMBEDDED_IMAGE_UNDER_OVERLAY`, and `PDF_METADATA_PRESENT`):
 ```bash
 # Audit any PNG, JPEG, WebP, or PDF before publishing (exit code 1 on leaks)
 python3 01-visual-redaction/auditor/redaction_audit.py path/to/file.png
@@ -86,6 +90,6 @@ python3 -m uvicorn server:app --app-dir 01-visual-redaction/demo --port 8000
 ├── benchmarks/                     # Reproducible parameter sweeps, results.json & realworld_results.json
 ├── demo/                           # Interactive 5-tab browser workbench + FastAPI server.py
 ├── paper/                          # Research paper (paper.pdf, paper_anonymous.pdf, paper.md, paper.tex, figures/)
-├── tests/                          # Automated pytest verification suite (13 tests)
+├── tests/                          # Automated pytest verification suite (14 tests)
 └── requirements.txt
 ```

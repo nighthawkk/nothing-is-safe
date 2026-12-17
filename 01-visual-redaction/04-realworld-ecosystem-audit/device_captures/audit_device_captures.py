@@ -129,26 +129,110 @@ def _run_targeted_recovery(path: Path, rep: dict[str, Any]) -> dict[str, Any]:
     h, w = arr.shape[:2]
 
     hl_findings = [f for f in rep.get("findings", []) if f.get("code") == "ALPHA_HIGHLIGHTER_LEAK"]
-    if hl_findings or "highlighter" in name_low or "markup" in name_low:
+    is_chat_hl = any(k in name_low for k in ("probe_chat_highlighter", "discord_highlighter", "whatsapp_std_highlighter", "whatsapp_hd_highlighter", "telegram_highlighter"))
+    if hl_findings or is_chat_hl:
         rois = []
-        for f in hl_findings:
-            bbox = tuple(int(v) for v in f["bbox"])
-            _, info = highlighter.recover_alpha_highlighter(arr, bbox=bbox)
-            rois.append(
-                {
+        if is_chat_hl and (DIR / "templates" / "probe_chat_highlighter.png").exists():
+            ref_hl = np.asarray(Image.open(DIR / "templates" / "probe_chat_highlighter.png").convert("RGB"), dtype=np.float64)
+            work = arr.astype(np.float64)
+            if (w, h) != (760, 260):
+                work = np.asarray(Image.fromarray(arr).resize((760, 260), Image.Resampling.BILINEAR), dtype=np.float64)
+            for label, (x0, y0, x1, y1), tref in (("band_95", (24, 96, 364, 176), 6.0), ("band_98", (396, 96, 736, 176), 2.5)):
+                ix0, iy0, ix1, iy1 = x0 + 6, y0 + 6, x1 - 6, y1 - 6
+                r_roi = ref_hl[iy0:iy1, ix0:ix1]
+                r_lum = 0.299 * r_roi[:, :, 0] + 0.587 * r_roi[:, :, 1] + 0.114 * r_roi[:, :, 2]
+                true_ink = r_lum < tref
+                c_roi = work[iy0:iy1, ix0:ix1]
+                c_lum = 0.299 * c_roi[:, :, 0] + 0.587 * c_roi[:, :, 1] + 0.114 * c_roi[:, :, 2]
+                int_delta = int(round(float(np.max(c_roi.max(axis=(0, 1)) - c_roi.min(axis=(0, 1))))))
+                span = float(c_lum.max() - c_lum.min())
+                if int_delta == 0 or span <= 1e-6:
+                    ink_f1 = 0.0
+                else:
+                    norm = (c_lum - float(c_lum.min())) / span * 255.0
+                    th = highlighter._otsu_threshold(norm)
+                    pred_ink = norm < th
+                    tp = int(np.sum(pred_ink & true_ink))
+                    fp = int(np.sum(pred_ink & ~true_ink))
+                    fn = int(np.sum(~pred_ink & true_ink))
+                    ink_f1 = (2.0 * tp) / max(2 * tp + fp + fn, 1)
+                rois.append({
+                    "band": label,
+                    "bbox": [x0, y0, x1, y1],
+                    "interior_delta_levels": int_delta,
+                    "ink_f1_pct": round(ink_f1 * 100.0, 2),
+                    "recoverable": int_delta > 0 and ink_f1 > 0.5,
+                })
+        else:
+            for f in hl_findings:
+                bbox = tuple(int(v) for v in f["bbox"])
+                _, info = highlighter.recover_alpha_highlighter(arr, bbox=bbox)
+                rois.append({
                     "bbox": list(bbox),
                     "delta_levels": info["delta_levels"],
                     "recoverable": info["recoverable"],
-                }
-            )
-        if not rois and "highlighter" in name_low:
-            sx, sy = w / 760.0, h / 260.0
-            for label, (x0, y0, x1, y1) in (("band_95", (24, 96, 364, 176)), ("band_98", (396, 96, 736, 176))):
-                sb = (int(round(x0 * sx)), int(round(y0 * sy)), int(round(x1 * sx)), int(round(y1 * sy)))
-                _, info = highlighter.recover_alpha_highlighter(arr, bbox=sb)
-                rois.append({"band": label, "bbox": list(sb), "delta_levels": info["delta_levels"], "recoverable": info["recoverable"]})
+                })
         if rois:
             out["highlighter_recovery"] = rois
+
+    if "ios_markup_highlighter" in name_low and (w, h) == (760, 420):
+        gray_full = 0.299 * arr[:, :, 0].astype(np.float64) + 0.587 * arr[:, :, 1].astype(np.float64) + 0.114 * arr[:, :, 2].astype(np.float64)
+        core = gray_full[168:195, 70:288]
+        edge_left = gray_full[168:195, 34:52]
+        edge_right = gray_full[168:195, 307:343]
+        out["multipass_stroke_analysis"] = {
+            "core_median_lum": round(float(np.median(core)), 2),
+            "core_max_lum": round(float(np.max(core)), 2),
+            "feathered_left_max_lum": round(float(np.max(edge_left)), 2),
+            "feathered_right_max_lum": round(float(np.max(edge_right)), 2),
+        }
+
+    if any(k in name_low for k in ("black_shape", "pen_tight")) and (w, h) == (760, 420):
+        import math
+        from PIL import ImageDraw, ImageFont
+        import multifont_corpus  # type: ignore[import-not-found]
+
+        tb = arr[244:268, :]
+        g = 0.299 * tb[:, :, 0].astype(np.float64) + 0.587 * tb[:, :, 1].astype(np.float64) + 0.114 * tb[:, :, 2].astype(np.float64)
+        col_min = np.min(g, axis=0)
+        # Left anchor: rightmost dark column of "for" (x<=250); right anchor: leftmost dark column of "under" after white gap
+        lx = max(x for x in range(240, 251) if col_min[x] < 180)
+        white_after = [x for x in range(370, 382) if col_min[x] > 230]
+        if white_after:
+            rx = min(x for x in range(max(white_after) + 1, 390) if col_min[x] < 180)
+            obs_gap = int(rx - lx)
+            font = ImageFont.truetype("/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf", 18)
+            prefix = "Disbursement approved for "
+            suffix = " under audit ref #4092."
+            cands = multifont_corpus.build_corpora(n=1000, seed=42)["names"]
+            w_pre = int(round(font.getlength(prefix.rstrip())))
+            gaps = []
+            for c in cands:
+                im_c = Image.new("RGB", (760, 60), (255, 255, 255))
+                dc = ImageDraw.Draw(im_c)
+                dc.text((34, 18), prefix + c + suffix, font=font, fill=(15, 23, 42))
+                ac = np.asarray(im_c)
+                gc = 0.299 * ac[:, :, 0] + 0.587 * ac[:, :, 1] + 0.114 * ac[:, :, 2]
+                w_mid = int(round(font.getlength(prefix + c + " ")))
+                lc = np.where(np.min(gc[:, 34 : 34 + w_pre + 2], axis=0) < 180)[0] + 34
+                rc = np.where(np.min(gc[:, 34 + w_mid - 2 : 700], axis=0) < 180)[0] + 34 + w_mid - 2
+                gaps.append(int(rc[0] - lc[-1]))
+            gaps_arr = np.array(gaps)
+            m0 = [c for c, gg in zip(cands, gaps_arr) if abs(gg - obs_gap) <= 0]
+            m1 = [c for c, gg in zip(cands, gaps_arr) if abs(gg - obs_gap) <= 1]
+            out["width_oracle_recovery"] = {
+                "target": "Ananya Verma",
+                "corpus_size": 1000,
+                "font": "Liberation Sans 18pt",
+                "observed_anchor_gap_px": obs_gap,
+                "tol_0_matches": len(m0),
+                "tol_0_elim_pct": round((1.0 - len(m0) / 1000.0) * 100.0, 2),
+                "tol_0_leaked_bits": round(math.log2(1000) - math.log2(max(len(m0), 1)), 2),
+                "tol_1_matches": len(m1),
+                "tol_1_elim_pct": round((1.0 - len(m1) / 1000.0) * 100.0, 2),
+                "tol_1_leaked_bits": round(math.log2(1000) - math.log2(max(len(m1), 1)), 2),
+                "target_in_exact_matches": "Ananya Verma" in m0,
+            }
 
     if "MOSAIC_PIXELATION_DETECTED" in codes or "pix" in name_low or "depix" in name_low:
         ref_strip = common.render_token_strip("K7M4-P9R2", font_size=36, pad=24)
@@ -180,12 +264,21 @@ def _run_targeted_recovery(path: Path, rep: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
+def _display_path(p: Path) -> str:
+    try:
+        return str(p.resolve().relative_to(DIR.resolve()))
+    except ValueError:
+        return str(p)
+
+
 def audit_directory(samples_dir: Path, out_json: Path) -> dict[str, Any]:
     exts = {".png", ".jpg", ".jpeg", ".webp", ".pdf"}
     files = sorted(p for p in samples_dir.iterdir() if p.is_file() and p.suffix.lower() in exts)
     records: list[dict[str, Any]] = []
     for p in files:
         rep = redaction_audit.audit_file(p)
+        rep["filename"] = p.name
+        rep["file"] = _display_path(p)
         rep["file_bytes"] = p.stat().st_size
         rep["exif_tags"] = _exif_summary(p)
         rep["exif_thumbnail"] = _extract_exif_thumbnail_info(p)
@@ -193,7 +286,7 @@ def audit_directory(samples_dir: Path, out_json: Path) -> dict[str, Any]:
         records.append(rep)
 
     payload = {
-        "samples_dir": str(samples_dir),
+        "samples_dir": _display_path(samples_dir),
         "sample_count": len(records),
         "failed_count": sum(1 for r in records if r["status"] == "FAIL"),
         "passed_count": sum(1 for r in records if r["status"] == "PASS"),
