@@ -1,5 +1,7 @@
 # Nothing Is Safe: We Need to Evolve
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25345621.svg)](https://doi.org/10.5281/zenodo.25345621)
+
 Most real-world security and privacy failures stem from broken mental models rather than exotic zero-days. Teams routinely treat lossy-looking transforms, naive redaction, weak randomness, side-channel-leaky encryption, or client-side obfuscation as cryptographic erasure.
 
 This repository collects reproducible, self-contained PoC labs showing why widely trusted "irreversible & safe" assumptions fail in practice, paired with the concrete engineering fixes required to evolve past them.
@@ -10,7 +12,7 @@ This repository collects reproducible, self-contained PoC labs showing why widel
 
 ## Lab Matrix (5 Tracks · 14 Labs)
 
-> **Track 01 is Live:** Read the full research paper ([PDF](./01-visual-redaction/paper/paper.pdf) · [Anonymous CFP Draft](./01-visual-redaction/paper/paper_anonymous.pdf) · [Markdown](./01-visual-redaction/paper/paper.md)), inspect the [Real-World Tool, OSS & Live Device/Chat Audit](./01-visual-redaction/04-realworld-ecosystem-audit), run [`redaction_audit.py`](./01-visual-redaction/auditor/redaction_audit.py), or explore the [Live Interactive Workbench](./01-visual-redaction/demo/index.html).
+> **Track 01 is Live:** Cite via Zenodo DOI [`10.5281/zenodo.25345621`](https://doi.org/10.5281/zenodo.25345621), read the whitepaper ([PDF](https://nighthawkk.github.io/nothing-is-safe/paper.pdf) · [Anonymous CFP Draft](./01-visual-redaction/paper/paper_anonymous.pdf) · [0xNIGHTHAWK Post](https://nighthawkk.github.io/posts/the-illusion-of-visual-erasure/)), inspect the [Real-World Tool, OSS & Live Device/Chat Audit](./01-visual-redaction/04-realworld-ecosystem-audit), run [`redaction_audit.py`](./01-visual-redaction/auditor/redaction_audit.py), or launch the [Live Interactive Workbench](https://nighthawkk.github.io/nothing-is-safe/).
 
 | Track | Lab | The Myth | Why It Breaks | The Evolution (Real Fix) | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |

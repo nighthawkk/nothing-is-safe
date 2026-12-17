@@ -11,6 +11,7 @@ repository-code: "https://github.com/nighthawkk/nothing-is-safe"
 url: "https://nighthawkk.github.io/nothing-is-safe/"
 license: MIT
 version: "1.0.1-track01"
+doi: "10.5281/zenodo.25345621"
 date-released: "2026-12-17"
 keywords:
   - visual-redaction
@@ -30,4 +31,5 @@ preferred-citation:
       alias: nighthawkk
   year: 2026
   month: 12
-  url: "https://github.com/nighthawkk/nothing-is-safe/blob/main/01-visual-redaction/paper/paper.pdf"
+  doi: "10.5281/zenodo.25345621"
+  url: "https://doi.org/10.5281/zenodo.25345621"
