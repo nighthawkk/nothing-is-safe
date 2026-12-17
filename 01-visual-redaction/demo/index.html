@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Track 01 Live Workbench — Visual Redaction Reversal Lab | Nothing Is Safe</title>
+  <title>Track 01 Live Workbench: Visual Redaction Reversal Lab | Nothing Is Safe</title>
   <meta name="description" content="Interactive browser workbench demonstrating real-time reversal of swirl, Gaussian blur, mosaic pixelation, alpha highlighters, black-box font width leaks, and aCropalypse PNG crops." />
   <style>
     :root {
@@ -74,6 +74,47 @@
       color: var(--ink-muted);
       max-width: 720px;
       font-size: 14px;
+    }
+
+    .top-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .top-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .top-links a {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      text-decoration: none;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      padding: 5px 10px;
+      border-radius: 4px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .top-links a.primary {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+
+    .top-links a:hover {
+      background: var(--surface-alt);
+      border-color: var(--ink);
+    }
+
+    .top-links a.primary:hover {
+      background: #273043;
     }
 
     .scope-note {
@@ -408,11 +449,19 @@
         <div class="brand-kicker">Nothing Is Safe · Track 01 Live Workbench</div>
         <h1>Visual &amp; Container Redaction Reversal Lab</h1>
         <p class="subtitle">
-          Every attack below runs live mathematical inversion in your browser on synthetic fixtures —
+          Every attack below runs live mathematical inversion in your browser on synthetic fixtures,
           demonstrating why image filters, translucent overlays, tight black boxes, and un-truncated PNG crops fail.
         </p>
       </div>
-      <div class="scope-note">100% Synthetic Data · Live Client Math</div>
+      <div class="top-actions">
+        <div class="scope-note">100% Synthetic Data · Live Client Math</div>
+        <div class="top-links">
+          <a class="primary" href="./paper.pdf" target="_blank" rel="noopener">Paper PDF</a>
+          <a href="./paper_anonymous.pdf" target="_blank" rel="noopener">Anonymous CFP</a>
+          <a href="https://github.com/nighthawkk/nothing-is-safe" target="_blank" rel="noopener">GitHub Repo</a>
+          <a href="https://nighthawkk.github.io" target="_blank" rel="noopener">0xNIGHTHAWK</a>
+        </div>
+      </div>
     </header>
 
     <nav class="tabs" role="tablist" aria-label="Redaction Lab Modules">

@@ -2,6 +2,7 @@
 
 \usepackage[margin=0.68in]{geometry}
 \usepackage[T1]{fontenc}
+\usepackage{lmodern}
 \usepackage[utf8]{inputenc}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
@@ -60,7 +61,10 @@ Consider a source artifact $X$ containing a sensitive target region $S$ drawn fr
 \begin{definition}[$\epsilon$-Irreversible Visual Redaction]
 A redaction mechanism $\mathcal{R}$ is $\epsilon$-irreversible with respect to sensitive region $S$ and adversary class $\mathcal{A}$ iff the conditional mutual information satisfies
 \begin{equation}
-  I(S; \mathcal{R}(X) \mid X \setminus S) \le \epsilon, \quad \text{equivalently} \quad H(S \mid Y, \mathrm{ctx}) \ge H(S) - \epsilon.
+  \begin{aligned}
+    I(S; \mathcal{R}(X) \mid X \setminus S) &\le \epsilon, \\
+    \text{equivalently}\quad H(S \mid Y, \mathrm{ctx}) &\ge H(S) - \epsilon.
+  \end{aligned}
 \end{equation}
 \end{definition}
 
@@ -87,6 +91,7 @@ Coarse grid search followed by golden-section refinement recovers $s$ within $\l
   \caption{Polar Swirl Exact vs.\ Blind Recovery ($640\times 320$ Card)}
   \label{tab:swirl}
   \small
+  \resizebox{\linewidth}{!}{%
   \begin{tabular}{rrrrrr}
     \toprule
     $\theta$ & $\hat{\theta}$ & Swirl dB & Exact dB & Blind dB & Blind SSIM \\
@@ -100,7 +105,8 @@ Coarse grid search followed by golden-section refinement recovers $s$ within $\l
     3.5 & 3.497 & 15.43 & 29.28 & 29.27 & 0.9760 \\
     4.0 & 3.988 & 15.40 & 28.92 & 28.66 & 0.9731 \\
     \bottomrule
-  \end{tabular}
+  \end{tabular}%
+  }
 \end{table}
 
 \subsection{Gaussian Blur Deconvolution and Linear Beam Search}
@@ -115,6 +121,7 @@ Precomputing blurred single-glyph patches across $|\Sigma|=37$ symbols and execu
   \caption{Gaussian Blur Deconvolution and Linear Beam Recovery ($10\times 8$-char Tokens)}
   \label{tab:blur}
   \small
+  \resizebox{\linewidth}{!}{%
   \begin{tabular}{rrrrrr}
     \toprule
     $\sigma$ & Blur dB & Wiener dB & RL dB & Char Acc & Exact Tok \\
@@ -129,7 +136,8 @@ Precomputing blurred single-glyph patches across $|\Sigma|=37$ symbols and execu
     6.0 & 12.58 & 13.57 & 13.27 & 97.5\%  & 80\% \\
     7.0 & 12.33 & 13.11 & 12.83 & 95.0\%  & 70\% \\
     \bottomrule
-  \end{tabular}
+  \end{tabular}%
+  }
 \end{table}
 
 \subsection{Mosaic Pixelation and Blind Grid Phase Detection}
@@ -140,6 +148,7 @@ Deterministic pixelation partitions an image on grid phase $(o_x, o_y)$ and repl
   \caption{Depix Mosaic Grid Detection and Block-Matching Recovery}
   \label{tab:pix}
   \small
+  \resizebox{\linewidth}{!}{%
   \begin{tabular}{rrrrr}
     \toprule
     Block $b$ & Pix PSNR & Grid Det & Char Acc & Exact Tok \\
@@ -152,7 +161,8 @@ Deterministic pixelation partitions an image on grid phase $(o_x, o_y)$ and repl
     $14\times 14$ & 12.15 & 100\% & 93.75\% & 80\% \\
     $16\times 16$ & 12.01 & 100\% & 75.0\%  & 30\% \\
     \bottomrule
-  \end{tabular}
+  \end{tabular}%
+  }
 \end{table}
 
 \begin{figure*}[t]
@@ -175,6 +185,7 @@ Translucent dark marker strokes blend source luminance $L$ with black ink via $Y
   \caption{8-Bit Highlighter Contrast Leakage vs.\ Opacity $\alpha$}
   \label{tab:hl}
   \small
+  \resizebox{\linewidth}{!}{%
   \begin{tabular}{rrrr}
     \toprule
     Opacity $\alpha$ & Surviving $\Delta$ & Recoverable & Otsu Match \\
@@ -190,7 +201,8 @@ Translucent dark marker strokes blend source luminance $L$ with black ink via $Y
     99.8\% & 1  & Yes & 95.66\% \\
     100.0\% & 0 & No  & 0.00\% \\
     \bottomrule
-  \end{tabular}
+  \end{tabular}%
+  }
 \end{table}
 
 \begin{figure}[t]
@@ -208,6 +220,7 @@ Even when a rasterized PNG contains strictly \texttt{\#000000} inside the redact
   \caption{Proportional-Font Width Oracle ($N=500$ Identities, 22~pt)}
   \label{tab:width}
   \small
+  \resizebox{\linewidth}{!}{%
   \begin{tabular}{rrrrrr}
     \toprule
     Tol $\tau$ & Med & Mean & Elim \% & Leaked & Fixed-Safe \\
@@ -217,7 +230,8 @@ Even when a rasterized PNG contains strictly \texttt{\#000000} inside the redact
     $\pm 2$~px & 32 & 34.32 & 93.14\% & 3.997~b & 500 (0.00~b) \\
     $\pm 3$~px & 47 & 46.88 & 90.62\% & 3.563~b & 500 (0.00~b) \\
     \bottomrule
-  \end{tabular}
+  \end{tabular}%
+  }
 \end{table}
 
 \begin{figure*}[t]
@@ -237,6 +251,7 @@ Table~\ref{tab:acro} and Fig.~\ref{fig:acro} quantify recovery across six crop h
   \caption{aCropalypse Recovery Across Crop Height Ratios ($640\times 480$ PNG)}
   \label{tab:acro}
   \small
+  \resizebox{\linewidth}{!}{%
   \begin{tabular}{rrrrrr}
     \toprule
     Keep & Crop B & Trail B & Rows & Rec \% & MAE \\
@@ -248,7 +263,8 @@ Table~\ref{tab:acro} and Fig.~\ref{fig:acro} quantify recovery across six crop h
     65\% (312~px) & 162,089 & 47,623  & 19/480  & 4.0\%  & 58.93 \\
     80\% (384~px) & 173,856 & 35,856  & 19/480  & 4.0\%  & 58.93 \\
     \bottomrule
-  \end{tabular}
+  \end{tabular}%
+  }
 \end{table}
 
 \begin{figure}[t]
@@ -274,6 +290,7 @@ Exporting masked synthetic memos via LibreOffice Writer~24.2.7, Inkscape~1.2.2, 
   \caption{Live Headless Execution Matrix Across 8 Real-World Imaging and PDF Tools}
   \label{tab:livetools}
   \small
+  \resizebox{\linewidth}{!}{%
   \begin{tabular}{lllll}
     \toprule
     Tool \& Version & Operation / Mode & Target Config & Measured Result & Audit Verdict \\
@@ -289,7 +306,8 @@ Exporting masked synthetic memos via LibreOffice Writer~24.2.7, Inkscape~1.2.2, 
     qpdf 11.9 / pikepdf 10.18 & \texttt{--linearize} / rewrite & Structural save & 100\% text preserved & FAIL (overlay intact) \\
     PyMuPDF 2.2 Modes A--D & \texttt{draw\_rect} / \texttt{apply\_redactions} & None / Incr / Scrub & A: text; B: XObj; C: rev; D: \texttt{[]} & A--C FAIL; D PASS \\
     \bottomrule
-  \end{tabular}
+  \end{tabular}%
+  }
 \end{table*}
 
 \subsection{Pinned Open-Source Audit and Upstream Algorithm Attacks}
@@ -302,6 +320,7 @@ Attacking faithful Python ports of upstream code (Table~\ref{tab:ossattack}, Fig
   \caption{Pinned Open-Source Repository Source Audit}
   \label{tab:ossaudit}
   \small
+  \resizebox{\linewidth}{!}{%
   \begin{tabular}{lllll}
     \toprule
     Tool & Pinned Commit & Source File \& Lines & Default Mechanism & Verdict \\
@@ -313,7 +332,8 @@ Attacking faithful Python ports of upstream code (Table~\ref{tab:ossattack}, Fig
     pdf-redact-tools & \texttt{e407942f} (2020-05-05) & \texttt{pdf-redact-tools:54-76} & \texttt{convert -density 128} raster & SAFE (stream/rev) \\
     Dangerzone & \texttt{8ad2d42f} (2026-12-09) & \texttt{isolation\_provider/container.py} & Container \texttt{doc\_to\_pixels} & SAFE boundary \\
     \bottomrule
-  \end{tabular}
+  \end{tabular}%
+  }
 \end{table*}
 
 \begin{table}[t]
@@ -321,6 +341,7 @@ Attacking faithful Python ports of upstream code (Table~\ref{tab:ossattack}, Fig
   \caption{Upstream OSS Filter Attacks vs.\ Safe Control}
   \label{tab:ossattack}
   \small
+  \resizebox{\linewidth}{!}{%
   \begin{tabular}{llrr}
     \toprule
     Algorithm & Parameter & Beam Char & Exact \\
@@ -336,7 +357,8 @@ Attacking faithful Python ports of upstream code (Table~\ref{tab:ossattack}, Fig
     ksnip 4-pass IIR & $f=12$ ($\alpha=9$) & 48.75\% & 0\% \\
     Flameshot Safe & \texttt{size=3} & 3.75\% & 0\% \\
     \bottomrule
-  \end{tabular}
+  \end{tabular}%
+  }
 \end{table}
 
 \begin{figure*}[t]
@@ -358,6 +380,7 @@ To measure closed-source consumer tools directly alongside headless Linux utilit
   \caption{Live End-to-End Proprietary OS and Messaging Platform Capture Matrix (15 Synthetic Captures)}
   \label{tab:devicecap}
   \small
+  \resizebox{\linewidth}{!}{%
   \begin{tabular}{lllll}
     \toprule
     Platform / App & Tested Workflow / Probe & Export Output & Measured Forensic Result & Verdict \\
@@ -374,7 +397,8 @@ To measure closed-source consumer tools directly alongside headless Linux utilit
     WhatsApp (Standard) & 95\%/98\% marker \& $8\times 8$ pixel & JPEG ($Q\approx 90$) & 95\%: 97.6\%, 98\%: 89.3\% F1; Depix 100\% (diff=0) & FAIL (pixel) \\
     WhatsApp (Standard) & \emph{aCropalypse} \& EXIF thumb & JPEG transcode & 143~KiB trailer $\to$ 0~B; $160\times 120$ thumb stripped & PASS (container) \\
     \bottomrule
-  \end{tabular}
+  \end{tabular}%
+  }
 \end{table*}
 
 \section{Lossy Compression and Chat Pipeline Resilience}
@@ -389,6 +413,7 @@ Meanwhile, Gaussian blur beam decoding remains invariant at 100.0\% up to $\sigm
   \caption{Highlighter Interior Ink F1 (\%) Across Codecs}
   \label{tab:compression}
   \small
+  \resizebox{\linewidth}{!}{%
   \begin{tabular}{rrrrrrr}
     \toprule
     $\alpha$ & PNG & J95 & J85 & J75 & W85 & W75 \\
@@ -400,7 +425,8 @@ Meanwhile, Gaussian blur beam decoding remains invariant at 100.0\% up to $\sigm
     99.5\% & 92.6 & 0.0  & 0.0  & 0.0  & 0.0  & 0.0  \\
     99.8\% & 94.0 & 0.0  & 0.0  & 0.0  & 0.0  & 0.0  \\
     \bottomrule
-  \end{tabular}
+  \end{tabular}%
+  }
 \end{table}
 
 \begin{figure*}[t]
@@ -420,6 +446,7 @@ At $\pm 0.05$~pt precision, vector PDFs leak up to \textbf{8.59 bits} (2.97--3.9
   \caption{Multi-Font by Multi-Entity Width Leakage Over $N=1{,}000$ Records (Leaked Bits and Mean Matches)}
   \label{tab:multifont}
   \small
+  \resizebox{\linewidth}{!}{%
   \begin{tabular}{llrrrrr}
     \toprule
     Font Family & Entity & PDF 11pt ($\pm 0.05$pt) & PDF 11pt ($\pm 0.25$pt) & PNG 22pt ($\pm 0$px) & PNG 22pt ($\pm 1$px) & Fixed-Safe \\
@@ -443,7 +470,8 @@ At $\pm 0.05$~pt precision, vector PDFs leak up to \textbf{8.59 bits} (2.97--3.9
     DejaVu Sans & Emails & 8.49 (3.3) & 6.78 (11.9) & 6.74 (12.6) & 5.29 (34.2) & 0.00 (1000) \\
     DejaVu Sans & Dates/IDs & 4.64 (44.6) & 4.19 (61.8) & 4.51 (48.3) & 3.78 (86.1) & 0.00 (1000) \\
     \bottomrule
-  \end{tabular}
+  \end{tabular}%
+  }
 \end{table*}
 
 \begin{table}[t]
@@ -451,6 +479,7 @@ At $\pm 0.05$~pt precision, vector PDFs leak up to \textbf{8.59 bits} (2.97--3.9
   \caption{Raster Font-Size Sensitivity ($N=1{,}000$ Names)}
   \label{tab:sizesweep}
   \small
+  \resizebox{\linewidth}{!}{%
   \begin{tabular}{rrrrrrr}
     \toprule
     Size & C-Elim & C-0px & C-1px & R-Elim & R-0px & R-1px \\
@@ -460,7 +489,8 @@ At $\pm 0.05$~pt precision, vector PDFs leak up to \textbf{8.59 bits} (2.97--3.9
     18~pt & 98.26\% & 6.12~b & 4.65~b & 98.22\% & 6.03~b & 4.63~b \\
     22~pt & 98.62\% & 6.41~b & 4.95~b & 98.53\% & 6.34~b & 4.87~b \\
     \bottomrule
-  \end{tabular}
+  \end{tabular}%
+  }
 \end{table}
 
 \begin{figure*}[t]
