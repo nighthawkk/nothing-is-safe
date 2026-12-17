@@ -1,10 +1,10 @@
-name: Attach Track 01 Release Artifacts
+name: Publish Track 01 GitHub Release
 
 on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag to attach assets to"
+        description: "Release tag to create or update"
         required: true
         default: "v1.0.0-track01"
 
@@ -12,7 +12,7 @@ permissions:
   contents: write
 
 jobs:
-  attach-assets:
+  publish-release:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -30,12 +30,43 @@ jobs:
           tar -czf dist_release/arxiv-source-track01.tar.gz -C arxiv_stage paper.tex paper.bbl references.bib figures
           ls -lh dist_release
 
-      - name: Upload assets to GitHub Release
+      - name: Create or update GitHub Release with assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release upload "${{ inputs.tag }}" \
-            dist_release/The-Illusion-of-Visual-Erasure-Track01.pdf \
-            dist_release/The-Illusion-of-Visual-Erasure-Track01-Anonymous.pdf \
-            dist_release/arxiv-source-track01.tar.gz \
-            --clobber
+          cat <<'EOF' > release_notes.md
+          First formal release of **Track 01: Visual & Document Redaction** from *Nothing Is Safe: We Need to Evolve*.
+
+          ### Attached Release Artifacts
+          - **`The-Illusion-of-Visual-Erasure-Track01.pdf`**: Full 10-page camera-ready research whitepaper.
+          - **`The-Illusion-of-Visual-Erasure-Track01-Anonymous.pdf`**: Double-blind review submission draft (zero author or repo identifiers).
+          - **`arxiv-source-track01.tar.gz`**: Verified `pdflatex` + `bibtex` source package (`paper.tex`, pre-compiled `paper.bbl`, `references.bib`, `figures/*.png`) ready for direct arXiv `cs.CR` upload.
+
+          ### Highlights & Empirical Findings
+          - **6 Deterministic Synthetic Attacks:** Polar swirl blind inversion (`>=28.66 dB`), Gaussian blur linear beam search (`100%` up to `sigma=5 px`), Depix blind grid phase + block matching (`100%` up to `b=10 px`), 8-bit translucent highlighter quantization cliff (`95.66%` at `99.8%` opacity), flattened black-box font-width oracle (`6.09 bits` leaked), and *aCropalypse* (`CVE-2023-21036`, `73.75%` rows recovered).
+          - **Live Desktop Tools & Pinned Open-Source Audit (8 Tools, 6 Repos):** Exposed GIMP 2.10 linear-RGB compositing (`18.8%` naive sRGB vs. `100.0%` after IEC 61966-2-1 linearization), broke ShareX default pixelation (`98.75%`) and ksnip default 4-pass IIR blur (`82.50%`), and validated Flameshot's outer-fringe noise control (`3.75%` chance).
+          - **15 Live OS & Messaging Captures (Windows, Android, iOS, Discord, WhatsApp):** Confirmed post-CVE-2023-21036/28303 crop hardening and chat trailer/EXIF sanitization, while showing `97.6% / 89.3%` highlighter Ink F1 and `100%` exact Depix recovery (`0` pixel error) after WhatsApp Standard JPEG transcoding, `100%` text survival under Microsoft Edge `/Ink` and iOS Quartz `/Stamp` PencilKit PDF overlays, and `97.20%` name elimination (`5.16 bits`) on real Snipping Tool and Android pen tight boxes.
+          - **Expanded Pre-Publication Auditor (`redaction_audit.py`):** Detects PDF annotation `/AP` appearance streams (catching iOS `/Stamp` overlays with empty `/C`), PNG `oFFs`/`caNv` crop chunks, WebP trailers, incremental PDF revisions, and embedded image XObjects.
+
+          ### Live Links
+          - **Interactive Browser Workbench & PDFs:** https://nighthawkk.github.io/nothing-is-safe/
+          - **0xNIGHTHAWK Technical Deep-Dive:** https://nighthawkk.github.io/posts/the-illusion-of-visual-erasure/
+          - **Verification:** `14/14` automated pytest checks passing (`python3 -m pytest -v 01-visual-redaction/tests/test_track1.py`).
+          EOF
+
+          TAG="${{ inputs.tag }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --notes-file release_notes.md
+            gh release upload "$TAG" \
+              dist_release/The-Illusion-of-Visual-Erasure-Track01.pdf \
+              dist_release/The-Illusion-of-Visual-Erasure-Track01-Anonymous.pdf \
+              dist_release/arxiv-source-track01.tar.gz \
+              --clobber
+          else
+            gh release create "$TAG" \
+              dist_release/The-Illusion-of-Visual-Erasure-Track01.pdf \
+              dist_release/The-Illusion-of-Visual-Erasure-Track01-Anonymous.pdf \
+              dist_release/arxiv-source-track01.tar.gz \
+              --title "Track 01: The Illusion of Visual Erasure (Whitepaper, Live Captures & Auditor v1.0)" \
+              --notes-file release_notes.md
+          fi
