@@ -1,10 +1,10 @@
 # Track 01 · Visual & Document Redaction
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25345621.svg)](https://doi.org/10.5281/zenodo.25345621)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25390185.svg)](https://doi.org/10.5281/zenodo.25390185)
 
 Image filters, translucent overlays, tight proportional-font black boxes, and naive file cropping look destructive to human eyes while preserving mathematical, geometric, or container-level information sufficient for full or partial recovery.
 
-Track 01 provides three core reproducible PoC labs, a real-world tool, open-source & live device/chat audit suite (`04-realworld-ecosystem-audit/`), a quantitative benchmark & figure generator, a citable research paper ([Zenodo DOI `10.5281/zenodo.25345621`](https://doi.org/10.5281/zenodo.25345621) · [SSRN Preprint](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7837598) · [PDF](./paper/paper.pdf) · [Anonymous Draft](./paper/paper_anonymous.pdf) · [Markdown](./paper/paper.md) · [LaTeX](./paper/paper.tex)), a defensive pre-publication auditor ([`redaction_audit.py`](./auditor/redaction_audit.py)), and a live interactive browser workbench ([Hosted Live](https://nighthawkk.github.io/nothing-is-safe/) · [`demo/index.html`](./demo/index.html)).
+Track 01 provides three core reproducible PoC labs, a real-world tool, open-source & live device/chat audit suite (`04-realworld-ecosystem-audit/`), a quantitative benchmark & figure generator, a citable research paper ([Zenodo DOI `10.5281/zenodo.25390185`](https://doi.org/10.5281/zenodo.25390185) · [SSRN Preprint](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7837598) · [PDF](./paper/paper.pdf) · [Anonymous Draft](./paper/paper_anonymous.pdf) · [Markdown](./paper/paper.md) · [LaTeX](./paper/paper.tex)), a defensive pre-publication auditor ([`redaction_audit.py`](./auditor/redaction_audit.py)), and a live interactive browser workbench ([Hosted Live](https://nighthawkk.github.io/nothing-is-safe/) · [`demo/index.html`](./demo/index.html)).
 
 > **Synthetic-data-only:** Every script, benchmark, real-tool pipeline test, and live demo generates and attacks local synthetic fixtures exclusively.
 
