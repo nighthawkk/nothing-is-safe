@@ -90,7 +90,7 @@ def test_provenance_index_targets_exist() -> None:
     prov = json.loads(PROVENANCE_PATH.read_text(encoding="utf-8"))
     artifacts = prov["artifacts"]
     ids = {a["artifact_id"] for a in artifacts}
-    for req in ("Table I", "Table X", "Table XIII", "Figure 1", "Figure 8", "Defensive Validation Pilot (v1.0.0-pilot)"):
+    for req in ("Table I", "Table X", "Table XIII", "Figure 1", "Figure 8", "Table XIV (Defensive Validation Pilot, v1.0.0-pilot)"):
         assert req in ids, f"Missing {req} in PROVENANCE_INDEX.json"
     # Verify manual collection flag on Table X
     tab_x = next(a for a in artifacts if a["artifact_id"] == "Table X")
@@ -111,9 +111,12 @@ def test_offline_local_links_in_docs_paper_and_demo() -> None:
     md_files = [
         REPO_ROOT / "README.md",
         TRACK_DIR / "README.md",
+        TRACK_DIR / "RELEASE_NOTES_CANDIDATE.md",
         TRACK_DIR / "paper" / "paper.md",
+        TRACK_DIR / "paper" / "MATH_CORRECTIONS.md",
         TRACK_DIR / "benchmarks" / "PROVENANCE_INDEX.md",
         TRACK_DIR / "auditor" / "REPORTING_CONTRACT.md",
+        TRACK_DIR / "defensive_validation" / "PROTOCOL.md",
     ]
     link_re = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
     for md in md_files:
