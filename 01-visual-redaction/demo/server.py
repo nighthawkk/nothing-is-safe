@@ -1,4 +1,4 @@
-"""Optional FastAPI backend for the Track 01 Live Workbench (adds PDF & server-side auditing)."""
+"""Optional local FastAPI backend for the Track 01 Live Workbench (adds Python CLI PDF and container screening)."""
 
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ def _load(name: str, path: Path):
 redaction_audit = _load("redaction_audit", AUDITOR_PATH)
 pdf_overlay = _load("pdf_overlay", PDF_LAB_PATH)
 
-app = FastAPI(title="Track 01 Visual Redaction Workbench", version="1.0.0")
+app = FastAPI(title="Track 01 Visual Redaction Workbench", version="2.0.0")
 
 
 @app.get("/", response_class=HTMLResponse)
