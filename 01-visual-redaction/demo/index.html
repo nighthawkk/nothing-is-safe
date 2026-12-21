@@ -406,16 +406,159 @@
       margin-top: 12px;
     }
 
+    .tab-btn:focus-visible,
+    .btn:focus-visible,
+    .top-links a:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
     .badge {
       display: inline-block;
-      padding: 2px 8px;
+      padding: 3px 9px;
       border-radius: 3px;
       font-family: var(--mono);
       font-size: 11px;
       font-weight: 700;
+      letter-spacing: 0.02em;
     }
-    .badge-fail { background: var(--danger); color: #fff; }
-    .badge-pass { background: var(--safe); color: #fff; }
+    .badge-fail { background: var(--danger); color: #fff; border: 2px solid #7f1d1d; }
+    .badge-pass { background: var(--safe); color: #fff; border: 2px solid #134e4a; }
+    .badge-warn { background: #fef3c7; color: #78350f; border: 2px dashed var(--warn); }
+    .badge-incomplete { background: #eef2ff; color: #312e81; border: 2px double #4338ca; }
+    .badge-combo { background: #450a0a; color: #fef2f2; border: 2px double #fca5a5; }
+
+    .mode-pill {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: 3px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface-alt);
+      color: var(--ink);
+    }
+    .mode-pill.sim { border-style: dashed; background: #fffbeb; color: #92400e; border-color: #d97706; }
+    .mode-pill.ext { border-style: dotted; background: #eff6ff; color: #1e40af; border-color: #3b82f6; }
+
+    .demo-spec {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 0 0 14px 0;
+      padding: 10px 12px;
+      background: #f8f7f3;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      font-size: 12.2px;
+      line-height: 1.42;
+    }
+    .demo-spec-item strong {
+      display: block;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      margin-bottom: 2px;
+    }
+
+    .comparison-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 3px solid var(--accent);
+      border-radius: 4px;
+      font-size: 12.2px;
+      line-height: 1.45;
+    }
+    .comparison-box h3 {
+      margin: 0 0 6px 0;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+    .comparison-box ul {
+      margin: 4px 0 0 18px;
+      padding: 0;
+    }
+    .comparison-box li { margin-bottom: 3px; }
+
+    .audit-banner {
+      padding: 10px 12px;
+      border-radius: 4px;
+      margin-bottom: 10px;
+      font-family: var(--sans);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .audit-banner.no-blocking {
+      background: var(--safe-soft);
+      border: 2px solid var(--safe);
+      color: #134e4a;
+    }
+    .audit-banner.warnings {
+      background: #fffbeb;
+      border: 2px dashed var(--warn);
+      color: #78350f;
+    }
+    .audit-banner.blocking {
+      background: var(--danger-soft);
+      border: 2px solid var(--danger);
+      color: #7f1d1d;
+    }
+    .audit-banner.incomplete {
+      background: #eef2ff;
+      border: 2px double #4338ca;
+      color: #312e81;
+    }
+    .audit-sublist {
+      margin: 8px 0 0 0;
+      padding-left: 16px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+    }
+    .audit-sublist li { margin-bottom: 4px; }
+    .audit-meta-block {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+      font-size: 11.5px;
+      color: var(--ink);
+    }
+    .audit-meta-block strong {
+      display: block;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      font-size: 10.5px;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 820px) {
+      .demo-spec { grid-template-columns: 1fr; }
+      .top-actions { align-items: flex-start; }
+      .scope-note { white-space: normal; }
+    }
 
     .candidate-list {
       font-family: var(--mono);
@@ -446,15 +589,16 @@
   <div class="wrap">
     <header class="topbar">
       <div>
-        <div class="brand-kicker">Nothing Is Safe · Track 01 Live Workbench</div>
+        <div class="brand-kicker">Nothing Is Safe · Track 01 Interactive Workbench</div>
         <h1>Visual &amp; Container Redaction Reversal Lab</h1>
         <p class="subtitle">
-          Every attack below runs live mathematical inversion in your browser on synthetic fixtures,
-          demonstrating why image filters, translucent overlays, tight black boxes, and un-truncated PNG crops fail.
+          Client-side demonstrations running locally in your browser on synthetic fixtures,
+          illustrating how selected image filters, translucent overlays, tight proportional black boxes,
+          and un-truncated PNG crops can retain recoverable information.
         </p>
       </div>
       <div class="top-actions">
-        <div class="scope-note">100% Synthetic Data · Live Client Math</div>
+        <div class="scope-note">100% Synthetic Fixtures · Local Browser Processing · No Telemetry or Static Uploads</div>
         <div class="top-links">
           <a class="primary" href="https://arxiv.org/abs/2612.30426" target="_blank" rel="noopener">arXiv:2612.30426</a>
           <a href="./paper.pdf" target="_blank" rel="noopener">Paper PDF</a>
@@ -465,20 +609,37 @@
       </div>
     </header>
 
+    <div id="live-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
     <nav class="tabs" role="tablist" aria-label="Redaction Lab Modules">
-      <button class="tab-btn" role="tab" aria-selected="true" data-tab="tab-swirl-blur" id="btn-tab-swirl-blur">1. Swirl &amp; Gaussian Blur</button>
-      <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-depix" id="btn-tab-depix">2. Mosaic Pixelation (Depix)</button>
-      <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-highlighter-width" id="btn-tab-highlighter-width">3. Highlighter &amp; Width Oracle</button>
-      <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-acropalypse" id="btn-tab-acropalypse">4. aCropalypse PNG Crop</button>
-      <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-auditor" id="btn-tab-auditor">5. Safety Auditor &amp; Fix</button>
+      <button class="tab-btn" role="tab" aria-selected="true" aria-controls="tab-swirl-blur" tabindex="0" data-tab="tab-swirl-blur" id="btn-tab-swirl-blur">1. Swirl &amp; Gaussian Blur</button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-depix" tabindex="-1" data-tab="tab-depix" id="btn-tab-depix">2. Mosaic Pixelation (Depix)</button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-highlighter-width" tabindex="-1" data-tab="tab-highlighter-width" id="btn-tab-highlighter-width">3. Highlighter &amp; Width Oracle</button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-acropalypse" tabindex="-1" data-tab="tab-acropalypse" id="btn-tab-acropalypse">4. aCropalypse PNG Crop</button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-auditor" tabindex="-1" data-tab="tab-auditor" id="btn-tab-auditor">5. Screening Auditor &amp; Bar Export</button>
     </nav>
 
     <!-- TAB 1: SWIRL & GAUSSIAN BLUR -->
-    <section id="tab-swirl-blur" class="panel active" role="tabpanel">
+    <section id="tab-swirl-blur" class="panel active" role="tabpanel" aria-labelledby="btn-tab-swirl-blur">
       <div class="section-card">
         <div class="section-head">
           <h2>Part A · Polar Swirl Distortion &amp; Blind Parameter Inversion</h2>
+          <span class="mode-pill">Live Browser Computation</span>
           <span class="myth-tag">Myth: "Swirling a document scrambles it irreversibly"</span>
+        </div>
+        <div class="demo-spec">
+          <div class="demo-spec-item">
+            <strong>Known inputs</strong>
+            Synthetic 460×220 canvas card, known swirl center and radius, angular swirl strength θ ∈ [-4.0, 4.0].
+          </div>
+          <div class="demo-spec-item">
+            <strong>What is measured</strong>
+            Blind angle estimate θ̂ via axis-alignment search and RGB PSNR (dB) between original and inverted canvas pixels.
+          </div>
+          <div class="demo-spec-item">
+            <strong>What the result cannot establish</strong>
+            Does not prove every sampled warp is lossless (bilinear resampling attenuates fine detail) or that face-identification attacks succeed; no faces are tested.
+          </div>
         </div>
         <div class="controls">
           <div class="ctrl-group" style="flex:1; min-width:200px;">
@@ -511,7 +672,22 @@
       <div class="section-card">
         <div class="section-head">
           <h2>Part B · Gaussian Blur Deconvolution &amp; Known-Font Beam Decoder</h2>
+          <span class="mode-pill">Live Browser Computation</span>
           <span class="myth-tag">Myth: "Gaussian blur σ ≥ 3 destroys monospace secrets"</span>
+        </div>
+        <div class="demo-spec">
+          <div class="demo-spec-item">
+            <strong>Known inputs</strong>
+            Known 37-symbol charset (A-Z, 0-9, -), known browser monospace font and pixel coordinates, and known blur radius σ.
+          </div>
+          <div class="demo-spec-item">
+            <strong>What is measured</strong>
+            12-iteration Richardson-Lucy PSNR (dB), beam-decoded <em>character accuracy</em> (% matching positions), and <em>exact-token match</em> (all positions right).
+          </div>
+          <div class="demo-spec-item">
+            <strong>What the result cannot establish</strong>
+            Does not establish that arbitrary unknown-font, unknown-kernel, or heavily compressed blurs are always invertible.
+          </div>
         </div>
         <div class="controls">
           <div class="ctrl-group" style="flex:1; min-width:200px;">
@@ -534,23 +710,38 @@
             <canvas id="blur-blurred" width="320" height="84"></canvas>
           </div>
           <div class="canvas-box">
-            <div class="canvas-label"><span>Richardson–Lucy + Beam Crack</span><span id="blur-psnr-good">PSNR: --</span></div>
+            <div class="canvas-label"><span>Richardson-Lucy + Beam Crack</span><span id="blur-psnr-good">PSNR: --</span></div>
             <canvas id="blur-recovered" width="320" height="84"></canvas>
           </div>
         </div>
         <div class="metrics-strip" id="blur-metrics"></div>
         <div class="evolution-callout">
-          <strong>How We Evolve:</strong> Never use linear filters (blur, swirl, pixelation) on sensitive regions. Overwrite sensitive bounding boxes with solid flat color or independent noise before exporting.
+          <strong>Defensive takeaway:</strong> Avoid blur, swirl, and pixelation filters for redaction. Overwrite sensitive regions with an opaque constant fill (or independent random pixels) over a padded bounding box before export.
         </div>
       </div>
     </section>
 
     <!-- TAB 2: MOSAIC PIXELATION (DEPIX) -->
-    <section id="tab-depix" class="panel" role="tabpanel">
+    <section id="tab-depix" class="panel" role="tabpanel" aria-labelledby="btn-tab-depix">
       <div class="section-card">
         <div class="section-head">
           <h2>Mosaic Pixelation Blind Grid Detection &amp; Depix-Style Linear Solver</h2>
+          <span class="mode-pill">Live Browser Computation</span>
           <span class="myth-tag">Myth: "Mosaic blocks irreversibly average out characters"</span>
+        </div>
+        <div class="demo-spec">
+          <div class="demo-spec-item">
+            <strong>Known inputs</strong>
+            Known 37-symbol charset, known browser monospace font and layout, with blind recovery of block size b and phase (o<sub>x</sub>, o<sub>y</sub>).
+          </div>
+          <div class="demo-spec-item">
+            <strong>What is measured</strong>
+            Detected grid (b, o<sub>x</sub>, o<sub>y</sub>), <em>character accuracy</em> (% positions matched), and <em>exact-token match</em> (Yes/No for the single token shown).
+          </div>
+          <div class="demo-spec-item">
+            <strong>What the result cannot establish</strong>
+            Does not generalize single-token lossless browser recovery to arbitrary proportional fonts, unknown color spaces (e.g., GIMP linear-light), or randomized fills such as Flameshot's default control.
+          </div>
         </div>
         <div class="controls">
           <div class="ctrl-group" style="flex:1; min-width:190px;">
@@ -587,17 +778,32 @@
         </div>
         <div class="metrics-strip" id="depix-metrics"></div>
         <div class="evolution-callout">
-          <strong>Why It Breaks:</strong> Block box-averaging is an exact linear projection <code>M = Ax</code>. Matching glyph combinations over aligned blocks solves the system directly, even under arbitrary sub-block phase shifts.
+          <strong>Why linear pixelation leaks:</strong> Deterministic box-averaging is a linear projection <code>M = Ax</code>. Under known typography and lossless or aligned blocks, matching glyph combinations over detected cells recovers characters directly.
         </div>
       </div>
     </section>
 
     <!-- TAB 3: ALPHA HIGHLIGHTER & BLACK-BOX WIDTH ORACLE -->
-    <section id="tab-highlighter-width" class="panel" role="tabpanel">
+    <section id="tab-highlighter-width" class="panel" role="tabpanel" aria-labelledby="btn-tab-highlighter-width">
       <div class="section-card">
         <div class="section-head">
           <h2>Part A · Translucent Highlighter 8-Bit Contrast Stretching</h2>
+          <span class="mode-pill">Live Browser Computation</span>
           <span class="myth-tag">Myth: "98% black highlighter hides text underneath"</span>
+        </div>
+        <div class="demo-spec">
+          <div class="demo-spec-item">
+            <strong>Known inputs</strong>
+            Synthetic 8-bit sRGB canvas card with uniform single-pass black alpha blend at selected opacity α ∈ [80%, 100%] over known box bounds.
+          </div>
+          <div class="demo-spec-item">
+            <strong>What is measured</strong>
+            Surviving 8-bit dynamic range Δ = max - min inside the box and linear contrast-stretched visualization (no lossy JPEG/WebP re-encoding applied here).
+          </div>
+          <div class="demo-spec-item">
+            <strong>What the result cannot establish</strong>
+            Setting α = 100% (Δ = 0) removes interior pixel contrast only; it does not eliminate box-width side channels, surrounding layout clues, or container metadata.
+          </div>
         </div>
         <div class="controls">
           <div class="ctrl-group" style="flex:1; min-width:200px;">
@@ -630,50 +836,97 @@
       <div class="section-card">
         <div class="section-head">
           <h2>Part B · 100% Opaque Flattened Black-Box Proportional Font Width Oracle</h2>
+          <span class="mode-pill">Live Browser Computation</span>
           <span class="myth-tag">Myth: "A 100% solid flattened black box leaks zero information"</span>
+        </div>
+        <div class="demo-spec">
+          <div class="demo-spec-item">
+            <strong>Known inputs</strong>
+            Closed 120-entry synthetic directory (12 × 10 names), known prefix/suffix text, and this browser's proportional sans-serif font metrics.
+          </div>
+          <div class="demo-spec-item">
+            <strong>What is measured</strong>
+            Visible pixel gap between flanking glyphs, <em>candidate reduction</em> (% of 120 names eliminated within tolerance τ), and uniform-prior log<sub>2</sub>(120/k) bit reduction for the single selected target.
+          </div>
+          <div class="demo-spec-item">
+            <strong>What the result cannot establish</strong>
+            Fixed-bar mode removes the measured horizontal width gap for this closed list only; it does not prove zero leakage across other channels (line wrapping, context, metadata) or arbitrary unknown directories.
+          </div>
         </div>
         <div class="controls">
           <div class="ctrl-group" style="flex:1; min-width:190px;">
-            <label for="oracle-target">Target (from 120-entry Synthetic Directory)</label>
+            <label for="oracle-target">Target (from 120-entry Browser Directory)</label>
             <select id="oracle-target"></select>
           </div>
           <div class="ctrl-group">
             <label for="oracle-mode">Redaction Geometry</label>
             <select id="oracle-mode">
-              <option value="tight">Tight Black Box (Vulnerable)</option>
-              <option value="fixed">Fixed Full-Width Bar (Safe Fix)</option>
+              <option value="tight">Tight Black Box (Variable Width)</option>
+              <option value="fixed">Fixed Full-Width Bar (Constant Width Mitigation)</option>
             </select>
           </div>
           <div class="ctrl-group">
             <label for="oracle-tol">Measurement Tolerance <span class="val" id="oracle-tol-val">±1 px</span></label>
             <input id="oracle-tol" type="range" min="0" max="3" step="1" value="1" />
           </div>
-          <button class="btn" id="btn-run-oracle">Crack Flattened Image</button>
+          <button class="btn" id="btn-run-oracle">Run Width Match</button>
           <button class="btn btn-secondary" id="btn-rand-oracle">Randomize Target</button>
         </div>
         <div class="stage-grid-2">
           <div class="canvas-box">
-            <div class="canvas-label"><span>100% Opaque Flattened PNG (α=1.0, Δ=0)</span><span id="oracle-gap-tag">Gap: --</span></div>
+            <div class="canvas-label"><span>100% Opaque Flattened Canvas (α=1.0, Δ=0)</span><span id="oracle-gap-tag">Gap: --</span></div>
             <canvas id="oracle-canvas" width="660" height="96"></canvas>
           </div>
           <div class="canvas-box">
-            <div class="canvas-label"><span>Directory Width Oracle Output</span><span id="oracle-ent-tag">Leaked: --</span></div>
+            <div class="canvas-label"><span>Directory Width Oracle Output (N = 120)</span><span id="oracle-ent-tag">Reduction: --</span></div>
             <div id="oracle-summary" style="font-family:var(--mono); font-size:12.5px;"></div>
             <div id="oracle-matches" class="candidate-list"></div>
           </div>
         </div>
+
+        <div class="comparison-box">
+          <h3><span class="mode-pill ext">Recorded External Results</span> Directory Sizes &amp; Why Benchmarks Are Not Directly Comparable</h3>
+          <ul>
+            <li><strong>Browser workbench (this tab):</strong> <code>N = 120</code> synthetic names (12 × 10), log<sub>2</sub>(120) = 6.91 bits, rendered via your browser's local HTML5 Canvas font stack (single selected target).</li>
+            <li><strong>Paper §4.3 synthetic benchmark:</strong> <code>N = 500</code> synthetic identities, log<sub>2</sub>(500) = 8.97 bits, rendered with Pillow/FreeType <code>Liberation Sans 22 pt</code> across 25 sampled targets.</li>
+            <li><strong>Paper §8 &amp; device capture study:</strong> <code>N = 1,000</code> synthetic records per entity class, log<sub>2</sub>(1,000) = 9.97 bits (<code>Liberation Sans 18 pt</code> on Windows Snipping Tool / Android captures yielding 28 matches at ±0 px and 62 at ±1 px; 6 system fonts × 3 entity types in §8).</li>
+            <li><strong>Why not directly comparable:</strong> Candidate pool size, prior entropy, font rasterizer (Canvas vs FreeType vs PDF vector coordinates), point size, and single-target vs multi-target averaging all change candidate counts and bit reductions.</li>
+          </ul>
+          <h3 style="margin-top:10px;">Metric Definitions (Across Track 01)</h3>
+          <ul>
+            <li><strong>Ink-mask F1:</strong> Harmonic mean of pixel precision and recall for glyph ink inside an eroded mask ROI (used in lossy-codec and chat highlighter benchmarks; measures pixel mask alignment, not OCR decoding).</li>
+            <li><strong>Character accuracy:</strong> Fraction of individual character positions matching ground truth across decoded tokens.</li>
+            <li><strong>Exact-token accuracy:</strong> Fraction of complete tokens recovered with zero character errors.</li>
+            <li><strong>Candidate reduction:</strong> Percentage of a closed directory eliminated by an observed width/anchor gap; distinct from unconstrained text recovery and from distribution-averaged mutual information.</li>
+          </ul>
+        </div>
         <div class="evolution-callout">
-          <strong>How We Evolve:</strong> Even when every pixel inside a black box is strictly `#000000`, variable box widths leak proportional-font string widths. Always use fixed-width or full-line bars that anchor subsequent text independently of secret length.
+          <strong>Defensive takeaway:</strong> Even when every pixel inside a box is strictly <code>#000000</code>, tight box widths can narrow proportional-font candidates. Use constant fixed-width or full-line bars so trailing text does not shift with secret length.
         </div>
       </div>
     </section>
 
     <!-- TAB 4: ACROPALYPSE PNG CROP RECOVERY -->
-    <section id="tab-acropalypse" class="panel" role="tabpanel">
+    <section id="tab-acropalypse" class="panel" role="tabpanel" aria-labelledby="btn-tab-acropalypse">
       <div class="section-card">
         <div class="section-head">
           <h2>aCropalypse (CVE-2023-21036) · Trailing DEFLATE Bitstream Resynchronization</h2>
+          <span class="mode-pill sim">In-Browser Bug Simulation + Live DEFLATE Resync</span>
           <span class="myth-tag">Myth: "Cropping an image file permanently deletes cropped pixels"</span>
+        </div>
+        <div class="demo-spec">
+          <div class="demo-spec-item">
+            <strong>Known inputs</strong>
+            Simulated in-place overwrite without file truncation on a synthetic 480×360 PNG (Filter 0 / None rows) with known original width and height.
+          </div>
+          <div class="demo-spec-item">
+            <strong>What is measured</strong>
+            Trailing bytes past PNG <code>IEND</code>, live JS RFC 1951 dynamic-Huffman resync bit offset, and recovered bottom scanline count/percentage.
+          </div>
+          <div class="demo-spec-item">
+            <strong>What the result cannot establish</strong>
+            This is a synthetic bug simulation reproducing the CVE-2023-21036 pattern; it does not imply modern patched OS editors (e.g., tested Windows Photos and Android Photos captures had 0 trailing bytes) remain vulnerable.
+          </div>
         </div>
         <div class="controls">
           <div class="ctrl-group" style="flex:1; min-width:200px;">
@@ -686,11 +939,11 @@
           </div>
           <button class="btn" id="btn-run-acro">Simulate Buggy Crop &amp; Recover</button>
           <button class="btn btn-secondary" id="btn-dl-acro-vuln" disabled>Download Vulnerable PNG</button>
-          <button class="btn btn-safe" id="btn-dl-acro-clean" disabled>Download Sanitized PNG</button>
+          <button class="btn btn-safe" id="btn-dl-acro-clean" disabled>Download Re-encoded PNG (No Post-IEND Trailer)</button>
         </div>
 
         <div>
-          <div class="canvas-label"><span>Live PNG File Container Anatomy (Combined Buggy Overwrite File)</span><span id="acro-bytes-tag">--</span></div>
+          <div class="canvas-label"><span>Simulated Buggy Overwrite PNG Anatomy</span><span id="acro-bytes-tag">--</span></div>
           <div class="chunk-bar" id="acro-chunk-bar"></div>
         </div>
 
@@ -710,27 +963,45 @@
         </div>
         <div class="metrics-strip" id="acro-metrics"></div>
         <div class="evolution-callout">
-          <strong>How We Evolve:</strong> Never overwrite image files in place without truncating (`O_TRUNC`). Always write cropped outputs to a new buffer/file and verify zero bytes exist past the first `IEND` (PNG) or `EOI` (JPEG) marker.
+          <strong>Defensive takeaway:</strong> Never overwrite cropped images in place without truncation (<code>O_TRUNC</code>). Serialize cropped pixels into a newly allocated buffer/file and verify zero bytes exist past <code>IEND</code> (PNG) or <code>EOI</code> (JPEG).
         </div>
       </div>
     </section>
 
-    <!-- TAB 5: PRE-PUBLICATION REDACTION AUDITOR -->
-    <section id="tab-auditor" class="panel" role="tabpanel">
+    <!-- TAB 5: PRE-PUBLICATION REDACTION SCREENING AUDITOR -->
+    <section id="tab-auditor" class="panel" role="tabpanel" aria-labelledby="btn-tab-auditor">
       <div class="section-card">
         <div class="section-head">
-          <h2>Pre-Publication Redaction Safety Auditor &amp; Safe Sanitizer</h2>
-          <span class="myth-tag">Automated Gate Before Sharing Screenshots, Photos, or PDFs</span>
+          <h2>Pre-Publication Redaction Screening Auditor (Browser Subset)</h2>
+          <span class="mode-pill">Live Browser Subset · Not Parity With Python CLI</span>
+          <span class="myth-tag">Screening Step Only · Does Not Guarantee Publication Safety</span>
+        </div>
+        <div class="demo-spec">
+          <div class="demo-spec-item">
+            <strong>Known inputs</strong>
+            Local image bytes selected in this browser (never uploaded on static hosting) or one of the synthetic test fixtures below.
+          </div>
+          <div class="demo-spec-item">
+            <strong>What is measured (browser checks only)</strong>
+            PNG post-<code>IEND</code> or JPEG post-<code>EOI</code> trailing bytes, dark-box low-contrast residuals (<code>Δ ∈ [1, 80]</code>), narrow flat-black box advisories (<code>INFO</code>), and deterministic <code>b×b</code> mosaic grids.
+          </div>
+          <div class="demo-spec-item">
+            <strong>What the result cannot establish</strong>
+            Static browser mode does <em>not</em> check PNG <code>oFFs</code>/<code>caNv</code>/metadata chunks, JPEG EXIF headers, WebP containers, PDF overlays/<code>/AP</code>/revisions/XObjects, width side channels, feathered stroke edges, or blur/swirl filters. Use Python CLI <code>redaction_audit.py</code> for full automated coverage and always review the final file visually.
+          </div>
         </div>
         <div class="controls">
           <div class="ctrl-group" style="flex:1; min-width:220px;">
-            <label for="audit-file">Upload Local PNG / JPEG / PDF (PDF uses server API if running)</label>
-            <input id="audit-file" type="file" accept=".png,.jpg,.jpeg,.pdf" />
+            <label for="audit-file">Inspect Local PNG / JPEG / WebP / PDF (processed locally; PDF/WebP require Python CLI)</label>
+            <input id="audit-file" type="file" accept=".png,.jpg,.jpeg,.webp,.pdf" />
           </div>
+          <button class="btn btn-secondary" id="btn-fix-clean">Test Clean Full-Line PNG</button>
+          <button class="btn btn-secondary" id="btn-fix-warn">Test Tight-Box Warning PNG</button>
           <button class="btn btn-secondary" id="btn-fix-hl">Test Leaky Highlighter PNG</button>
           <button class="btn btn-secondary" id="btn-fix-pix">Test Pixelated PNG</button>
           <button class="btn btn-secondary" id="btn-fix-acro">Test aCropalypse PNG</button>
-          <button class="btn btn-safe" id="btn-safe-export" disabled>1-Click Safe Redact &amp; Export</button>
+          <button class="btn btn-secondary" id="btn-fix-pdf-incomplete">Test Static PDF (Incomplete)</button>
+          <button class="btn btn-safe" id="btn-safe-export" disabled>Apply Full-Line Bar &amp; Export PNG</button>
         </div>
 
         <div class="stage-grid-2">
@@ -739,8 +1010,10 @@
             <canvas id="audit-preview" width="480" height="220"></canvas>
           </div>
           <div class="canvas-box">
-            <div class="canvas-label"><span>Audit Verdict &amp; Findings</span><span id="audit-badge-wrap"></span></div>
-            <div id="audit-report" class="audit-report">Load a test fixture or upload a file to audit container chunks, trailing DEFLATE streams, alpha-highlighter deltas, and mosaic periodicity.</div>
+            <div class="canvas-label"><span>Screening Outcome, Coverage &amp; Findings</span><span id="audit-badge-wrap"></span></div>
+            <div id="audit-report" class="audit-report" role="status" aria-live="polite" aria-atomic="true">
+              Load a synthetic fixture or choose a local file to run the browser screening subset. For full PNG/JPEG/WebP/PDF checks, run <code>python3 01-visual-redaction/auditor/redaction_audit.py</code>.
+            </div>
           </div>
         </div>
       </div>
@@ -748,22 +1021,49 @@
 
     <footer>
       <span>Independent Personal Security Research · Aman Kumar (@nighthawkk)</span>
-      <span>Repository: <code>nighthawkk/nothing-is-safe</code> · Track 01</span>
+      <span>Repository: <code>nighthawkk/nothing-is-safe</code> · Track 01 · Schema v2.0 Screening Contract</span>
     </footer>
   </div>
 
   <script>
     // =========================================================================
-    // TAB NAVIGATION
+    // TAB NAVIGATION (WAI-ARIA KEYBOARD + STATUS ANNOUNCEMENTS)
     // =========================================================================
-    const tabButtons = document.querySelectorAll(".tab-btn");
-    const panels = document.querySelectorAll(".panel");
-    tabButtons.forEach(btn => {
-      btn.addEventListener("click", () => {
-        tabButtons.forEach(b => b.setAttribute("aria-selected", "false"));
-        panels.forEach(p => p.classList.remove("active"));
-        btn.setAttribute("aria-selected", "true");
-        document.getElementById(btn.dataset.tab).classList.add("active");
+    const tabButtons = Array.from(document.querySelectorAll(".tab-btn"));
+    const panels = Array.from(document.querySelectorAll(".panel"));
+
+    function announceStatus(message) {
+      const live = document.getElementById("live-status");
+      if (!live) return;
+      live.textContent = "";
+      requestAnimationFrame(() => { live.textContent = message; });
+    }
+
+    function activateTab(btn, moveFocus = false) {
+      tabButtons.forEach(b => {
+        b.setAttribute("aria-selected", "false");
+        b.setAttribute("tabindex", "-1");
+      });
+      panels.forEach(p => p.classList.remove("active"));
+      btn.setAttribute("aria-selected", "true");
+      btn.setAttribute("tabindex", "0");
+      document.getElementById(btn.dataset.tab).classList.add("active");
+      if (moveFocus) btn.focus();
+      announceStatus(`Selected tab: ${btn.textContent.trim()}`);
+    }
+
+    tabButtons.forEach((btn, idx) => {
+      btn.addEventListener("click", () => activateTab(btn, false));
+      btn.addEventListener("keydown", (e) => {
+        let nextIdx = null;
+        if (e.key === "ArrowRight") nextIdx = (idx + 1) % tabButtons.length;
+        else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + tabButtons.length) % tabButtons.length;
+        else if (e.key === "Home") nextIdx = 0;
+        else if (e.key === "End") nextIdx = tabButtons.length - 1;
+        if (nextIdx !== null) {
+          e.preventDefault();
+          activateTab(tabButtons[nextIdx], true);
+        }
       });
     });
 
@@ -1164,10 +1464,12 @@
       const pGood = psnrRGBA(origRGBA, rlRGBA);
       document.getElementById("blur-psnr-bad").textContent = `PSNR: ${pBad.toFixed(1)} dB`;
       document.getElementById("blur-psnr-good").textContent = `RL: ${pGood.toFixed(1)} dB`;
+      const exactTok = decoded.str === text;
       setPills("blur-metrics", [
         { text: `Truth: ${text}` },
-        { text: `Beam Cracked: ${decoded.str}`, cls: acc === 100 ? "good" : "bad" },
-        { text: `Char Accuracy: ${acc.toFixed(1)}%`, cls: acc >= 85 ? "good" : "bad" },
+        { text: `Beam Decoded: ${decoded.str}`, cls: exactTok ? "good" : "bad" },
+        { text: `Char Accuracy: ${acc.toFixed(1)}% (${hits}/${text.length})`, cls: acc >= 85 ? "good" : "bad" },
+        { text: `Exact-Token Match: ${exactTok ? "YES (1/1)" : "NO (0/1)"}`, cls: exactTok ? "good" : "bad" },
         { text: `RL Deconv Gain: +${(pGood - pBad).toFixed(2)} dB` },
       ]);
     }
@@ -1347,13 +1649,15 @@
       for (let i = 0; i < text.length; i++) if (predStr[i] === text[i]) hits++;
       const acc = (hits / text.length) * 100;
 
+      const exactTok = predStr === text;
       document.getElementById("depix-grid-tag").textContent = `Detected: b=${detB}, (${detOx},${detOy})`;
-      document.getElementById("depix-acc-tag").textContent = `Accuracy: ${acc.toFixed(1)}%`;
+      document.getElementById("depix-acc-tag").textContent = `Char Acc: ${acc.toFixed(1)}%`;
       setPills("depix-metrics", [
         { text: `Truth: ${text}` },
-        { text: `Decoded: ${predStr}`, cls: acc === 100 ? "good" : "bad" },
+        { text: `Decoded: ${predStr}`, cls: exactTok ? "good" : "bad" },
         { text: `Blind Grid: b=${detB} (true ${b}), phase=(${detOx},${detOy})` },
-        { text: `Char Accuracy: ${acc.toFixed(1)}%`, cls: acc >= 90 ? "good" : "bad" },
+        { text: `Char Accuracy: ${acc.toFixed(1)}% (${hits}/${text.length})`, cls: acc >= 90 ? "good" : "bad" },
+        { text: `Exact-Token Match: ${exactTok ? "YES (1/1)" : "NO (0/1)"}`, cls: exactTok ? "good" : "bad" },
       ]);
     }
 
@@ -1410,11 +1714,11 @@
       cRec.getContext("2d").putImageData(new ImageData(recData, w, h), 0, 0);
 
       document.getElementById("hl-delta-tag").textContent = `Δ = ${delta} levels`;
-      document.getElementById("hl-status-tag").textContent = delta > 0 ? "RECOVERABLE" : "DESTROYED";
+      document.getElementById("hl-status-tag").textContent = delta > 0 ? "[CONTRAST RECOVERABLE]" : "[NO INTERIOR CONTRAST]";
       setPills("hl-metrics", [
         { text: `Opacity α = ${alphaPct.toFixed(1)}%` },
         { text: `Surviving 8-bit Δ = ${delta} levels`, cls: delta > 0 ? "bad" : "good" },
-        { text: delta > 0 ? "Verdict: Vulnerable to Histogram Stretch" : "Verdict: Safe (0 Levels Survive)", cls: delta > 0 ? "bad" : "good" },
+        { text: delta > 0 ? "Interior Result: Residual contrast recoverable via stretch" : "Interior Result: 0 levels inside box (width & metadata not evaluated here)", cls: delta > 0 ? "bad" : "good" },
       ]);
     }
 
@@ -1534,9 +1838,9 @@
       const redPct = ((1 - matches.length / DIRECTORY.length) * 100).toFixed(1);
 
       document.getElementById("oracle-gap-tag").textContent = `Anchor Gap: ${obsGap}px (box=${detBx1 - detBx0}px)`;
-      document.getElementById("oracle-ent-tag").textContent = `Leaked: ${leaked.toFixed(2)} / ${initBits.toFixed(2)} bits`;
+      document.getElementById("oracle-ent-tag").textContent = `log2(120/${matches.length}): ${leaked.toFixed(2)} / ${initBits.toFixed(2)} bits`;
       document.getElementById("oracle-summary").innerHTML =
-        `Target: <b>${target}</b> | Matches: <b>${matches.length} / ${DIRECTORY.length}</b> (${redPct}% eliminated) | Fixed-Safe: <b>${isFixedSafe}</b>`;
+        `Target: <b>${target}</b> | Matching Candidates: <b>${matches.length} / ${DIRECTORY.length}</b> (${redPct}% candidate reduction) | Width Channel Unchanged by Secret: <b>${isFixedSafe ? "Yes (constant bar)" : "No"}</b>`;
       document.getElementById("oracle-matches").textContent = matches.join(", ");
     }
 
@@ -1608,7 +1912,7 @@
       const rgba = canvas.getContext("2d").getImageData(0, 0, w, h).data;
       const stride = 1 + w * 3;
       const scan = new Uint8Array(h * stride);
-      // PNG Sub filter (type 1) or None filter (type 0) — None makes mid-stream recovery crisp without vertical drift
+      // Use PNG None filter (type 0) so mid-stream recovery avoids vertical predictor drift
       for (let y = 0; y < h; y++) {
         const rowOut = y * stride;
         scan[rowOut] = 0; // Filter 0 (None)
@@ -2005,27 +2309,167 @@
     }
 
     document.getElementById("btn-dl-acro-vuln").addEventListener("click", () => lastAcroVulnPNG && downloadBytes(lastAcroVulnPNG, "vulnerable_acropalypse.png"));
-    document.getElementById("btn-dl-acro-clean").addEventListener("click", () => lastAcroCleanPNG && downloadBytes(lastAcroCleanPNG, "sanitized_clean.png"));
+    document.getElementById("btn-dl-acro-clean").addEventListener("click", () => lastAcroCleanPNG && downloadBytes(lastAcroCleanPNG, "cropped_reencoded_no_trailer.png"));
 
     // =========================================================================
-    // TAB 5: REDACTION SAFETY AUDITOR & 1-CLICK SAFE EXPORT
+    // TAB 5: PRE-PUBLICATION SCREENING AUDITOR (BROWSER SUBSET, SCHEMA v2.0)
     // =========================================================================
     let currentAuditCanvas = null, currentAuditBlob = null, detectedLeakBox = null;
 
-    function runClientPixelAndContainerAudit(bytes, canvas) {
-      const findings = [];
-      const audit = parsePngAuditJS(bytes);
-      if (audit.valid && audit.trailingBytes > 0) {
-        findings.push({ severity: "CRITICAL", code: "ACROPALYPSE_TRAILING_BYTES", detail: `${audit.trailingBytes} trailing bytes found after PNG IEND.` });
+    const BLOCKING_SEVERITIES_JS = new Set(["CRITICAL", "HIGH", "MEDIUM"]);
+    const INHERENT_UNVERIFIED_RISKS_JS = [
+      {
+        check_id: "semantic_width_side_channel",
+        reason: "Cannot determine whether opaque box widths leak secret length or proportional-font glyph widths without candidate list and typography context."
+      },
+      {
+        check_id: "visual_edge_and_context_review",
+        reason: "Cannot verify feathered stroke edges, partial coverage, captions, or surrounding layout; manual visual review is required."
+      },
+      {
+        check_id: "blur_and_geometric_warp_inversion",
+        reason: "Does not detect arbitrary Gaussian/IIR blur or geometric warps across general images."
       }
-      if (bytes[0] === 0xff && bytes[1] === 0xd8) {
+    ];
+    const PYTHON_CLI_ONLY_CHECKS = {
+      png: [
+        "png_crop_offset_metadata (PNG oFFs / caNv virtual-canvas crop chunks)",
+        "png_text_exif_metadata (PNG tEXt / iTXt / zTXt / eXIf metadata chunks)"
+      ],
+      jpeg: [
+        "jpeg_exif_metadata (JPEG APP1 EXIF headers and embedded thumbnails)"
+      ],
+      webp: [
+        "webp_container_structure (RIFF/WEBP declared payload size and trailing bytes)",
+        "webp_metadata (WebP EXIF and XMP metadata chunks)"
+      ],
+      pdf: [
+        "pdf_text_under_overlay (text beneath dark vector rects or colored annotations)",
+        "pdf_annotation_appearance_overlay (/AP appearance streams such as iOS /Stamp)",
+        "pdf_incremental_revisions (removed tokens retained in prior %%EOF revisions)",
+        "pdf_embedded_image_under_overlay (unexcised image XObjects beneath dark boxes)",
+        "pdf_metadata_present (PDF Info dictionary and XMP XML metadata)"
+      ]
+    };
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function detectFileTypeJS(bytes, filename = "") {
+      const lower = (filename || "").toLowerCase();
+      if ((bytes.length >= 8 && bytes[0] === 137 && bytes[1] === 80 && bytes[2] === 78 && bytes[3] === 71) || lower.endsWith(".png")) return "png";
+      if ((bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xd8) || lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return "jpeg";
+      if ((bytes.length >= 12 && bytes[0] === 82 && bytes[1] === 73 && bytes[2] === 70 && bytes[3] === 70 && bytes[8] === 87 && bytes[9] === 69 && bytes[10] === 66 && bytes[11] === 80) || lower.endsWith(".webp")) return "webp";
+      if ((bytes.length >= 4 && bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46) || lower.endsWith(".pdf")) return "pdf";
+      return "unknown";
+    }
+
+    function buildBrowserReport({ fileType, filename, byteLength, width, height, findings, completedChecks, incompleteRequiredChecks, sourceLabel }) {
+      const enriched = findings.map(f => ({
+        ...f,
+        blocking: BLOCKING_SEVERITIES_JS.has(f.severity)
+      }));
+      const blockingCount = enriched.filter(f => f.blocking).length;
+      const warningCount = enriched.filter(f => !f.blocking).length;
+      const findingsOutcome = enriched.length > 0 ? "findings_detected" : "no_findings";
+      const coverageOutcome = incompleteRequiredChecks.length > 0 ? "incomplete" : "complete";
+
+      let outcome = "no_findings";
+      if (coverageOutcome === "incomplete" && enriched.length > 0) outcome = "findings_detected_incomplete";
+      else if (coverageOutcome === "incomplete") outcome = "incomplete";
+      else if (enriched.length > 0) outcome = "findings_detected";
+
+      let decision = "no_blocking_findings";
+      if (coverageOutcome === "incomplete") decision = "block_incomplete";
+      else if (blockingCount > 0) decision = "block";
+      else if (warningCount > 0) decision = "allow_with_warnings";
+
+      return {
+        schema_version: "2.0",
+        execution_env: sourceLabel || "browser_subset",
+        file: filename || "in_memory_fixture",
+        file_type: fileType,
+        dimensions: (width && height) ? `${width}×${height}` : null,
+        byte_length: byteLength || 0,
+        outcome,
+        findings_outcome: findingsOutcome,
+        coverage_outcome: coverageOutcome,
+        findings_count: enriched.length,
+        blocking_findings_count: blockingCount,
+        warning_findings_count: warningCount,
+        publication_safety_guarantee: false,
+        policy: { decision, blocked: decision === "block" || decision === "block_incomplete" },
+        coverage: {
+          status: coverageOutcome,
+          completed_checks: completedChecks,
+          required_incomplete_checks: incompleteRequiredChecks,
+          cli_only_checks_not_run: sourceLabel === "local_python_cli" ? [] : (PYTHON_CLI_ONLY_CHECKS[fileType] || []),
+          unverified_risks: INHERENT_UNVERIFIED_RISKS_JS
+        },
+        findings: enriched
+      };
+    }
+
+    function runClientPixelAndContainerAudit(bytes, canvas, filename = "fixture.png") {
+      const fileType = detectFileTypeJS(bytes, filename);
+      const findings = [];
+      const completedChecks = [];
+      const incompleteRequiredChecks = [];
+
+      if (fileType === "png") {
+        const audit = parsePngAuditJS(bytes);
+        completedChecks.push("browser_png_container_structure");
+        if (!audit.valid) {
+          findings.push({
+            severity: "HIGH",
+            code: "PNG_TRUNCATED",
+            check_id: "browser_png_container_structure",
+            detail: "Missing or invalid PNG IEND chunk."
+          });
+        } else if (audit.trailingBytes > 0) {
+          findings.push({
+            severity: "CRITICAL",
+            code: "ACROPALYPSE_TRAILING_BYTES",
+            check_id: "browser_png_container_structure",
+            detail: `${audit.trailingBytes} trailing bytes found after PNG IEND.`
+          });
+        }
+      } else if (fileType === "jpeg") {
+        completedChecks.push("browser_jpeg_container_structure");
+        let foundEoi = false;
         for (let i = bytes.length - 2; i >= 0; i--) {
           if (bytes[i] === 0xff && bytes[i + 1] === 0xd9) {
+            foundEoi = true;
             const tr = bytes.length - (i + 2);
-            if (tr > 0) findings.push({ severity: "CRITICAL", code: "JPEG_TRAILING_BYTES", detail: `${tr} trailing bytes after JPEG EOI.` });
+            if (tr > 0) {
+              findings.push({
+                severity: "CRITICAL",
+                code: "JPEG_TRAILING_BYTES",
+                check_id: "browser_jpeg_container_structure",
+                detail: `${tr} trailing bytes found after JPEG EOI marker (0xFFD9).`
+              });
+            }
             break;
           }
         }
+        if (!foundEoi) {
+          findings.push({
+            severity: "HIGH",
+            code: "JPEG_TRUNCATED",
+            check_id: "browser_jpeg_container_structure",
+            detail: "Missing JPEG EOI marker (0xFFD9)."
+          });
+        }
+      } else if (fileType === "webp") {
+        incompleteRequiredChecks.push(
+          { id: "webp_container_structure", status: "unsupported", reason: "RIFF/WEBP container trailer parsing is not implemented in static browser mode; use Python CLI redaction_audit.py." },
+          { id: "webp_metadata", status: "unsupported", reason: "WebP EXIF/XMP chunk inspection is not implemented in static browser mode; use Python CLI redaction_audit.py." }
+        );
       }
 
       const w = canvas.width, h = canvas.height;
@@ -2033,14 +2477,15 @@
       const data = ctx.getImageData(0, 0, w, h).data;
       detectedLeakBox = null;
 
-      // Dark box alpha check
+      // Browser check: translucent dark mask boxes & narrow solid-box advisory
+      completedChecks.push("browser_raster_translucent_mask");
       const darkCols = [];
       for (let x = 0; x < w; x++) {
         let cnt = 0;
         for (let y = 0; y < h; y++) {
           const i = (y * w + x) * 4;
-          const lum = 0.299 * data[i] + 0.587 * data[i+1] + 0.114 * data[i+2];
-          if (lum < 70) cnt++;
+          const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+          if (lum < 85) cnt++;
         }
         if (cnt >= 14) darkCols.push(x);
       }
@@ -2060,75 +2505,220 @@
             let cnt = 0;
             for (let x = bx0; x < bx1; x++) {
               const i = (y * w + x) * 4;
-              if ((0.299 * data[i] + 0.587 * data[i+1] + 0.114 * data[i+2]) < 70) cnt++;
+              if ((0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) < 85) cnt++;
             }
             if (cnt > (bx1 - bx0) * 0.7) rows.push(y);
           }
           if (rows.length >= 12) {
             const by0 = rows[0], by1 = rows[rows.length - 1] + 1;
-            let minV = 255, maxV = 0;
-            for (let y = by0; y < by1; y++) for (let x = bx0; x < bx1; x++) {
-              const v = data[(y * w + x) * 4];
-              if (v < minV) minV = v;
-              if (v > maxV) maxV = v;
+            const bw = bx1 - bx0, bh = by1 - by0;
+            const ix0 = bw >= 16 ? bx0 + 2 : bx0;
+            const ix1 = bw >= 16 ? bx1 - 2 : bx1;
+            const iy0 = bh >= 12 ? by0 + 2 : by0;
+            const iy1 = bh >= 12 ? by1 - 2 : by1;
+            let minR = 255, maxR = 0, minG = 255, maxG = 0, minB = 255, maxB = 0;
+            for (let y = iy0; y < iy1; y++) {
+              for (let x = ix0; x < ix1; x++) {
+                const p = (y * w + x) * 4;
+                if (data[p] < minR) minR = data[p]; if (data[p] > maxR) maxR = data[p];
+                if (data[p + 1] < minG) minG = data[p + 1]; if (data[p + 1] > maxG) maxG = data[p + 1];
+                if (data[p + 2] < minB) minB = data[p + 2]; if (data[p + 2] > maxB) maxB = data[p + 2];
+              }
             }
-            const delta = maxV - minV;
-            detectedLeakBox = [bx0, by0, bx1, by1];
-            if (delta >= 1 && delta <= 55) {
-              findings.push({ severity: "HIGH", code: "ALPHA_HIGHLIGHTER_LEAK", detail: `Dark mask [${bx0},${by0},${bx1},${by1}] preserves ${delta} 8-bit contrast levels.` });
-            } else if (delta === 0 && (bx1 - bx0) < w * 0.5) {
-              findings.push({ severity: "INFO", code: "VARIABLE_WIDTH_MASK_BOX", detail: `Solid box width (${bx1 - bx0}px) may leak length under proportional fonts.` });
+            const delta = Math.max(maxR - minR, maxG - minG, maxB - minB);
+            if (delta >= 1 && delta <= 80) {
+              detectedLeakBox = [bx0, by0, bx1, by1];
+              findings.push({
+                severity: "HIGH",
+                code: "ALPHA_HIGHLIGHTER_LEAK",
+                check_id: "browser_raster_translucent_mask",
+                detail: `Dark mask [${bx0},${by0},${bx1},${by1}] retains ${delta} 8-bit contrast levels.`
+              });
+            } else if (delta === 0 && bw < Math.floor(w * 0.45)) {
+              detectedLeakBox = [bx0, by0, bx1, by1];
+              findings.push({
+                severity: "INFO",
+                code: "VARIABLE_WIDTH_MASK_BOX",
+                check_id: "browser_raster_translucent_mask",
+                detail: `Solid dark box [${bx0},${by0},${bx1},${by1}] (width=${bw}px) has no interior contrast; if masking proportional text, tight width can leak length and kerning.`
+              });
             }
           }
         }
       }
 
-      // Pixelation block periodicity check
+      // Browser check: mosaic block periodicity
+      completedChecks.push("browser_raster_mosaic_periodicity");
       if (w >= 32 && h >= 32) {
         const colJ = new Float64Array(w - 1), rowJ = new Float64Array(h - 1);
         for (let x = 0; x < w - 1; x++) {
-          let s = 0; for (let y = 0; y < h; y++) s += Math.abs(data[(y*w + x + 1)*4] - data[(y*w + x)*4]);
+          let s = 0; for (let y = 0; y < h; y++) s += Math.abs(data[(y * w + x + 1) * 4] - data[(y * w + x) * 4]);
           colJ[x] = s / h;
         }
         for (let y = 0; y < h - 1; y++) {
-          let s = 0; for (let x = 0; x < w; x++) s += Math.abs(data[((y+1)*w + x)*4] - data[(y*w + x)*4]);
+          let s = 0; for (let x = 0; x < w; x++) s += Math.abs(data[((y + 1) * w + x) * 4] - data[(y * w + x) * 4]);
           rowJ[y] = s / w;
         }
-        const [bx, ] = bestAxisPeriod(colJ, 4, 16);
-        const [by, ] = bestAxisPeriod(rowJ, 4, 16);
-        let totC = 0; for (let i = 0; i < colJ.length; i++) totC += colJ[i];
-        let hitC = false;
-        if (totC > 1) {
+        const [bx] = bestAxisPeriod(colJ, 4, 16);
+        const [by] = bestAxisPeriod(rowJ, 4, 16);
+        let totC = 0, totR = 0;
+        for (let i = 0; i < colJ.length; i++) totC += colJ[i];
+        for (let i = 0; i < rowJ.length; i++) totR += rowJ[i];
+        let hitC = false, hitR = false;
+        if (totC > 1 && totR > 1) {
           for (let ox = 0; ox < bx; ox++) {
             let intr = 0; for (let i = 0; i < colJ.length; i++) if (((i + 1) % bx) !== ox) intr += colJ[i];
             if (intr / totC < 1e-3) hitC = true;
           }
+          for (let oy = 0; oy < by; oy++) {
+            let intr = 0; for (let i = 0; i < rowJ.length; i++) if (((i + 1) % by) !== oy) intr += rowJ[i];
+            if (intr / totR < 1e-3) hitR = true;
+          }
         }
-        if (hitC && bx === by) {
-          findings.push({ severity: "HIGH", code: "MOSAIC_PIXELATION_DETECTED", detail: `Detected ${bx}x${bx} deterministic mosaic grid.` });
+        if (hitC && hitR && bx === by) {
+          findings.push({
+            severity: "HIGH",
+            code: "MOSAIC_PIXELATION_DETECTED",
+            check_id: "browser_raster_mosaic_periodicity",
+            detail: `Detected ${bx}x${bx} deterministic mosaic grid.`
+          });
         }
       }
 
-      renderAuditReport(findings, `${w}×${h} · ${bytes.length} bytes`);
+      const report = buildBrowserReport({
+        fileType,
+        filename,
+        byteLength: bytes.length,
+        width: w,
+        height: h,
+        findings,
+        completedChecks,
+        incompleteRequiredChecks,
+        sourceLabel: "browser_subset"
+      });
+      renderAuditReport(report);
+      return report;
     }
 
-    function renderAuditReport(findings, metaText) {
-      const blocking = findings.filter(f => f.severity !== "INFO");
-      const pass = blocking.length === 0;
-      document.getElementById("audit-dim-tag").textContent = metaText;
+    function buildStaticPdfIncompleteReport(filename, byteLength) {
+      return buildBrowserReport({
+        fileType: "pdf",
+        filename,
+        byteLength,
+        width: null,
+        height: null,
+        findings: [],
+        completedChecks: [],
+        incompleteRequiredChecks: [
+          { id: "pdf_text_under_overlay", status: "unsupported", reason: "PDF parsing is not implemented in static browser mode; run Python CLI redaction_audit.py or local demo/server.py." },
+          { id: "pdf_annotation_appearance_overlay", status: "unsupported", reason: "PDF /AP appearance-stream rendering requires PyMuPDF via Python CLI." },
+          { id: "pdf_incremental_revisions", status: "unsupported", reason: "PDF %%EOF revision diffing requires Python CLI." },
+          { id: "pdf_embedded_image_under_overlay", status: "unsupported", reason: "Embedded PDF image XObject inspection requires PyMuPDF via Python CLI." },
+          { id: "pdf_metadata_present", status: "unsupported", reason: "PDF Info/XMP metadata inspection requires Python CLI." }
+        ],
+        sourceLabel: "browser_subset"
+      });
+    }
+
+    function renderAuditReport(report) {
+      const cov = report.coverage || {};
+      const findings = report.findings || [];
+      const blocking = findings.filter(f => f.blocking || BLOCKING_SEVERITIES_JS.has(f.severity));
+      const warnings = findings.filter(f => !f.blocking && !BLOCKING_SEVERITIES_JS.has(f.severity));
+      const incompleteList = cov.required_incomplete_checks || [];
+      const isIncomplete = report.coverage_outcome === "incomplete" || incompleteList.length > 0;
+      const hasBlocking = blocking.length > 0;
+      const hasWarnings = warnings.length > 0;
+
+      const metaParts = [report.file || "fixture"];
+      if (report.dimensions) metaParts.push(report.dimensions);
+      if (report.byte_length) metaParts.push(`${report.byte_length} bytes`);
+      metaParts.push(report.execution_env === "local_python_cli" ? "Local Python CLI" : "Browser Subset");
+      document.getElementById("audit-dim-tag").textContent = metaParts.join(" · ");
+
+      let badgeCls = "badge-pass";
+      let badgeText = "[NO BLOCKING ISSUES]";
+      let bannerCls = "no-blocking";
+      let bannerHeading = "Outcome: no_findings (completed checks)";
+      let bannerBody = "No blocking issues detected by the checks run. Review the redacted area and surrounding layout before sharing.";
+
+      if (isIncomplete && hasBlocking) {
+        badgeCls = "badge-combo";
+        badgeText = "[BLOCKING + INCOMPLETE]";
+        bannerCls = "blocking";
+        bannerHeading = "Outcome: findings_detected_incomplete";
+        bannerBody = `Blocking findings detected (${blocking.length}) AND required coverage is incomplete (${incompleteList.length} check(s) did not run). Resolve listed findings and run the full Python CLI before sharing.`;
+      } else if (isIncomplete) {
+        badgeCls = "badge-incomplete";
+        badgeText = "[INCOMPLETE · NOT VERIFIED]";
+        bannerCls = "incomplete";
+        bannerHeading = "Outcome: incomplete";
+        bannerBody = `Coverage incomplete: ${incompleteList.length} required check(s) did not run in this environment. Do not treat the absence of findings as a clean result.${hasWarnings ? ` Additionally, ${warnings.length} warning(s) were detected.` : ""}`;
+      } else if (hasBlocking) {
+        badgeCls = "badge-fail";
+        badgeText = "[BLOCKING FINDINGS]";
+        bannerCls = "blocking";
+        bannerHeading = "Outcome: findings_detected (blocking)";
+        bannerBody = `Blocking issues detected (${blocking.length} blocking, ${warnings.length} warning) by the checks run. Do not share this artifact until the findings are remediated and re-screened.`;
+      } else if (hasWarnings) {
+        badgeCls = "badge-warn";
+        badgeText = "[WARNINGS · REVIEW REQUIRED]";
+        bannerCls = "warnings";
+        bannerHeading = "Outcome: findings_detected (warnings only, non-blocking)";
+        bannerBody = `No blocking issues detected by the checks run, but ${warnings.length} warning(s) require attention. Review the warnings, redacted area, and surrounding layout before sharing.`;
+      }
+
       document.getElementById("audit-badge-wrap").innerHTML =
-        `<span class="badge ${pass ? "badge-pass" : "badge-fail"}">${pass ? "PASS · SAFE" : "FAIL · VULNERABLE"}</span>`;
+        `<span class="badge ${badgeCls}">${escapeHtml(badgeText)}</span>`;
       document.getElementById("btn-safe-export").disabled = !currentAuditCanvas;
 
-      const rep = document.getElementById("audit-report");
-      if (findings.length === 0) {
-        rep.innerHTML = `<strong style="color:var(--safe);">PASS:</strong> Zero redaction leaks, zero trailing container bytes, and zero mosaic grids detected.`;
-      } else {
-        rep.innerHTML = findings.map(f => `<div><b>[${f.severity}] ${f.code}</b>: ${f.detail}</div>`).join("");
+      let html = `<div class="audit-banner ${bannerCls}"><strong>${escapeHtml(bannerHeading)}</strong><br/>${escapeHtml(bannerBody)}</div>`;
+
+      if (hasBlocking) {
+        html += `<div class="audit-meta-block"><strong>Blocking Findings (CRITICAL / HIGH / MEDIUM)</strong><ul class="audit-sublist">` +
+          blocking.map(f => `<li><b>[BLOCKING · ${escapeHtml(f.severity)}] ${escapeHtml(f.code)}</b> (${escapeHtml(f.check_id || "check")}): ${escapeHtml(f.detail)}${f.recovered_text ? ` (${escapeHtml(f.recovered_text.join("; "))})` : ""}</li>`).join("") +
+          `</ul></div>`;
       }
+
+      if (hasWarnings) {
+        html += `<div class="audit-meta-block"><strong>Warnings / Advisories (LOW / INFO, non-blocking)</strong><ul class="audit-sublist">` +
+          warnings.map(f => `<li><b>[WARNING · ${escapeHtml(f.severity)}] ${escapeHtml(f.code)}</b> (${escapeHtml(f.check_id || "check")}): ${escapeHtml(f.detail)}</li>`).join("") +
+          `</ul></div>`;
+      }
+
+      if (isIncomplete) {
+        const incItems = incompleteList.map(item => {
+          if (typeof item === "string") {
+            const match = (report.checks || []).find(c => c.id === item);
+            const st = match ? match.status.toUpperCase() : "INCOMPLETE";
+            const rsn = match && match.reason ? match.reason : "Required check did not complete.";
+            return `<li><b>[${escapeHtml(st)}] ${escapeHtml(item)}</b>: ${escapeHtml(rsn)}</li>`;
+          }
+          return `<li><b>[${escapeHtml((item.status || "INCOMPLETE").toUpperCase())}] ${escapeHtml(item.id)}</b>: ${escapeHtml(item.reason)}</li>`;
+        });
+        html += `<div class="audit-meta-block"><strong>Incomplete Required Checks</strong><ul class="audit-sublist">${incItems.join("")}</ul></div>`;
+      }
+
+      const completed = cov.completed_checks || [];
+      html += `<div class="audit-meta-block"><strong>Checks Completed (${completed.length})</strong><div>${completed.length ? completed.map(c => `<code>${escapeHtml(c)}</code>`).join(", ") : "None"}</div></div>`;
+
+      const cliOnly = cov.cli_only_checks_not_run || [];
+      if (cliOnly.length > 0 && report.file_type !== "pdf" && report.file_type !== "webp") {
+        html += `<div class="audit-meta-block"><strong>Not Checked in Static Browser (Python CLI Only)</strong><ul class="audit-sublist">` +
+          cliOnly.map(x => `<li>${escapeHtml(x)}</li>`).join("") +
+          `</ul></div>`;
+      }
+
+      const unverified = cov.unverified_risks || INHERENT_UNVERIFIED_RISKS_JS;
+      html += `<div class="audit-meta-block"><strong>What Remains Unknown (Manual Review Required)</strong><ul class="audit-sublist">` +
+        unverified.map(u => `<li><code>${escapeHtml(u.check_id)}</code>: ${escapeHtml(u.reason)}</li>`).join("") +
+        `</ul></div>`;
+
+      document.getElementById("audit-report").innerHTML = html;
+      announceStatus(`${badgeText} ${bannerBody}`);
     }
 
-    async function auditCanvasFixture(srcCanvas, extraTrailingBytes = null) {
+    async function auditCanvasFixture(srcCanvas, extraTrailingBytes = null, filename = "fixture.png") {
       const cPrev = document.getElementById("audit-preview");
       cPrev.width = srcCanvas.width; cPrev.height = srcCanvas.height;
       cPrev.getContext("2d").drawImage(srcCanvas, 0, 0);
@@ -2136,21 +2726,60 @@
       let png = await encodeCanvasToPNG(cPrev);
       if (extraTrailingBytes) png = extraTrailingBytes;
       currentAuditBlob = png;
-      runClientPixelAndContainerAudit(png, cPrev);
+      runClientPixelAndContainerAudit(png, cPrev, filename);
     }
+
+    document.getElementById("btn-fix-clean").addEventListener("click", async () => {
+      const off = document.createElement("canvas");
+      off.width = 440; off.height = 100;
+      const ctx = off.getContext("2d");
+      ctx.fillStyle = "#fcfcfd"; ctx.fillRect(0, 0, 440, 100);
+      ctx.fillStyle = "#12161c"; ctx.font = "14px 'Liberation Sans', sans-serif";
+      ctx.fillText("Synthetic control with full-line opaque bar:", 16, 22);
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(0, 34, 440, 34);
+      await auditCanvasFixture(off, null, "clean_full_line_control.png");
+    });
+
+    document.getElementById("btn-fix-warn").addEventListener("click", async () => {
+      const off = document.createElement("canvas");
+      off.width = 440; off.height = 100;
+      const ctx = off.getContext("2d");
+      ctx.fillStyle = "#fcfcfd"; ctx.fillRect(0, 0, 440, 100);
+      ctx.fillStyle = "#12161c"; ctx.font = "16px 'Liberation Sans', sans-serif";
+      ctx.fillText("Approved for", 16, 56);
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(118, 36, 110, 28);
+      ctx.fillStyle = "#12161c";
+      ctx.fillText("under ref #4092.", 234, 56);
+      await auditCanvasFixture(off, null, "tight_box_warning_fixture.png");
+    });
 
     document.getElementById("btn-fix-hl").addEventListener("click", () => {
       runHighlighterLab();
-      auditCanvasFixture(document.getElementById("hl-masked"));
+      auditCanvasFixture(document.getElementById("hl-masked"), null, "leaky_highlighter_fixture.png");
     });
     document.getElementById("btn-fix-pix").addEventListener("click", () => {
       runDepixLab();
-      auditCanvasFixture(document.getElementById("depix-pixelated"));
+      auditCanvasFixture(document.getElementById("depix-pixelated"), null, "pixelated_fixture.png");
     });
     document.getElementById("btn-fix-acro").addEventListener("click", async () => {
       await runAcropalypseLab();
-      if (lastAcroVulnPNG) auditCanvasFixture(document.getElementById("acro-cropped"), lastAcroVulnPNG);
+      if (lastAcroVulnPNG) auditCanvasFixture(document.getElementById("acro-cropped"), lastAcroVulnPNG, "acropalypse_fixture.png");
     });
+    document.getElementById("btn-fix-pdf-incomplete").addEventListener("click", () => {
+      currentAuditCanvas = null;
+      const cPrev = document.getElementById("audit-preview");
+      const ctx = cPrev.getContext("2d");
+      cPrev.width = 480; cPrev.height = 120;
+      ctx.fillStyle = "#f8fafc"; ctx.fillRect(0, 0, 480, 120);
+      ctx.fillStyle = "#312e81"; ctx.font = "bold 14px 'DejaVu Sans Mono', monospace";
+      ctx.fillText("PDF preview unavailable in static browser mode", 24, 54);
+      ctx.font = "12px 'DejaVu Sans Mono', monospace";
+      ctx.fillText("Run Python CLI: redaction_audit.py sample.pdf", 24, 80);
+      renderAuditReport(buildStaticPdfIncompleteReport("synthetic_sample.pdf", 13102));
+    });
+
     document.getElementById("btn-safe-export").addEventListener("click", async () => {
       if (!currentAuditCanvas) return;
       const ctx = currentAuditCanvas.getContext("2d");
@@ -2161,32 +2790,68 @@
         ctx.fillRect(0, Math.max(0, y0 - 6), w, Math.min(h, y1 + 6) - Math.max(0, y0 - 6));
       }
       const cleanPng = await encodeCanvasToPNG(currentAuditCanvas);
-      runClientPixelAndContainerAudit(cleanPng, currentAuditCanvas);
-      downloadBytes(cleanPng, "safely_redacted_clean.png");
+      runClientPixelAndContainerAudit(cleanPng, currentAuditCanvas, "full_line_bar_export.png");
+      downloadBytes(cleanPng, "full_line_bar_export.png");
     });
+
+    async function isLocalFastApiAvailable() {
+      const host = window.location.hostname;
+      if (host !== "localhost" && host !== "127.0.0.1") return false;
+      try {
+        const res = await fetch("/api/health", { method: "GET", cache: "no-store" });
+        return res.ok;
+      } catch {
+        return false;
+      }
+    }
 
     document.getElementById("audit-file").addEventListener("change", async (e) => {
       const file = e.target.files[0];
       if (!file) return;
       const bytes = new Uint8Array(await file.arrayBuffer());
-      if (file.name.toLowerCase().endsWith(".pdf")) {
-        try {
-          const fd = new FormData();
-          fd.append("file", file);
-          const res = await fetch("/api/audit/file", { method: "POST", body: fd });
-          if (!res.ok) throw new Error("Server PDF audit unavailable");
-          const json = await res.json();
-          const f = (json.findings || []).map(x => ({
-            severity: x.severity || "CRITICAL",
-            code: x.code,
-            detail: x.detail + (x.recovered_text ? ` (${x.recovered_text.join("; ")})` : "")
-          }));
-          renderAuditReport(f, `${file.name} · ${bytes.length} bytes`);
-        } catch {
-          renderAuditReport([{ severity: "INFO", code: "PDF_REQUIRES_SERVER", detail: "Start demo/server.py (`uvicorn server:app`) for live PDF content-stream auditing, or run `python3 auditor/redaction_audit.py`." }], file.name);
+      const ftype = detectFileTypeJS(bytes, file.name);
+
+      if (ftype === "pdf") {
+        currentAuditCanvas = null;
+        if (await isLocalFastApiAvailable()) {
+          try {
+            const fd = new FormData();
+            fd.append("file", file);
+            const res = await fetch("/api/audit/file", { method: "POST", body: fd });
+            if (res.ok) {
+              const json = await res.json();
+              json.execution_env = "local_python_cli";
+              json.file = file.name;
+              json.byte_length = bytes.length;
+              renderAuditReport(json);
+              return;
+            }
+          } catch {
+            // Fall through to static incomplete report below
+          }
         }
+        renderAuditReport(buildStaticPdfIncompleteReport(file.name, bytes.length));
         return;
       }
+
+      if (ftype === "unknown") {
+        currentAuditCanvas = null;
+        renderAuditReport(buildBrowserReport({
+          fileType: "unknown",
+          filename: file.name,
+          byteLength: bytes.length,
+          width: null,
+          height: null,
+          findings: [],
+          completedChecks: [],
+          incompleteRequiredChecks: [
+            { id: "file_format_support", status: "unsupported", reason: "Unsupported file format. Only PNG, JPEG, WebP (CLI), and PDF (CLI) are supported." }
+          ],
+          sourceLabel: "browser_subset"
+        }));
+        return;
+      }
+
       const url = URL.createObjectURL(file);
       const img = new Image();
       img.onload = () => {
@@ -2194,8 +2859,26 @@
         cPrev.width = img.width; cPrev.height = img.height;
         cPrev.getContext("2d").drawImage(img, 0, 0);
         currentAuditCanvas = cPrev;
-        runClientPixelAndContainerAudit(bytes, cPrev);
+        runClientPixelAndContainerAudit(bytes, cPrev, file.name);
         URL.revokeObjectURL(url);
+      };
+      img.onerror = () => {
+        currentAuditCanvas = null;
+        URL.revokeObjectURL(url);
+        renderAuditReport(buildBrowserReport({
+          fileType: ftype,
+          filename: file.name,
+          byteLength: bytes.length,
+          width: null,
+          height: null,
+          findings: [],
+          completedChecks: [],
+          incompleteRequiredChecks: [
+            { id: "browser_raster_translucent_mask", status: "failed", reason: "Browser could not decode image pixels." },
+            { id: "browser_raster_mosaic_periodicity", status: "failed", reason: "Browser could not decode image pixels." }
+          ],
+          sourceLabel: "browser_subset"
+        }));
       };
       img.src = url;
     });
