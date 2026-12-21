@@ -138,56 +138,62 @@ def test_workbench_static_ui_accessibility_and_v2_semantics(tmp_path: Path):
             page.keyboard.press("ArrowRight")
             assert page.locator("#btn-tab-auditor").get_attribute("aria-selected") == "true"
 
-            # 6. Test ALL Tab 5 auditor result states
+            # 6. Test ALL Tab 5 auditor result states (wait on async canvas.toBlob via Playwright expect)
+            expect = playwright.expect
+            badge = page.locator("#audit-badge-wrap")
+            report = page.locator("#audit-report")
+
             # (a) Clean full-line control -> no_findings with exact required review wording
             page.click("#btn-fix-clean")
-            assert "[NO BLOCKING ISSUES]" in page.locator("#audit-badge-wrap").inner_text()
-            rep_clean = page.locator("#audit-report").inner_text()
-            assert (
+            expect(badge).to_contain_text("[NO BLOCKING ISSUES]")
+            expect(report).to_contain_text(
                 "No blocking issues detected by the checks run. "
                 "Review the redacted area and surrounding layout before sharing."
-            ) in rep_clean
+            )
+            rep_clean = report.inner_text()
             assert "NOT CHECKED IN STATIC BROWSER (PYTHON CLI ONLY)" in rep_clean.upper()
             assert "WHAT REMAINS UNKNOWN" in rep_clean.upper()
 
             # (b) Tight-box warning fixture -> warnings prominent, non-blocking
             page.click("#btn-fix-warn")
-            assert "[WARNINGS · REVIEW REQUIRED]" in page.locator("#audit-badge-wrap").inner_text()
-            rep_warn = page.locator("#audit-report").inner_text()
-            assert "VARIABLE_WIDTH_MASK_BOX" in rep_warn
+            expect(badge).to_contain_text("[WARNINGS · REVIEW REQUIRED]")
+            expect(report).to_contain_text("VARIABLE_WIDTH_MASK_BOX")
+            rep_warn = report.inner_text()
             assert "WARNINGS / ADVISORIES" in rep_warn.upper()
 
             # (c) Leaky highlighter -> blocking finding, then Full-Line Bar Export -> clean download
             page.click("#btn-fix-hl")
-            assert "[BLOCKING FINDINGS]" in page.locator("#audit-badge-wrap").inner_text()
-            assert "ALPHA_HIGHLIGHTER_LEAK" in page.locator("#audit-report").inner_text()
+            expect(badge).to_contain_text("[BLOCKING FINDINGS]")
+            expect(report).to_contain_text("ALPHA_HIGHLIGHTER_LEAK")
             with page.expect_download() as dl_bar_info:
                 page.click("#btn-safe-export")
             assert dl_bar_info.value.suggested_filename == "full_line_bar_export.png"
-            assert "[NO BLOCKING ISSUES]" in page.locator("#audit-badge-wrap").inner_text()
+            expect(badge).to_contain_text("[NO BLOCKING ISSUES]")
 
             # (d) Pixelated fixture -> blocking finding
             page.click("#btn-fix-pix")
-            assert "[BLOCKING FINDINGS]" in page.locator("#audit-badge-wrap").inner_text()
-            assert "MOSAIC_PIXELATION_DETECTED" in page.locator("#audit-report").inner_text()
+            expect(badge).to_contain_text("[BLOCKING FINDINGS]")
+            expect(report).to_contain_text("MOSAIC_PIXELATION_DETECTED")
 
             # (e) aCropalypse fixture -> blocking finding
             page.click("#btn-fix-acro")
-            assert "[BLOCKING FINDINGS]" in page.locator("#audit-badge-wrap").inner_text()
-            assert "ACROPALYPSE_TRAILING_BYTES" in page.locator("#audit-report").inner_text()
+            expect(report).to_contain_text("ACROPALYPSE_TRAILING_BYTES")
+            expect(badge).to_contain_text("[BLOCKING FINDINGS]")
 
             # (f) Static PDF incomplete fixture AND real PDF file upload (zero POST upload when static)
             page.click("#btn-fix-pdf-incomplete")
-            assert "[INCOMPLETE · NOT VERIFIED]" in page.locator("#audit-badge-wrap").inner_text()
-            rep_pdf = page.locator("#audit-report").inner_text()
-            assert "Coverage incomplete" in rep_pdf
-            assert "pdf_annotation_appearance_overlay" in rep_pdf
+            expect(badge).to_contain_text("[INCOMPLETE · NOT VERIFIED]")
+            expect(report).to_contain_text("Coverage incomplete")
+            expect(report).to_contain_text("pdf_annotation_appearance_overlay")
 
+            # Reset to clean state, then upload a real PDF file to prove state transition with zero POST upload
+            page.click("#btn-fix-clean")
+            expect(badge).to_contain_text("[NO BLOCKING ISSUES]")
             fake_pdf = tmp_path / "dummy.pdf"
             fake_pdf.write_bytes(b"%PDF-1.4\n%%EOF\n")
             page.set_input_files("#audit-file", str(fake_pdf))
-            page.wait_for_timeout(300)
-            assert "[INCOMPLETE · NOT VERIFIED]" in page.locator("#audit-badge-wrap").inner_text()
+            expect(badge).to_contain_text("[INCOMPLETE · NOT VERIFIED]")
+            expect(report).to_contain_text("Coverage incomplete")
             assert post_requests == [], f"Static mode must not POST files, got: {post_requests}"
 
             # 7. Narrow layout check (390x844 mobile viewport) on Tab 5 and Tab 1
