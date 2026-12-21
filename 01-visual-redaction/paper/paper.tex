@@ -45,7 +45,7 @@
 \maketitle
 
 \begin{abstract}
-Visual redaction is routinely treated as an irreversible erasure boundary: practitioners blur credentials, mosaic faces, paint dark marker strokes, draw opaque rectangles in PDFs, or crop sensitive screen regions and publish the result. In practice, widely deployed redaction workflows violate information-theoretic guarantees at one of three architectural layers: (1)~\emph{signal-preserving linear or bijective transforms} (polar swirl, Gaussian blur, mosaic pixelation), (2)~\emph{leaky overlay and metric channels} (unexcised PDF text or image streams, 8-bit alpha-blended highlighters, and proportional-font width oracles), and (3)~\emph{container persistence bugs} (un-truncated trailing DEFLATE streams past PNG \texttt{IEND} or virtual-canvas crop chunks). We formalize $\epsilon$-irreversible visual redaction and pair six deterministic synthetic attacks with an empirical study across 8 live desktop/PDF tools, 6 pinned open-source repositories, 15 end-to-end captures from proprietary OS editors and live chat services (Windows Snipping Tool/Photos/Edge, Android Markup/Photos, iOS Markup/Files PDF, Discord, and WhatsApp), a 7-codec JPEG/WebP re-encoding matrix, and a 6-font by 3-entity ($N=1{,}000$) vector-versus-raster corpus. Our measurements recover 100.0\% of characters from ImageMagick blur/pixelation and GIMP~2.10 Gaussian blur, expose linear-RGB compositing in GIMP \texttt{gegl:pixelize} (18.8\% naive sRGB vs.\ 100.0\% after IEC~61966-2-1 linearization), break default ShareX pixelation (98.75\%) and ksnip 4-pass IIR blur (82.50\%) while Flameshot's outer-fringe control stays at chance (3.75\%), show that live WhatsApp JPEG transcoding preserves 97.6\%/89.3\% highlighter Ink~F1 and 100.0\% exact Depix recovery, recover 100\% of text beneath Microsoft Edge \texttt{/Ink} and iOS Quartz \texttt{/Stamp} PencilKit PDF overlays, and leak 5.16 bits on real Snipping Tool/Android pen captures (up to 8.59 bits on vector PDFs). Finally, we expand \texttt{redaction\_audit.py} to inspect annotation \texttt{/AP} appearance streams, PNG \texttt{oFFs}/\texttt{caNv} chunks, WebP trailers, incremental PDF revisions, and embedded image XObjects.
+Visual redaction is routinely treated as an irreversible erasure boundary: practitioners blur credentials, mosaic text, paint dark marker strokes, draw opaque rectangles in PDFs, or crop sensitive screen regions and publish the result. In practice, widely deployed redaction workflows leak recoverable information at one of three architectural layers: (1)~\emph{signal-retaining linear or geometric transforms} (polar swirl, Gaussian blur, mosaic pixelation), (2)~\emph{leaky overlay and metric channels} (unexcised PDF text or image streams, 8-bit alpha-blended highlighters, and proportional-font width oracles), and (3)~\emph{container persistence bugs} (un-truncated trailing DEFLATE streams past PNG \texttt{IEND} or virtual-canvas crop chunks). We frame visual redaction leakage via conditional mutual information $I(S; Y \mid C) \le \epsilon$ (in bits) relative to explicitly permitted pre-export context $C$, and pair six deterministic synthetic attacks with an empirical study across 8 live desktop/PDF tools, 6 pinned open-source repositories, 15 end-to-end captures from proprietary OS editors and live chat services (Windows Snipping Tool/Photos/Edge, Android Markup/Photos, iOS Markup/Files PDF, Discord, and WhatsApp), a 7-codec JPEG/WebP re-encoding matrix, and a 6-font by 3-entity ($N=1{,}000$) vector-versus-raster corpus. Our measurements recover 100.0\% of characters from ImageMagick blur/pixelation and GIMP~2.10 Gaussian blur, expose linear-RGB compositing in GIMP \texttt{gegl:pixelize} (18.8\% naive sRGB vs.\ 100.0\% after IEC~61966-2-1 linearization), break default ShareX pixelation (98.75\%) and ksnip 4-pass IIR blur (82.50\%) while Flameshot's outer-fringe control stays at chance (3.75\%), show that live WhatsApp JPEG transcoding preserves 97.6\%/89.3\% highlighter Ink~F1 and 100.0\% exact Depix recovery, recover 100\% of text beneath Microsoft Edge \texttt{/Ink} and iOS Quartz \texttt{/Stamp} PencilKit PDF overlays, and narrow a 1,000-name directory to 28 candidates ($\log_2(1000/28) \approx 5.16$~bits under a uniform closed-set prior; 62 at $\pm 1$~px) on real Snipping Tool/Android pen captures (and up to 8.59 mean log-ratio bits on 11~pt vector PDFs). Finally, we release \texttt{redaction\_audit.py} as an automated pre-publication screening step (separating findings, check coverage, and unverified risks rather than certifying an $\epsilon$ bound) covering annotation \texttt{/AP} appearance streams, PNG \texttt{oFFs}/\texttt{caNv} chunks, WebP trailers, incremental PDF revisions, and embedded image XObjects.
 \end{abstract}
 
 \section{Introduction}
@@ -53,22 +53,30 @@ Across engineering bug reports, journalism, legal discovery, and chat platforms,
 
 Whereas modern cryptography demands semantic security under explicit adversarial models, everyday visual masking relies on perceptual intuition: a Gaussian blur looks smeared, a mosaic grid looks chunky, a dark 95\% or 98\% marker looks black to the eye, a tight black rectangle hides every pixel underneath, and an exported PDF or cropped screenshot appears to discard hidden layers. Each assumption collapses under elementary signal processing, font-metric geometry, or container forensics.
 
-This paper pairs six deterministic synthetic attack vectors (Sections~2--5) with an empirical study across live image editors, document exporters, pinned open-source annotators, social-platform JPEG/WebP codecs, and multi-font document corpora (Sections~6--8), before codifying an enforceable five-rule standard and open pre-publication auditor.
+This paper pairs six deterministic synthetic attack vectors (Sections~2--5) with an empirical study across live image editors, document exporters, pinned open-source annotators, social-platform JPEG/WebP codecs, and multi-font document corpora (Sections~6--8), before codifying a five-rule defensive workflow and an open pre-publication screening auditor (Sections~9--11).
 
 \section{Threat Model and Formalism}
-Consider a source artifact $X$ containing a sensitive target region $S$ drawn from a candidate universe $\mathcal{U}$ with prior $P(S)$ and Shannon entropy $H(S)$~\cite{shannon1948mathematical}. A redaction operator $\mathcal{R}(X)$ outputs a published artifact $Y$.
+Let $S$ denote the discrete secret value(s) to be redacted, drawn from a finite candidate universe $\mathcal{U}$, and let $C$ denote the \emph{explicitly permitted public context defined before export} (for example, the document template, intended public fields, and permitted metadata). Crucially, $C$ is fixed prior to secret-dependent layout or typesetting so that we do not condition away layout side channels (such as surrounding glyph coordinates, line breaks, or redaction-box widths) that depend on $S$. Let $(S, C) \sim P(S, C)$ follow a specified joint prior distribution, and let a redaction and export pipeline $\mathcal{R}$ map $(S, C)$ (plus any internal randomness $\omega$) to the \emph{full released artifact} $Y = \mathcal{R}(S, C; \omega)$, encompassing all exported pixels, vector operators, glyph positions, container chunks, metadata, and trailing bytes. Throughout this paper, Shannon entropy $H(\cdot)$ and mutual information $I(\cdot)$ are measured in \emph{bits} (base-2 logarithms, $\log_2$)~\cite{shannon1948mathematical}.
 
-\begin{definition}[$\epsilon$-Irreversible Visual Redaction]
-A redaction mechanism $\mathcal{R}$ is $\epsilon$-irreversible with respect to sensitive region $S$ and adversary class $\mathcal{A}$ iff the conditional mutual information satisfies
+\textbf{Threat Model:} Definition~\ref{def:eps} models a computationally unbounded observer who knows the joint prior $P(S, C)$, the permitted context $C$, and the export mechanism $\mathcal{R}$, and inspects the complete released byte stream $Y$. In our empirical experiments (Sections~3--8), we evaluate concrete operational attackers under explicitly stated priors (known monospace font and charset for blur and pixelation beam solvers; closed synthetic directories for width-oracle matching; file-format parsers for PDF and container forensics).
+
+\begin{definition}[$\epsilon$-Bounded Average Redaction Leakage]
+\label{def:eps}
+Under a specified joint distribution $P(S, C)$ and export pipeline $Y = \mathcal{R}(S, C; \omega)$, $\mathcal{R}$ has $\epsilon$-bounded average leakage (in bits) about $S$ given permitted context $C$ iff the conditional mutual information satisfies
 \begin{equation}
   \begin{aligned}
-    I(S; \mathcal{R}(X) \mid X \setminus S) &\le \epsilon, \\
-    \text{equivalently}\quad H(S \mid Y, \mathrm{ctx}) &\ge H(S) - \epsilon.
+    I(S; Y \mid C) &= H(S \mid C) - H(S \mid Y, C) \le \epsilon, \\
+    \text{equivalently}\quad H(S \mid Y, C) &\ge H(S \mid C) - \epsilon.
   \end{aligned}
 \end{equation}
 \end{definition}
 
-Whenever $\mathcal{R}$ is a deterministic linear operator (blur, box-averaging) or bijective coordinate map (swirl), the data-processing inequality leaves high conditional mutual information unless quantization collapses distinct inputs onto identical outputs. Even when $\mathcal{R}$ physically zeros all pixels inside bounding box $B$, $\mathcal{R}$ violates $\epsilon$-irreversibility if the geometry of $B$ or positions of surrounding glyphs depend on $S$, or if compressed bytes of $X$ survive outside the rendered viewport.
+Three properties of Definition~\ref{def:eps} must be stated explicitly:
+\begin{itemize}
+  \item \textbf{Why $H(S)$ cannot generally replace $H(S \mid C)$:} Because $I(S; Y \mid C) = H(S \mid C) - H(S \mid Y, C)$, substituting marginal entropy $H(S)$ for $H(S \mid C)$ is valid only when $S$ and $C$ are statistically independent ($I(S; C) = 0$). As a sanity check, suppose permitted context $C$ already determines $S$ ($H(S \mid C) = 0$ while $H(S) > 0$) and the exporter emits a constant artifact $Y = y_0$ independent of $S$. Then $I(S; Y \mid C) = 0 - 0 = 0 \le \epsilon$ holds for every $\epsilon \ge 0$, whereas the incorrect inequality $H(S \mid Y, C) \ge H(S) - \epsilon$ yields $0 \ge H(S) - \epsilon$ and fails for every $\epsilon < H(S)$.
+  \item \textbf{Average, distribution-dependent quantity:} $I(S; Y \mid C)$ is an expectation over $(S, C, Y) \sim P(S, C, Y)$, not a worst-case per-document guarantee. Individual artifacts $(s, c, y)$ can reveal more or less than $\epsilon$ bits, and changing $P(S, C)$ changes $I(S; Y \mid C)$. Moreover, operational metrics reported in Sections~3--8 (PSNR, SSIM, ink-mask F1, character accuracy, exact-token accuracy, and tolerance-window candidate reduction) measure specific attacker objectives and are not direct universal estimators of $I(S; Y \mid C)$.
+  \item \textbf{Data-processing inequality (DPI) and retained information:} For a rendering pipeline forming a Markov chain $S \to X \to Y$ given $C$, the DPI ($I(S; Y \mid C) \le I(S; X \mid C)$) provides only an \emph{upper bound} on retained information and never guarantees high retained information. High leakage occurs specifically when the forward mapping $S \mapsto Y$ (given $C$) remains injective or produces small equivalence classes on the secret's support despite 8-bit quantization, resampling, or compression. Even when $\mathcal{R}$ sets every pixel inside a redaction rectangle $B$ to constant black, $I(S; Y \mid C)$ remains nonzero if the geometry of $B$ or surrounding glyph coordinates depend on $S$, or if unexcised bytes of $X$ survive outside the rendered viewport.
+\end{itemize}
 
 \begin{figure*}[t]
   \centering
@@ -80,7 +88,7 @@ Whenever $\mathcal{R}$ is a deterministic linear operator (blur, box-averaging) 
 \section{Signal-Preserving Image Filters}
 
 \subsection{Polar Swirl Inversion}
-Geometric swirl remaps pixels inside radius $R$ via $\theta' = \theta + s(1 - r/R)^2$. Because radius $r$ is invariant under pure angular rotation, the mapping is analytically bijective with exact inverse $s_{\mathrm{inv}} = -s$. Even when $s$ is unknown, documents and UI cards exhibit horizontal and vertical edge alignment when unswirled. To avoid zero-interpolation bias that unfairly favors $\hat{s}=0$, we optimize a dimensionless axis-alignment objective over genuine edge pixels ($|\nabla I|^2 > \tau_g$):
+Continuous geometric swirl remaps polar coordinates inside radius $R$ via $\theta' = \theta + s(1 - r/R)^2$. Because radius $r$ is invariant under pure angular displacement, the continuous map is bijective with analytical inverse $s_{\mathrm{inv}} = -s$. On discrete raster grids, bilinear resampling and 8-bit rounding are \emph{not} lossless (reflected by exact-inverse PSNRs of 28.92--31.77~dB rather than $\infty$); nevertheless, coarse structure and text legibility survive strongly. Even when $s$ is unknown, documents and UI cards exhibit horizontal and vertical edge alignment when unswirled. To avoid zero-interpolation bias that unfairly favors $\hat{s}=0$, we optimize a dimensionless axis-alignment objective over genuine edge pixels ($|\nabla I|^2 > \tau_g$):
 \begin{equation}
   J(\hat{s}) = \mathbb{E}_{\mathrm{edge}}\!\left[\frac{(G_x^2 - G_y^2)^2}{(G_x^2 + G_y^2)^2 + \delta}\right] + \lambda\left(\mathrm{Var}_y(\mu_x) + \mathrm{Var}_x(\mu_y)\right).
 \end{equation}
@@ -110,7 +118,7 @@ Coarse grid search followed by golden-section refinement recovers $s$ within $\l
 \end{table}
 
 \subsection{Gaussian Blur Deconvolution and Linear Beam Search}
-Gaussian blur $Y = G_\sigma * X + \eta$ attenuates high frequencies, yet remains invertible via regularized Wiener filtering~\cite{wiener1949extrapolation} and iterative Richardson--Lucy (RL) updates~\cite{richardson1972bayesian,lucy1974iterative}. For rendered monospace tokens over ink masks $I = \sum_{p=1}^L I_p(c_p)$, linearity of convolution yields
+Gaussian blur $Y = G_\sigma * X + \eta$ strongly attenuates high spatial frequencies below the 8-bit quantization floor, so general pixel-level blur inversion is ill-posed and not every blur is invertible. However, regularized Wiener filtering~\cite{wiener1949extrapolation} and Richardson--Lucy (RL) updates~\cite{richardson1972bayesian,lucy1974iterative} partially restore low-to-mid frequencies, and when an attacker knows the font, layout, charset, and kernel, linearity of convolution over ink masks $I = \sum_{p=1}^L I_p(c_p)$ yields
 \begin{equation}
   G_\sigma * I = \sum_{p=1}^{L} \bigl(G_\sigma * I_p(c_p)\bigr).
 \end{equation}
@@ -213,17 +221,21 @@ Translucent dark marker strokes blend source luminance $L$ with black ink via $Y
 \end{figure}
 
 \subsection{Flattened Black-Box Font-Width Oracle}
-Even when a rasterized PNG contains strictly \texttt{\#000000} inside the redaction box ($\alpha=1.0, \Delta=0$), a tight box over proportional text (\texttt{LiberationSans}) leaks rendered string width and FreeType kerning between the left and right surrounding anchor glyphs~\cite{bland2022story}. Over 25 sampled targets from a 500-identity synthetic directory ($H_0 = \log_2(500) = 8.966$~bits), matching visible anchor gaps at $\tau=0$~px eliminates 98.26\% of candidates (mean 8.68 matches remaining; 6.089~bits leaked; Table~\ref{tab:width}). Replacing tight boxes with fixed-width bars anchors subsequent text independently of secret length, retaining all 500 candidates (0.00~bits leaked, Fig.~\ref{fig:width}).
+Even when a rasterized PNG contains strictly \texttt{\#000000} inside the redaction box ($\alpha=1.0, \Delta=0$), a tight box over proportional text (\texttt{LiberationSans}) leaks rendered string width and FreeType kerning between the left and right surrounding anchor glyphs~\cite{bland2022story}. Over $m=25$ sampled targets from a closed synthetic directory of $N=500$ identities ($H_0 = \log_2(500) = 8.966$~bits under a uniform prior $P(S \mid C)$), let $k_i(\tau) = \max(1, |\{c \in \mathcal{U} : |g(c) - \hat{g}_i| \le \tau\}|)$ denote the count of directory entries whose rendered anchor gap matches target $i$'s observed gap within tolerance $\tau$. Table~\ref{tab:width} reports three distinct aggregations across the $m=25$ targets: median match count, mean match count $\bar{k}(\tau) = \frac{1}{m}\sum_{i=1}^m k_i(\tau)$ (and corresponding mean elimination $(1 - \bar{k}/N)\times 100\%$), and the \emph{sample mean of per-target log ratios},
+\begin{equation}
+  \widehat{\Delta H}_{\mathrm{mean}}(\tau) = \frac{1}{m}\sum_{i=1}^{m} \log_2\!\left(\frac{N}{k_i(\tau)}\right) = \log_2 N - \frac{1}{m}\sum_{i=1}^{m} \log_2 k_i(\tau).
+\end{equation}
+By Jensen's inequality on the concave logarithm, $\widehat{\Delta H}_{\mathrm{mean}}(\tau) \ge \log_2(N / \bar{k}(\tau))$ whenever $k_i$ varies across targets (for example, at $\tau=0$~px, $\bar{k}=8.68$ gives $\log_2(500/8.68) = 5.848$~bits, whereas $\widehat{\Delta H}_{\mathrm{mean}}(0) = 6.089$~bits). Crucially, $\widehat{\Delta H}_{\mathrm{mean}}(\tau)$ estimates conditional mutual information $I(S; g(S) \mid C)$ only at exact matching ($\tau = 0$, which partitions $\mathcal{U}$ deterministically) under a uniform closed-set prior; for $\tau > 0$, overlapping tolerance windows do not partition $\mathcal{U}$ without a specified noise kernel, so $\tau \in \{1, 2, 3\}$~px rows report \emph{candidate-set reduction sensitivity} rather than exact Bayesian posterior entropy. Replacing tight boxes with a constant fixed-width bar wide enough for every entry in $\mathcal{U}$ decouples trailing-glyph coordinates from $S$, retaining all 500 candidates ($0.00$~bits on this measured horizontal anchor-gap channel under the stated uniform closed-set model; Fig.~\ref{fig:width}).
 
 \begin{table}[t]
   \centering
-  \caption{Proportional-Font Width Oracle ($N=500$ Identities, 22~pt)}
+  \caption{Proportional-Font Width Oracle ($N=500$ Identities, $m=25$ Targets, 22~pt)}
   \label{tab:width}
   \small
   \resizebox{\linewidth}{!}{%
   \begin{tabular}{rrrrrr}
     \toprule
-    Tol $\tau$ & Med & Mean & Elim \% & Leaked & Fixed-Safe \\
+    Tol $\tau$ & Med $k$ & Mean $\bar{k}$ & Elim \% & Mean $\log_2(N/k_i)$ & Fixed-Bar (Width Ch.) \\
     \midrule
     $\pm 0$~px & 9  & 8.68  & 98.26\% & 6.089~b & 500 (0.00~b) \\
     $\pm 1$~px & 21 & 20.32 & 95.94\% & 4.802~b & 500 (0.00~b) \\
@@ -237,7 +249,7 @@ Even when a rasterized PNG contains strictly \texttt{\#000000} inside the redact
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig4_font_width_entropy.png}
-  \caption{Flattened 100\%-opaque black-box width oracle over $N=500$ synthetic identities across tolerance $\tau \in [0, 3]$~px: (a)~remaining Shannon entropy and (b)~log-scale candidate collapse vs.\ fixed-width safe bars.}
+  \caption{Flattened 100\%-opaque black-box width oracle over $N=500$ synthetic identities ($m=25$ targets) across tolerance $\tau \in [0, 3]$~px: (a)~mean per-target $\log_2 k_i$ remaining candidate-set bits and (b)~log-scale candidate collapse vs.\ constant fixed-width bars on the measured width channel.}
   \label{fig:width}
 \end{figure*}
 
@@ -371,7 +383,7 @@ Attacking faithful Python ports of upstream code (Table~\ref{tab:ossattack}, Fig
 \subsection{Live Proprietary OS and Messaging Platform Captures}
 To measure closed-source consumer tools directly alongside headless Linux utilities, we collected and audited 15 synthetic captures across five live platforms: Windows (Snipping Tool, Photos, Microsoft Edge PDF), Android (Markup Pen, Photos Crop), iOS (Photos Markup Highlighter, Files PDF Markup), Discord (Desktop/Web), and WhatsApp (Standard Desktop/Web), summarized in Table~\ref{tab:devicecap}.
 
-\textbf{OS Editors and PDF Annotation Evasion:} Both Microsoft Edge PDF Draw and iOS Files PDF Markup leave 100\% of masked text intact underneath drawn strokes. Edge appends an incremental revision containing a PDF \texttt{/Ink} annotation plus the editor's local timezone offset, exact timestamp, and UUID. iOS Quartz PDFContext rewrites the file using a removable \texttt{/Subtype /Stamp} annotation carrying an empty color array (\texttt{/C=[]}), painting dark strokes solely inside an \texttt{/AP} appearance Form XObject alongside an \texttt{/AAPL:AKExtras} (\texttt{/PPK}) PencilKit blob. That empty color array initially bypassed our color-based PDF check until we extended \texttt{redaction\_audit.py} to render annotation \texttt{/AP} pixmaps, which then recovered both covered secrets verbatim. On raster images, Windows Photos and Android Photos crops confirmed post-CVE-2023-21036/28303 hardening (0 trailing bytes and 0 EXIF thumbnails), and 3 overlapping iOS black highlighter passes saturated the stroke core (\texttt{median=0}) while leaking feathered endcaps (\texttt{max=36} on \texttt{S}, \texttt{24} on \texttt{7}). Both Windows Snipping Tool filled shapes and freehand Android black pen strokes produced opaque cores yet preserved exact surrounding glyphs (129~px anchor gap), eliminating \textbf{97.20\%} of our $N=1{,}000$ synthetic names (28 matches, \textbf{5.16~bits leaked}, containing the true target).
+\textbf{OS Editors and PDF Annotation Evasion:} Both Microsoft Edge PDF Draw and iOS Files PDF Markup leave 100\% of masked text intact underneath drawn strokes. Edge appends an incremental revision containing a PDF \texttt{/Ink} annotation plus the editor's local timezone offset, exact timestamp, and UUID. iOS Quartz PDFContext rewrites the file using a removable \texttt{/Subtype /Stamp} annotation carrying an empty color array (\texttt{/C=[]}), painting dark strokes solely inside an \texttt{/AP} appearance Form XObject alongside an \texttt{/AAPL:AKExtras} (\texttt{/PPK}) PencilKit blob. That empty color array initially bypassed our color-based PDF check until we extended \texttt{redaction\_audit.py} to render annotation \texttt{/AP} pixmaps, which then recovered both covered secrets verbatim. On raster images, Windows Photos and Android Photos crops showed 0 trailing bytes and 0 EXIF thumbnails, and 3 overlapping iOS black highlighter passes saturated the stroke core (\texttt{median=0}) while exhibiting feathered endcap luminance variation (\texttt{max=36} left, \texttt{24} right; edge variation rather than proven text disclosure). Both Windows Snipping Tool filled shapes and freehand Android black pen strokes produced opaque cores yet preserved exact surrounding glyphs (129~px anchor gap), retaining 28 of $N=1{,}000$ synthetic names at exact match ($\tau=0$~px, 97.20\% candidate reduction; point-wise uniform log-ratio $\log_2(1000/28) \approx \mathbf{5.16}$~\textbf{bits}, containing the true target). As a measurement-tolerance sensitivity check at $\tau=\pm 1$~px, 62 of 1,000 candidates fall within $[128, 130]$~px (93.80\% reduction; reported as sensitivity rather than exact posterior entropy because overlapping $\pm 1$~px windows do not partition $\mathcal{U}$).
 
 \textbf{Live Chat Pipelines (Discord and WhatsApp):} Uploading our four pre-baked probes to Discord and WhatsApp exposed a clean split between container hygiene and pixel security. Both services re-encoded uploads, stripping all 143,118 trailing \emph{aCropalypse} bytes and the $160\times 120$ uncropped EXIF thumbnail/\texttt{UserComment}. Yet Discord losslessly preserved \textbf{100.0\% / 94.3\%} Interior Ink~F1 on 95\%/98\% highlighter bands and \textbf{100.0\%} exact Depix decoding (\texttt{K7M4-P9R2}). Even WhatsApp Standard JPEG transcoding (Skia $Q\approx 90$, \texttt{q0[0]=3}) left \textbf{97.6\% / 89.3\%} Interior Ink~F1 (both hidden tokens cleanly legible) and \textbf{0 pixel error} on $8\times 8$ pixelation (100.0\% exact Depix recovery), because $8\times 8$ mosaic cells coincide with JPEG's $8\times 8$ DCT grid (zero AC energy).
 
@@ -386,16 +398,16 @@ To measure closed-source consumer tools directly alongside headless Linux utilit
     Platform / App & Tested Workflow / Probe & Export Output & Measured Forensic Result & Verdict \\
     \midrule
     Microsoft Edge (Win) & PDF Draw (\texttt{/Ink} + incr) & 13,102~B PDF & 100\% text under \texttt{/Ink}; local TZ/UUID & FAIL (overlay) \\
-    Windows Snipping Tool & Filled black shape (tight) & 42,408~B PNG & $\Delta=0$; 129~px gap: 97.20\% elim (5.16~b) & Width leak \\
-    Windows Photos & In-place crop above Y=300 & 34,275~B PNG & 0 trailing~B; 0 metadata chunks & PASS (patched) \\
-    Android Markup & Freehand black pen (tight) & 56,031~B JPG & Opaque core; 129~px gap: 97.20\% elim (5.16~b) & Width leak \\
-    Android Photos & Crop above Y=300 & 39,362~B JPG & 0 trailing EOI~B; 0 EXIF/thumb & PASS (patched) \\
+    Windows Snipping Tool & Filled black shape (tight) & 42,408~B PNG & $\Delta=0$; 129~px gap: 28/1,000 ($\approx 5.16$~b); 62 at $\pm 1$~px & Width leak \\
+    Windows Photos & In-place crop above Y=300 & 34,275~B PNG & 0 trailing~B; 0 metadata chunks & No trailer/meta obs. \\
+    Android Markup & Freehand black pen (tight) & 56,031~B JPG & Opaque core; 129~px gap: 28/1,000 ($\approx 5.16$~b); 62 at $\pm 1$~px & Width leak \\
+    Android Photos & Crop above Y=300 & 39,362~B JPG & 0 trailing EOI~B; 0 EXIF/thumb & No trailer/EXIF obs. \\
     iOS Files PDF Markup & PencilKit \texttt{/Stamp} (\texttt{/AP}+\texttt{/PPK}) & 57,344~B PDF & 100\% text (3/3); empty \texttt{/C} bypassed v1 check & FAIL (\texttt{/AP} check) \\
-    iOS Photos Markup & Black highlighter (3 passes) & 54,723~B JPG & Core med=0; feathered edge max=36/24 & Edge leak \\
+    iOS Photos Markup & Black highlighter (3 passes) & 54,723~B JPG & Core med=0; feathered edge lum max=36/24 & Edge variation \\
     Discord (Desktop/Web) & 95\%/98\% marker \& $8\times 8$ pixel & PNG re-encode & 95\%: 100.0\%, 98\%: 94.3\% F1; Depix 100\% & FAIL (pixel) \\
-    Discord (Desktop/Web) & \emph{aCropalypse} \& EXIF thumb & PNG / JPG & 143~KiB trailer $\to$ 0~B; $160\times 120$ thumb stripped & PASS (container) \\
+    Discord (Desktop/Web) & \emph{aCropalypse} \& EXIF thumb & PNG / JPG & 143~KiB trailer $\to$ 0~B; $160\times 120$ thumb stripped & Container stripped \\
     WhatsApp (Standard) & 95\%/98\% marker \& $8\times 8$ pixel & JPEG ($Q\approx 90$) & 95\%: 97.6\%, 98\%: 89.3\% F1; Depix 100\% (diff=0) & FAIL (pixel) \\
-    WhatsApp (Standard) & \emph{aCropalypse} \& EXIF thumb & JPEG transcode & 143~KiB trailer $\to$ 0~B; $160\times 120$ thumb stripped & PASS (container) \\
+    WhatsApp (Standard) & \emph{aCropalypse} \& EXIF thumb & JPEG transcode & 143~KiB trailer $\to$ 0~B; $160\times 120$ thumb stripped & Container stripped \\
     \bottomrule
   \end{tabular}%
   }
@@ -437,19 +449,19 @@ Meanwhile, Gaussian blur beam decoding remains invariant at 100.0\% up to $\sigm
 \end{figure*}
 
 \section{Multi-Font and Multi-Entity Width Oracle ($N=1{,}000$)}
-We extend the width oracle across 6 system fonts (Carlito/Calibri-metric, Caladea/Cambria-metric, Roboto, Liberation~Sans/Arial-metric, Liberation~Serif/Times-metric, and DejaVu~Sans) and 3 corpora of $N=1{,}000$ synthetic records each ($H_0 = 9.966$~bits): full names, \texttt{.example} emails, and date-plus-case identifiers (Table~\ref{tab:multifont}, Fig.~\ref{fig:multifont}). Vector 11~pt PDFs are compiled and redacted via genuine PyMuPDF \texttt{apply\_redactions()} calls, measuring surviving \texttt{TJ} anchor coordinates directly.
+We extend the width oracle across 6 system fonts (Carlito/Calibri-metric, Caladea/Cambria-metric, Roboto, Liberation~Sans/Arial-metric, Liberation~Serif/Times-metric, and DejaVu~Sans) and 3 closed synthetic corpora of $N=1{,}000$ records each ($H_0 = \log_2(1000) = 9.966$~bits under a uniform prior over each list): full names, \texttt{.example} emails, and date-plus-case identifiers (Table~\ref{tab:multifont}, Fig.~\ref{fig:multifont}). Across $m=30$ randomly sampled targets per cell (seed 777), each bit value in Tables~\ref{tab:multifont} and~\ref{tab:sizesweep} is the \emph{mean per-target log ratio} $\widehat{\Delta H}_{\mathrm{mean}}(\tau) = \frac{1}{30}\sum_{i=1}^{30} \log_2(1000/k_i(\tau))$ alongside the arithmetic mean candidate count $\bar{k}(\tau)$ in parentheses. As in Section~4.3, $\widehat{\Delta H}_{\mathrm{mean}}(\tau)$ exceeds $\log_2(1000/\bar{k}(\tau))$ whenever $k_i$ varies (e.g., for DejaVu~Sans Names PDF at $\pm 0.05$~pt, $\bar{k}=2.97$ gives $\log_2(1000/2.97)=8.40$~bits vs.\ $\widehat{\Delta H}_{\mathrm{mean}}=8.59$~bits), and nonzero tolerances ($\pm 0.05$~pt, $\pm 0.25$~pt, $\pm 1$~px) report candidate-set reduction sensitivity rather than exact Bayesian mutual information. Vector 11~pt PDFs are compiled and redacted via genuine PyMuPDF \texttt{apply\_redactions()} calls, measuring surviving \texttt{TJ} anchor coordinates directly.
 
-At $\pm 0.05$~pt precision, vector PDFs leak up to \textbf{8.59 bits} (2.97--3.97 mean candidates surviving out of 1,000), exceeding 22~pt raster PNGs by roughly 2 bits. On Liberation~Sans and Liberation~Serif, 2048-UPM integer design advances map glyph clusters onto coarser grid buckets, causing $\pm 0.05$~pt and $\pm 0.25$~pt tolerances to plateau around 6.16--6.46 bits. On \texttt{dates\_ids}, tabular numerals equalize widths on sans-serif fonts (4.01--5.01 bits vector), while proportional digit advances in Caladea retain 8.03 bits (4.40 matches). Table~\ref{tab:sizesweep} confirms monotonic raster leakage scaling from 11~pt (5.40--5.51 bits) to 22~pt (6.34--6.41 bits). Constant fixed-width bars eliminate leakage across all 18 cells (1,000 matches, 0.00 bits).
+At $\pm 0.05$~pt precision, vector PDFs yield up to \textbf{8.59 mean log-ratio bits} (2.97--3.97 mean candidates surviving out of 1,000), exceeding 22~pt raster PNGs ($\pm 0$~px) by roughly 2 bits. On Liberation~Sans and Liberation~Serif, 2048-UPM integer design advances map glyph clusters onto coarser grid buckets, causing $\pm 0.05$~pt and $\pm 0.25$~pt tolerances to plateau around 6.16--6.46 bits. On \texttt{dates\_ids}, tabular numerals equalize widths on sans-serif fonts (4.01--5.01 bits vector), while proportional digit advances in Caladea retain 8.03 mean log-ratio bits (4.40 mean matches). Table~\ref{tab:sizesweep} confirms monotonic raster leakage scaling from 11~pt (5.40--5.51 bits at $\pm 0$~px) to 22~pt (6.34--6.41 bits). Constant fixed-width bars wide enough for all $N=1{,}000$ entries eliminate leakage on the measured horizontal width channel across all 18 cells (1,000 matches, 0.00 bits on that channel under the uniform closed-set model; other channels such as line breaks or context are outside this width test).
 
 \begin{table*}[t]
   \centering
-  \caption{Multi-Font by Multi-Entity Width Leakage Over $N=1{,}000$ Records (Leaked Bits and Mean Matches)}
+  \caption{Multi-Font by Multi-Entity Width Oracle ($N=1{,}000$, $m=30$ Targets; Mean $\log_2(1000/k_i)$ Bits and Mean Matches $\bar{k}$)}
   \label{tab:multifont}
   \small
   \resizebox{\linewidth}{!}{%
   \begin{tabular}{llrrrrr}
     \toprule
-    Font Family & Entity & PDF 11pt ($\pm 0.05$pt) & PDF 11pt ($\pm 0.25$pt) & PNG 22pt ($\pm 0$px) & PNG 22pt ($\pm 1$px) & Fixed-Safe \\
+    Font Family & Entity & PDF 11pt ($\pm 0.05$pt) & PDF 11pt ($\pm 0.25$pt) & PNG 22pt ($\pm 0$px) & PNG 22pt ($\pm 1$px) & Fixed-Bar (Width Ch.) \\
     \midrule
     Carlito (Calibri) & Names & 8.44 (3.3) & 6.47 (13.7) & 6.41 (13.8) & 4.95 (39.1) & 0.00 (1000) \\
     Carlito (Calibri) & Emails & 8.52 (3.2) & 6.61 (13.1) & 6.65 (13.0) & 5.10 (39.6) & 0.00 (1000) \\
@@ -476,7 +488,7 @@ At $\pm 0.05$~pt precision, vector PDFs leak up to \textbf{8.59 bits} (2.97--3.9
 
 \begin{table}[t]
   \centering
-  \caption{Raster Font-Size Sensitivity ($N=1{,}000$ Names)}
+  \caption{Raster Font-Size Sensitivity ($N=1{,}000$ Names, $m=30$ Targets; Mean $\log_2(1000/k_i)$ Bits)}
   \label{tab:sizesweep}
   \small
   \resizebox{\linewidth}{!}{%
@@ -496,19 +508,20 @@ At $\pm 0.05$~pt precision, vector PDFs leak up to \textbf{8.59 bits} (2.97--3.9
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig8_multifont_corpus_leakage.png}
-  \caption{(a)~Mean leaked entropy across 3 entity corpora for 6 system fonts comparing vector PDF 11~pt vs.\ raster PNG 22~pt against fixed-width safe bars; (b)~Monotonic raster font-size sensitivity across 11--22~pt.}
+  \caption{(a)~Mean per-target log-ratio bits across 3 closed corpora ($N=1{,}000$, $m=30$) for 6 system fonts comparing vector PDF 11~pt vs.\ raster PNG 22~pt against constant fixed-width bars on the width channel; (b)~Monotonic raster font-size sensitivity across 11--22~pt.}
   \label{fig:multifont}
 \end{figure*}
 
-\section{Evolution: Five-Rule Safe-Redaction Standard}
-To guarantee $\epsilon$-irreversibility in practice, workflows must enforce five engineering rules:
+\section{Evolution: Five-Rule Defensive Redaction Workflow}
+To mitigate the failure modes measured in Sections~3--8, workflows should enforce five engineering controls alongside manual review of the final exported file:
 \begin{enumerate}
   \item \textbf{Excise, Never Filter:} Replace sensitive pixels with uniform opaque fill or fresh CSPRNG noise over padded bounds; prohibit blur, swirl, linear-light mosaics, IIR filters, and pixelation.
-  \item \textbf{Enforce 100\% Opacity and Fixed-Width Bars:} Mask proportional text across sRGB and linear-RGB stacks using full-line bars whose suffix column never depends on secret width.
+  \item \textbf{Enforce 100\% Opacity and Constant-Width Bars:} Mask proportional text across sRGB and linear-RGB stacks using full-line or fixed-width bars so trailing glyph coordinates do not vary with secret width.
   \item \textbf{Strip Document Objects and History:} Remove PDF vector spans, overlapping embedded images (\texttt{PDF\_REDACT\_IMAGE\_PIXELS}), XMP/Info metadata, and incremental history rather than drawing boxes, PencilKit stamps, or incremental ink annotations.
   \item \textbf{Fresh-Buffer Container Export:} Serialize into newly allocated PNG, JPEG, or WebP buffers, strip \texttt{oFFs}/\texttt{caNv}/EXIF/XMP/\texttt{tEXt} chunks, and verify zero trailing bytes past EOF.
-  \item \textbf{Pre-Publication Auditing:} Gate exports through \texttt{redaction\_audit.py} to reject trailing PNG/JPEG/WebP data, \texttt{oFFs}/\texttt{caNv} crop metadata, residual dark-box contrast ($\Delta \le 80$), mosaic grid periodicity, PDF vector and \texttt{/AP} appearance-stream annotation overlays, incremental PDF revisions, unexcised image XObjects, and unstripped metadata.
+  \item \textbf{Automated Pre-Publication Screening:} Run \texttt{redaction\_audit.py} as a pre-publication screening step to detect trailing PNG/JPEG/WebP data, \texttt{oFFs}/\texttt{caNv} crop metadata, residual dark-box contrast ($\Delta \le 80$), deterministic mosaic grids, PDF vector and \texttt{/AP} appearance-stream annotation overlays, incremental PDF revisions, unexcised image XObjects, and unstripped metadata.
 \end{enumerate}
+\textbf{Scope of Guarantees:} Neither these five rules nor \texttt{redaction\_audit.py} proves or certifies an information-theoretic $\epsilon$ bound from Definition~\ref{def:eps} on an arbitrary document. Passing automated screening (zero blocking findings with complete required coverage) rules out only the checked structural, pixel, and container defects; proportional-font width side channels, feathered stroke edges, arbitrary blur/warp filters, and surrounding contextual clues remain unverified without human visual inspection of the final shared artifact.
 
 \section{Related Work, Threats to Validity, and Scope}
 Prior work established statistical HMM attacks on blurred and mosaiced text~\cite{hill2016redaction}, linear block matching for pixelation~\cite{mellema2020depix}, PDF glyph-positioning leakage~\cite{bland2022story}, and PNG truncation recovery~\cite{aarons2023acropalypse}. This paper bridges synthetic proofs-of-concept and deployment tooling across desktop utilities, pinned open-source annotators, 15 end-to-end captures from proprietary OS editors and live chat services, lossy codecs, and multi-font corpora.
@@ -516,7 +529,7 @@ Prior work established statistical HMM attacks on blurred and mosaiced text~\cit
 Two validity boundaries apply by design. First, known-font deconvolution and Depix assume candidate charset and font priors, and lossy compression thresholds depend on stroke width. Second, our proprietary capture matrix reflects current versions of Windows, Android, iOS, Discord, and WhatsApp (Standard); because closed apps update codecs and markup stacks silently, we keep our \texttt{device\_captures/} calibration suite and pre-baked probes open so reviewers or teams can re-audit new releases or additional apps (such as macOS Preview, Slack, or Telegram) under identical rules. \ifanonymous All scripts, corpora, captures, and benchmark artifacts accompany this anonymized submission.\else All scripts, corpora, captures, and benchmark artifacts ship inside Track~01 of \texttt{github.com/nighthawkk/nothing-is-safe}.\fi{} Every measurement operates exclusively on synthetic local data.
 
 \section{Conclusion}
-Perceptual illegibility fails across real image editors, mobile and desktop markup apps, open-source annotators, live chat pipelines, and proportional fonts alike. By pairing deterministic attacks with live tool measurements and releasing an expanded pre-publication auditor covering appearance-stream PDF overlays, teams can replace fragile perceptual heuristics with verifiable structural redaction.
+Perceptual illegibility fails across real image editors, mobile and desktop markup apps, open-source annotators, live chat pipelines, and proportional fonts alike. By pairing deterministic attacks under stated priors with comparative tool measurements and releasing a pre-publication screening auditor that separates findings, check coverage, and unverified risks, teams can replace fragile perceptual heuristics with structured redaction workflows and informed manual review.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}
