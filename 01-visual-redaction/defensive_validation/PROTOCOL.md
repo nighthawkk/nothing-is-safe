@@ -67,3 +67,14 @@ For paired secret documents $(D_A, D_B)$ differing only in $S_A$ (short string) 
   - Blocking false-alarm rate AND non-blocking warning rate (kept strictly separate!) on `clean_redacted_control` and `benign_dark_graphic`.
   - Gate block rate on `incomplete_or_unsupported` cases.
 - **Unavailable Platform Experiments:** Interactive proprietary OS/chat workflows requiring external GUIs or third-party servers (macOS Preview, Slack, Telegram, future iOS/Android OS builds) are explicitly recorded with `status: "pending"` and exact prerequisites rather than simulated or omitted.
+
+---
+
+## 6. Protocol Addendum `v1.1.0-pilot` (`POLICY_VERSION = "2.1.0"`, Fresh Disjoint Holdout)
+
+Following the Freeze Rule in Section 2, the initial `v2.0.0` holdout (`validation_results_v1.json`) is preserved untouched, including its `1/5` blocking false alarm on `H_BENIGN_CALLOUT_PDF` (white text drawn over a dark slate PDF rectangle).
+
+To address benign light-on-dark PDF typography without opening a bypass for dark overlays drawn over white text, `redaction_audit.py` bumped `POLICY_VERSION` to `2.1.0` (`SCHEMA_VERSION` unchanged at `2.0`): static PDF vector drawings (`page.get_drawings()`) exempt an overlapping word **only** when both (a) every overlapping text span declares light foreground luminance (`>= 0.55`) and (b) rendering the actual page pixmap at 144 DPI confirms dark background pixels (`p10 <= 65`) with bright visible glyph strokes rendered on top (`p98 >= 145`, `p98 - p10 >= 90`). PDF annotations (`page.annots()`, colored or `/AP` appearance streams) are never exempted.
+
+`run_defensive_validation_v2.py` evaluates `POLICY_VERSION = "2.1.0"` on a **100% disjoint, previously unseen holdout split** (`validation_results_v2.json`, zero template or workflow overlap with `v1.0.0-pilot` dev or holdout), adding three unseen light-on-dark PDF designs (slide header, financial table header, status callout badge) alongside three adversarial PDF bypass checks (white text covered by a black vector box drawn on top, black text on a black box, and a dark PDF annotation over white text).
+

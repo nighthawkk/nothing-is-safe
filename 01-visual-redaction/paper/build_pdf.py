@@ -15,6 +15,7 @@ TRACK_DIR = PAPER_DIR.parent
 RESULTS_JSON = BENCH_DIR = TRACK_DIR / "benchmarks" / "results.json"
 REALWORLD_JSON = TRACK_DIR / "benchmarks" / "realworld_results.json"
 VALIDATION_JSON = TRACK_DIR / "defensive_validation" / "validation_results_v1.json"
+VALIDATION_V2_JSON = TRACK_DIR / "defensive_validation" / "validation_results_v2.json"
 FIG_DIR = PAPER_DIR / "figures"
 OUT_PDF = PAPER_DIR / "paper.pdf"
 ANON_PDF = PAPER_DIR / "paper_anonymous.pdf"
@@ -25,7 +26,7 @@ def _fig_b64(filename: str) -> str:
     return "data:image/png;base64," + base64.b64encode(data).decode("ascii")
 
 
-def build_html(res: dict, rw: dict, val: dict | None = None, anonymous: bool = False) -> str:
+def build_html(res: dict, rw: dict, val: dict | None = None, val2: dict | None = None, anonymous: bool = False) -> str:
     swirl_rows = "".join(
         f"<tr><td>{r['strength']:.1f}</td><td>{r['est_strength']:.3f}</td>"
         f"<td>{r['distorted_psnr']:.2f}</td><td>{r['exact_psnr']:.2f}</td>"
@@ -186,19 +187,29 @@ def build_html(res: dict, rw: dict, val: dict | None = None, anonymous: bool = F
 
     if val is None and VALIDATION_JSON.exists():
         val = json.loads(VALIDATION_JSON.read_text(encoding="utf-8"))
+    if val2 is None and VALIDATION_V2_JSON.exists():
+        val2 = json.loads(VALIDATION_V2_JSON.read_text(encoding="utf-8"))
     val_h = val["summary_by_split"]["holdout"]
     v_rq1 = val_h["rq1_defensive_workflow_paired_eval"]
     v_rq2 = val_h["rq2_auditor_screening_eval"]
-    pending_n = len(val.get("pending_external_platform_experiments", []))
+    val2_h = val2["summary_holdout_v2"]
+    v2_rq1 = val2_h["rq1_defensive_workflow_paired_eval"]
+    v2_rq2 = val2_h["rq2_auditor_screening_eval"]
+    pending_n = len(val2.get("pending_external_platform_experiments", []))
     pilot_rows = "".join([
-        f"<tr><td>RQ1: Defensive pairs (indep.)</td><td>Clean across 5 axes</td><td><b>{v_rq1['independent_defensive_pairs_clean']}/{v_rq1['independent_defensive_pairs_total']}</b></td><td>[{v_rq1['independent_defensive_pairs_ci95'][0]:.3f}, {v_rq1['independent_defensive_pairs_ci95'][1]:.3f}]</td></tr>",
-        f"<tr><td>RQ1: Incl. repeated variants</td><td>Clean (descriptive)</td><td>{v_rq1['all_defensive_variants_clean']}/{v_rq1['all_defensive_variants_total']}</td><td>N/A (clustered)</td></tr>",
-        f"<tr><td>RQ1: Tight-box neg. control</td><td>Flagged divergence</td><td>{v_rq1['negative_paired_controls_flagged_divergence']}/{v_rq1['negative_paired_controls_total']}</td><td>N/A (n=1)</td></tr>",
-        f"<tr><td>RQ2: Unsafe (in-scope)</td><td>Blocked correctly</td><td><b>{v_rq2['unsafe_labeled_in_scope']['detected_blocking']}/{v_rq2['unsafe_labeled_in_scope']['total']}</b></td><td>[{v_rq2['unsafe_labeled_in_scope']['ci95_detected'][0]:.3f}, {v_rq2['unsafe_labeled_in_scope']['ci95_detected'][1]:.3f}]</td></tr>",
-        f"<tr><td>RQ2: Unsafe (out-of-scope)</td><td>Blocked / unverified</td><td>{v_rq2['unsafe_labeled_out_of_scope']['detected_blocking']}/{v_rq2['unsafe_labeled_out_of_scope']['total']} / {v_rq2['unsafe_labeled_out_of_scope']['surfaced_in_unverified_risks']}/{v_rq2['unsafe_labeled_out_of_scope']['total']}</td><td>N/A (n=2)</td></tr>",
-        f"<tr><td>RQ2: Clean redacted controls</td><td>Blocking false alarms</td><td><b>{v_rq2['clean_redacted_control']['false_alarm_blocking']}/{v_rq2['clean_redacted_control']['total']}</b></td><td>[{v_rq2['clean_redacted_control']['ci95_false_alarm_blocking'][0]:.3f}, {v_rq2['clean_redacted_control']['ci95_false_alarm_blocking'][1]:.3f}]</td></tr>",
-        f"<tr><td>RQ2: Benign dark graphics</td><td>Clean / warn / block FA</td><td>{v_rq2['benign_dark_graphic']['clean_no_findings']} / {v_rq2['benign_dark_graphic']['advisory_warning_only']} / <b>{v_rq2['benign_dark_graphic']['false_alarm_blocking']}</b> of {v_rq2['benign_dark_graphic']['total']}</td><td>FA [{v_rq2['benign_dark_graphic']['ci95_false_alarm_blocking'][0]:.3f}, {v_rq2['benign_dark_graphic']['ci95_false_alarm_blocking'][1]:.3f}]</td></tr>",
-        f"<tr><td>RQ2: Incomplete/unsupported</td><td>Blocked non-cleanly</td><td><b>{v_rq2['incomplete_or_unsupported']['blocked_correctly']}/{v_rq2['incomplete_or_unsupported']['total']}</b></td><td>N/A (n=3)</td></tr>",
+        f"<tr><td>RQ1: Defensive pairs (v2.0.0 indep.)</td><td>Clean across 5 axes</td><td><b>{v_rq1['independent_defensive_pairs_clean']}/{v_rq1['independent_defensive_pairs_total']}</b></td><td>[{v_rq1['independent_defensive_pairs_ci95'][0]:.3f}, {v_rq1['independent_defensive_pairs_ci95'][1]:.3f}]</td></tr>",
+        f"<tr><td>RQ1: Incl. repeated variants (v2.0.0)</td><td>Clean (descriptive)</td><td>{v_rq1['all_defensive_variants_clean']}/{v_rq1['all_defensive_variants_total']}</td><td>N/A (clustered)</td></tr>",
+        f"<tr><td>RQ1: Tight-box neg. ctrl (v2.0.0)</td><td>Flagged divergence</td><td>{v_rq1['negative_paired_controls_flagged_divergence']}/{v_rq1['negative_paired_controls_total']}</td><td>N/A (n=1)</td></tr>",
+        f"<tr><td>RQ2: Unsafe in-scope (v2.0.0)</td><td>Blocked correctly</td><td><b>{v_rq2['unsafe_labeled_in_scope']['detected_blocking']}/{v_rq2['unsafe_labeled_in_scope']['total']}</b></td><td>[{v_rq2['unsafe_labeled_in_scope']['ci95_detected'][0]:.3f}, {v_rq2['unsafe_labeled_in_scope']['ci95_detected'][1]:.3f}]</td></tr>",
+        f"<tr><td>RQ2: Clean controls (v2.0.0)</td><td>Blocking false alarms</td><td><b>{v_rq2['clean_redacted_control']['false_alarm_blocking']}/{v_rq2['clean_redacted_control']['total']}</b></td><td>[{v_rq2['clean_redacted_control']['ci95_false_alarm_blocking'][0]:.3f}, {v_rq2['clean_redacted_control']['ci95_false_alarm_blocking'][1]:.3f}]</td></tr>",
+        f"<tr><td>RQ2: Benign dark graphics (v2.0.0)</td><td>Clean / warn / block FA</td><td>{v_rq2['benign_dark_graphic']['clean_no_findings']} / {v_rq2['benign_dark_graphic']['advisory_warning_only']} / <b>{v_rq2['benign_dark_graphic']['false_alarm_blocking']}</b> of {v_rq2['benign_dark_graphic']['total']}</td><td>FA [{v_rq2['benign_dark_graphic']['ci95_false_alarm_blocking'][0]:.3f}, {v_rq2['benign_dark_graphic']['ci95_false_alarm_blocking'][1]:.3f}]</td></tr>",
+        f"<tr><td>RQ1: Fresh pairs (v2.1.0 indep.)</td><td>Clean across 5 axes</td><td><b>{v2_rq1['independent_defensive_pairs_clean']}/{v2_rq1['independent_defensive_pairs_total']}</b></td><td>[{v2_rq1['independent_defensive_pairs_ci95'][0]:.3f}, {v2_rq1['independent_defensive_pairs_ci95'][1]:.3f}]</td></tr>",
+        f"<tr><td>RQ1: Fresh neg. ctrl (v2.1.0)</td><td>Flagged divergence</td><td>{v2_rq1['negative_paired_controls_flagged_divergence']}/{v2_rq1['negative_paired_controls_total']}</td><td>N/A (n=1)</td></tr>",
+        f"<tr><td>RQ2: Fresh unsafe in-scope (v2.1.0)</td><td>Blocked (incl. 3 adv. PDF)</td><td><b>{v2_rq2['unsafe_labeled_in_scope']['detected_blocking']}/{v2_rq2['unsafe_labeled_in_scope']['total']}</b></td><td>[{v2_rq2['unsafe_labeled_in_scope']['ci95_detected'][0]:.3f}, {v2_rq2['unsafe_labeled_in_scope']['ci95_detected'][1]:.3f}]</td></tr>",
+        f"<tr><td>RQ2: Fresh out-of-scope (v2.1.0)</td><td>Blocked / unverified</td><td>{v2_rq2['unsafe_labeled_out_of_scope']['detected_blocking']}/{v2_rq2['unsafe_labeled_out_of_scope']['total']} / {v2_rq2['unsafe_labeled_out_of_scope']['surfaced_in_unverified_risks']}/{v2_rq2['unsafe_labeled_out_of_scope']['total']}</td><td>N/A (n=2)</td></tr>",
+        f"<tr><td>RQ2: Fresh clean controls (v2.1.0)</td><td>Blocking false alarms</td><td><b>{v2_rq2['clean_redacted_control']['false_alarm_blocking']}/{v2_rq2['clean_redacted_control']['total']}</b></td><td>[{v2_rq2['clean_redacted_control']['ci95_false_alarm_blocking'][0]:.3f}, {v2_rq2['clean_redacted_control']['ci95_false_alarm_blocking'][1]:.3f}]</td></tr>",
+        f"<tr><td>RQ2: Fresh benign dark (v2.1.0)</td><td>Clean / warn / block FA</td><td>{v2_rq2['benign_dark_graphic']['clean_no_findings']} / {v2_rq2['benign_dark_graphic']['advisory_warning_only']} / <b>{v2_rq2['benign_dark_graphic']['false_alarm_blocking']}</b> of {v2_rq2['benign_dark_graphic']['total']}</td><td>FA [{v2_rq2['benign_dark_graphic']['ci95_false_alarm_blocking'][0]:.3f}, {v2_rq2['benign_dark_graphic']['ci95_false_alarm_blocking'][1]:.3f}]</td></tr>",
+        f"<tr><td>RQ2: Incomplete/unsup. (v2.0 &amp; v2.1)</td><td>Blocked non-cleanly</td><td><b>{v_rq2['incomplete_or_unsupported']['blocked_correctly']}/{v_rq2['incomplete_or_unsupported']['total']}</b> &amp; <b>{v2_rq2['incomplete_or_unsupported']['blocked_correctly']}/{v2_rq2['incomplete_or_unsupported']['total']}</b></td><td>N/A (n=3 ea.)</td></tr>",
         f"<tr><td>External OS/chat platforms</td><td>macOS, Slack, Telegram, mobile</td><td>{pending_n} pending</td><td>Not run</td></tr>",
     ])
 
@@ -612,16 +623,16 @@ def build_html(res: dict, rw: dict, val: dict | None = None, anonymous: bool = F
       <li><strong>R5: Automated Pre-Publication Screening.</strong> Run our expanded <code>redaction_audit.py</code> CLI (Schema v2.0) as a pre-publication screening step covering PNG <code>IEND</code>/<code>oFFs</code>/<code>caNv</code>, JPEG <code>EOI</code>/EXIF, WebP RIFF trailers/XMP, residual linear-light dark-box contrast (<code>&Delta; &le; 80</code>), compression-aware mosaic periodicity, PDF vector and <code>/AP</code> appearance-stream annotation overlays, incremental revisions, embedded XObjects, and unstripped metadata.</li>
     </ul>
     <h3>9.1 Auditor Reporting Contract &amp; Scope of Guarantees</h3>
-    <p>In <code>redaction_audit.py</code> Schema v2.0 (<code>POLICY_VERSION = 2.0.0</code>), the auditor deliberately omits any blanket <code>safe_to_publish</code> boolean. Each report separates <code>findings_outcome</code> (<code>no_findings</code> vs. <code>findings_detected</code>), <code>coverage_outcome</code> (<code>complete</code> vs. <code>incomplete</code>), per-check statuses (<code>completed</code>, <code>not_applicable</code>, <code>skipped</code>, <code>unsupported</code>, <code>failed</code>), blocking findings vs. advisory warnings, explicit <code>coverage.unverified_risks</code>, and CI exit codes (<code>0</code> non-blocked with complete required coverage, <code>1</code> blocked by findings, <code>2</code> input/CLI error, <code>3</code> blocked by incomplete required coverage, <code>4</code> both findings and incomplete coverage).</p>
+    <p>In <code>redaction_audit.py</code> Schema v2.0 (<code>POLICY_VERSION = 2.1.0</code>), the auditor deliberately omits any blanket <code>safe_to_publish</code> boolean. Each report separates <code>findings_outcome</code> (<code>no_findings</code> vs. <code>findings_detected</code>), <code>coverage_outcome</code> (<code>complete</code> vs. <code>incomplete</code>), per-check statuses (<code>completed</code>, <code>not_applicable</code>, <code>skipped</code>, <code>unsupported</code>, <code>failed</code>), blocking findings vs. advisory warnings, explicit <code>coverage.unverified_risks</code>, and CI exit codes (<code>0</code> non-blocked with complete required coverage, <code>1</code> blocked by findings, <code>2</code> input/CLI error, <code>3</code> blocked by incomplete required coverage, <code>4</code> both findings and incomplete coverage).</p>
     <p>Neither these five rules nor <code>redaction_audit.py</code> proves or certifies an information-theoretic <i>&epsilon;</i> bound from Definition 1 on an arbitrary document. Exit code <code>0</code> rules out only the checked structural, pixel, and container defects; proportional-font width side channels, feathered stroke edges, arbitrary blur/warp filters, and surrounding contextual clues remain unverified without human visual inspection of the final shared artifact.</p>
 
-    <h3>9.2 Post-v1.0.1 Synthetic Defensive Validation Pilot</h3>
-    <p>Separate from the historical <code>v1.0.1-track01</code> benchmarks in Tables I–XIII, we executed a versioned synthetic-only pilot (<code>defensive_validation/PROTOCOL.md</code>, <code>suite_version = 1.0.0-pilot</code>, <code>validation_results_v1.json</code>) under frozen auditor policy <code>v2.0.0</code> with a strict development-versus-holdout split by entire template and workflow (Table XIV). On holdout RQ1 (paired final exports differing only in the redacted secret field), all <b>4/4</b> independent pairs (6/6 including two repeated invoice secret variants excluded from the independent CI denominator) matched across rendered pixels, layout alignment, absent raw secret bytes, normalized metadata, and preserved intended public context, while <b>1/1</b> tight-box negative paired control diverged in visible pixels and layout. On holdout RQ2 under frozen policy <code>v2.0.0</code>, the auditor blocked <b>5/5</b> in-scope unsafe exports and <b>3/3</b> incomplete/unsupported inputs, emitted <b>0/6</b> blocking false alarms on clean redacted controls, and surfaced <b>2/2</b> out-of-scope unsafe fixtures (tight width-leak box and Gaussian blur) in <code>coverage.unverified_risks</code> (with the width-leak box also emitting an advisory warning). On 5 ordinary benign documents with dark graphics, 3/5 had zero findings, 1/5 (solid black bar chart) emitted an advisory warning only, and <b>1/5</b> (a dark slate PDF callout sidebar with white text) triggered a blocking false alarm (<code>PDF_TEXT_UNDER_OVERLAY</code>) because v2.0.0 does not yet compare foreground text luminance or drawing z-order. This pilot establishes deterministic behavior on small synthetic fixtures only; it does not prove universal safety or a population false-alarm rate on wild documents, and 5 external platform experiments remain pending.</p>
+    <h3>9.2 Post-v1.0.1 Synthetic Defensive Validation Pilots</h3>
+    <p>Separate from the historical <code>v1.0.1-track01</code> benchmarks in Tables I–XIII, we executed two sequential synthetic-only pilots (<code>defensive_validation/PROTOCOL.md</code>) enforcing strict template/workflow disjointness and policy freezing (Table XIV). In Pilot 1 (<code>v1.0.0-pilot</code>, frozen policy <code>v2.0.0</code>, <code>validation_results_v1.json</code>), RQ1 heldout pairs were <b>4/4</b> clean across all 5 axes (6/6 incl. two repeated invoice variants; 1/1 tight-box negative divergence), and RQ2 blocked <b>5/5</b> in-scope unsafe and <b>3/3</b> incomplete/unsupported inputs with <b>0/6</b> clean-control false alarms, while exposing a <b>1/5</b> blocking false alarm on a dark slate PDF callout sidebar containing white text (<code>PDF_TEXT_UNDER_OVERLAY</code>). Preserving <code>validation_results_v1.json</code> untouched, we bumped <code>POLICY_VERSION</code> to <code>2.1.0</code> so static vector dark drawings exempt overlapping words only when spans declare light luminance (<code>&ge;0.55</code>) <em>and</em> rendered 144 DPI pixels confirm visible bright glyphs over dark fill (never exempting annotations or dark boxes drawn over white text). On a fresh 100%-disjoint Pilot 2 holdout (<code>v1.1.0-pilot</code>, <code>validation_results_v2.json</code>), RQ1 remained <b>4/4</b> clean (1/1 negative divergence), RQ2 blocked <b>6/6</b> in-scope unsafe exports (including adversarial white-text-under-black-box, black-on-black, and dark-annotation-over-white-text PDFs) and <b>3/3</b> incomplete/unsupported inputs, emitted <b>0/5</b> clean-control false alarms, and reached <b>0/6</b> blocking false alarms on benign dark graphics (5/6 clean across three unseen light-on-dark PDF designs plus dark UI/footer rasters; 1/6 advisory warning on dark chart bars). Both pilots are small and synthetic; they do not prove universal safety or a population false-alarm rate on wild documents, and 5 external platform experiments remain pending.</p>
 
     <div class="tbl-block">
-      <div class="tbl-cap">Table XIV. Separate Post-v1.0.1 Defensive Validation Pilot (Holdout Split, Frozen Policy v2.0.0)</div>
+      <div class="tbl-cap">Table XIV. Separate Post-v1.0.1 Defensive Validation Pilots (v2.0.0 Initial vs. v2.1.0 Fresh Disjoint Holdout)</div>
       <table>
-        <thead><tr><th>Holdout Category</th><th>Metric</th><th>Observed</th><th>95% CI</th></tr></thead>
+        <thead><tr><th>Holdout Category (Suite / Policy)</th><th>Metric</th><th>Observed</th><th>95% CI</th></tr></thead>
         <tbody>{pilot_rows}</tbody>
       </table>
     </div>
@@ -710,7 +721,8 @@ def main() -> None:
     res = json.loads(RESULTS_JSON.read_text(encoding="utf-8"))
     rw = json.loads(REALWORLD_JSON.read_text(encoding="utf-8"))
     val = json.loads(VALIDATION_JSON.read_text(encoding="utf-8"))
-    html = build_html(res, rw, val=val, anonymous=args.anonymous)
+    val2 = json.loads(VALIDATION_V2_JSON.read_text(encoding="utf-8"))
+    html = build_html(res, rw, val=val, val2=val2, anonymous=args.anonymous)
     header_right = "Visual Redaction Study · Double-Blind Review" if args.anonymous else "Nothing Is Safe · Track 01"
     footer_left = "Anonymous Submission · Double-Blind Review Draft" if args.anonymous else "Aman Kumar (@nighthawkk) · Independent Security Research"
     with sync_playwright() as p:

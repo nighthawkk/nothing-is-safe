@@ -307,27 +307,34 @@ To mitigate the failure modes measured in Sections 3–8, workflows should enfor
 
 ### 9.1 Auditor Reporting Contract & Scope of Guarantees
 
-In `redaction_audit.py` Schema v2.0 (`POLICY_VERSION = 2.0.0`; see [`REPORTING_CONTRACT.md`](../auditor/REPORTING_CONTRACT.md)), the auditor omits any blanket `safe_to_publish` boolean. Each report separates `findings_outcome` (`no_findings` vs. `findings_detected`), `coverage_outcome` (`complete` vs. `incomplete`), per-check statuses (`completed`, `not_applicable`, `skipped`, `unsupported`, `failed`), blocking findings vs. advisory warnings, explicit `coverage.unverified_risks`, and CI exit codes (`0` non-blocked with complete required coverage, `1` blocked by findings, `2` input/CLI error, `3` blocked by incomplete required coverage, `4` both findings and incomplete coverage).
+In `redaction_audit.py` Schema v2.0 (`POLICY_VERSION = 2.1.0`; see [`REPORTING_CONTRACT.md`](../auditor/REPORTING_CONTRACT.md)), the auditor omits any blanket `safe_to_publish` boolean. Each report separates `findings_outcome` (`no_findings` vs. `findings_detected`), `coverage_outcome` (`complete` vs. `incomplete`), per-check statuses (`completed`, `not_applicable`, `skipped`, `unsupported`, `failed`), blocking findings vs. advisory warnings, explicit `coverage.unverified_risks`, and CI exit codes (`0` non-blocked with complete required coverage, `1` blocked by findings, `2` input/CLI error, `3` blocked by incomplete required coverage, `4` both findings and incomplete coverage).
 
 Neither these five rules nor `redaction_audit.py` proves or certifies an information-theoretic $\epsilon$ bound from Definition 1 on an arbitrary document. Exit code `0` rules out only the checked structural, pixel, and container defects; proportional-font width side channels, feathered stroke edges, arbitrary blur/warp filters, and surrounding contextual clues remain unverified without human visual inspection of the final shared artifact.
 
-### 9.2 Post-v1.0.1 Synthetic Defensive Validation Pilot
+### 9.2 Post-v1.0.1 Synthetic Defensive Validation Pilots
 
-Separate from the historical `v1.0.1-track01` benchmarks in Sections 3–8, we ran a versioned synthetic-only pilot ([`PROTOCOL.md`](../defensive_validation/PROTOCOL.md), `suite_version = 1.0.0-pilot`, [`validation_results_v1.json`](../defensive_validation/validation_results_v1.json)) under frozen auditor policy `v2.0.0` with a strict development-versus-holdout split by entire template and workflow:
+Separate from the historical `v1.0.1-track01` benchmarks in Sections 3–8, we ran two sequential versioned synthetic-only pilots ([`PROTOCOL.md`](../defensive_validation/PROTOCOL.md)) enforcing strict template/workflow disjointness and policy freezing: Pilot 1 (`v1.0.0-pilot`, frozen policy `v2.0.0`, [`validation_results_v1.json`](../defensive_validation/validation_results_v1.json)) and Pilot 2 (`v1.1.0-pilot`, frozen policy `v2.1.0`, [`validation_results_v2.json`](../defensive_validation/validation_results_v2.json), 100% disjoint templates):
 
-| Holdout Category | Metric | Observed | 95% Exact CI |
+| Holdout Category (Suite / Policy) | Metric | Observed | 95% Exact CI |
 | :--- | :--- | ---: | ---: |
-| RQ1: Paired defensive workflows (indep.) | Clean across all 5 axes | 4/4 | [0.398, 1.000] |
-| RQ1: Incl. repeated invoice variants | Clean (descriptive) | 6/6 | N/A (clustered) |
-| RQ1: Tight-box negative paired control | Flagged visual/layout divergence | 1/1 | N/A ($n=1$) |
-| RQ2: Unsafe labeled (in-scope) | Blocked correctly | 5/5 | [0.478, 1.000] |
-| RQ2: Unsafe labeled (out-of-scope) | Blocked / unverified listed | 0/2 / 2/2 | N/A ($n=2$) |
-| RQ2: Clean redacted controls | Blocking false alarms | 0/6 | [0.000, 0.459] |
-| RQ2: Benign dark graphics | Clean / warn / blocking FA | 3 / 1 / 1 of 5 | FA [0.005, 0.716] |
-| RQ2: Incomplete / unsupported inputs | Blocked non-cleanly | 3/3 | N/A ($n=3$) |
+| RQ1: Paired defensive workflows (v2.0.0 indep.) | Clean across all 5 axes | 4/4 | [0.398, 1.000] |
+| RQ1: Incl. repeated invoice variants (v2.0.0) | Clean (descriptive) | 6/6 | N/A (clustered) |
+| RQ1: Tight-box negative control (v2.0.0) | Flagged visual/layout divergence | 1/1 | N/A ($n=1$) |
+| RQ2: Unsafe labeled in-scope (v2.0.0) | Blocked correctly | 5/5 | [0.478, 1.000] |
+| RQ2: Unsafe labeled out-of-scope (v2.0.0) | Blocked / unverified listed | 0/2 / 2/2 | N/A ($n=2$) |
+| RQ2: Clean redacted controls (v2.0.0) | Blocking false alarms | 0/6 | [0.000, 0.459] |
+| RQ2: Benign dark graphics (v2.0.0) | Clean / warn / blocking FA | 3 / 1 / 1 of 5 | FA [0.005, 0.716] |
+| RQ2: Incomplete / unsupported (v2.0.0) | Blocked non-cleanly | 3/3 | N/A ($n=3$) |
+| RQ1: Fresh paired workflows (v2.1.0 indep.) | Clean across all 5 axes | 4/4 | [0.398, 1.000] |
+| RQ1: Fresh tight-box neg. control (v2.1.0) | Flagged visual/layout divergence | 1/1 | N/A ($n=1$) |
+| RQ2: Fresh unsafe in-scope (v2.1.0) | Blocked (incl. 3 adv. PDF) | 6/6 | [0.541, 1.000] |
+| RQ2: Fresh unsafe out-of-scope (v2.1.0) | Blocked / unverified listed | 0/2 / 2/2 | N/A ($n=2$) |
+| RQ2: Fresh clean controls (v2.1.0) | Blocking false alarms | 0/5 | [0.000, 0.522] |
+| RQ2: Fresh benign dark graphics (v2.1.0) | Clean / warn / blocking FA | 5 / 1 / 0 of 6 | FA [0.000, 0.459] |
+| RQ2: Fresh incomplete / unsupported (v2.1.0) | Blocked non-cleanly | 3/3 | N/A ($n=3$) |
 | External OS & chat platforms | macOS, Slack, Telegram, mobile | 5 pending | Not run |
 
-On holdout RQ1, all 4/4 independent template/workflow pairs (6/6 including two repeated invoice secret variants excluded from the independent CI denominator) matched across rendered pixels, layout, absence of raw secret bytes, normalized metadata, and preserved intended public context, while the 1/1 tight-box negative control diverged in visible pixels and layout. On holdout RQ2 under frozen policy `v2.0.0`, the auditor blocked 5/5 in-scope unsafe exports and 3/3 incomplete/unsupported inputs, produced 0/6 blocking false alarms on clean redacted controls, and surfaced 2/2 out-of-scope unsafe fixtures (tight width-leak box and Gaussian blur) in `coverage.unverified_risks` (with the width-leak box emitting an advisory warning). On 5 ordinary benign documents with dark graphics, 3/5 had zero findings, 1/5 (solid black bar chart) emitted an advisory warning only, and 1/5 (dark slate PDF callout sidebar with white text) triggered a blocking false alarm (`PDF_TEXT_UNDER_OVERLAY`) because v2.0.0 does not yet check foreground text luminance or drawing z-order. This pilot is small and synthetic; identical outputs on finite pairs do not prove universal safety or establish a population false-alarm rate on wild documents, and 5 external platform experiments remain pending.
+In Pilot 1 (`v2.0.0`), RQ1 was 4/4 clean (6/6 incl. variants; 1/1 negative divergence), and RQ2 blocked 5/5 in-scope unsafe and 3/3 incomplete/unsupported inputs with 0/6 clean-control false alarms, while exposing a 1/5 blocking false alarm on a dark slate PDF callout sidebar with white text (`PDF_TEXT_UNDER_OVERLAY`). Preserving `validation_results_v1.json` untouched, `POLICY_VERSION` was bumped to `2.1.0` so static vector dark drawings exempt overlapping text only when spans declare light luminance ($\ge 0.55$) and rendered 144 DPI pixels confirm visible bright glyphs over dark fill (never exempting annotations or dark boxes drawn over white text). On the fresh 100%-disjoint Pilot 2 holdout (`v2.1.0`), RQ1 remained 4/4 clean (1/1 negative divergence), RQ2 blocked 6/6 in-scope unsafe exports (including adversarial white-text-under-black-box, black-on-black, and dark-annotation-over-white-text PDFs) and 3/3 incomplete/unsupported inputs, emitted 0/5 clean-control false alarms, and reached 0/6 blocking false alarms on benign dark graphics (5/6 clean across three unseen light-on-dark PDF designs plus dark UI/footer rasters; 1/6 advisory warning on dark chart bars). Both pilots are small and synthetic; they do not prove universal safety or a population false-alarm rate on wild documents, and 5 external platform experiments remain pending.
 
 ---
 

@@ -6,7 +6,7 @@
 
 ## 1. Breaking Change: Auditor Reporting Contract Migration (`Schema v2.0`)
 
-`01-visual-redaction/auditor/redaction_audit.py` moves from v1 (`status: PASS/FAIL`, `safe_to_publish: true/false`) to **Schema v2.0** (`POLICY_VERSION = "2.0.0"`), documented in [`auditor/REPORTING_CONTRACT.md`](./auditor/REPORTING_CONTRACT.md):
+`01-visual-redaction/auditor/redaction_audit.py` moves from v1 (`status: PASS/FAIL`, `safe_to_publish: true/false`) to **Schema v2.0** (`POLICY_VERSION = "2.1.0"`, refined from initial `"2.0.0"` via a fresh disjoint holdout pilot; see Section 4), documented in [`auditor/REPORTING_CONTRACT.md`](./auditor/REPORTING_CONTRACT.md):
 
 - **Removed blanket safety assurance:** `safe_to_publish` and bare `"PASS"`/`"FAIL"` fields are removed. Every JSON report sets `"publication_safety_guarantee": false`.
 - **Separated findings, coverage, and policy:**
@@ -53,17 +53,18 @@ All 23 empirical claims across the paper, READMEs, and browser workbench were cr
 
 ---
 
-## 4. Separate Post-v1.0.1 Defensive Validation Pilot (`suite_version = 1.0.0-pilot`)
+## 4. Separate Post-v1.0.1 Defensive Validation Pilots (`v1.0.0-pilot` & `v1.1.0-pilot`)
 
-Kept strictly separate from the `v1.0.1-track01` benchmarks (`defensive_validation/PROTOCOL.md`, `defensive_validation/validation_results_v1.json`, frozen auditor policy `v2.0.0`, dev/holdout split by entire template and workflow):
+Kept strictly separate from the `v1.0.1-track01` benchmarks (`defensive_validation/PROTOCOL.md`):
 
-- **Holdout RQ1 (Paired Secret-Swapped Workflows):** `4/4` independent template/workflow pairs clean across all 5 axes (`95%` exact Clopper-Pearson CI `[0.3976, 1.0000]`; `6/6` including 2 repeated invoice variants excluded from the independent CI denominator); `1/1` tight-box negative paired control diverged visually and in layout.
-- **Holdout RQ2 (Frozen Policy `v2.0.0` Auditor Screening):**
-  - In-scope unsafe labeled: `5/5` blocked (`0` missed; CI `[0.4782, 1.0000]`).
-  - Out-of-scope unsafe labeled: `0/2` blocked (`2/2` surfaced in `coverage.unverified_risks`; tight width box emitted advisory warning only; Gaussian blur emitted 0 findings).
-  - Clean redacted controls: `0/6` blocking false alarms (CI `[0.0000, 0.4593]`).
-  - Ordinary benign dark graphics: `3/5` clean, `1/5` advisory warning only (`H_BENIGN_BAR_CHART_PNG`), and **`1/5` blocking false alarm (`H_BENIGN_CALLOUT_PDF`, dark slate PDF callout sidebar with white text matched `PDF_TEXT_UNDER_OVERLAY`; CI `[0.0051, 0.7164]`)**.
-  - Incomplete / unsupported inputs: `3/3` blocked non-cleanly.
+- **Pilot 1 (`v1.0.0-pilot`, frozen policy `v2.0.0`, `validation_results_v1.json`, preserved untouched):**
+  - Holdout RQ1: `4/4` independent pairs clean across all 5 axes (CI `[0.3976, 1.0000]`; `6/6` incl. 2 repeated invoice variants; `1/1` tight-box negative divergence).
+  - Holdout RQ2: `5/5` in-scope unsafe blocked (`[0.4782, 1.0000]`), `0/2` out-of-scope blocked (`2/2` surfaced in `coverage.unverified_risks`), `0/6` clean-control blocking false alarms (`[0.0000, 0.4593]`), `3/5` benign clean / `1/5` advisory warning / **`1/5` blocking false alarm** (`H_BENIGN_CALLOUT_PDF`, dark slate PDF callout sidebar with white text matched `PDF_TEXT_UNDER_OVERLAY`, CI `[0.0051, 0.7164]`), `3/3` incomplete/unsupported blocked.
+- **Policy Refinement (`POLICY_VERSION = "2.1.0"`, `SCHEMA_VERSION = "2.0"`):**
+  - Static PDF vector drawings (`page.get_drawings()`) exempt an overlapping word **only** when every overlapping text span declares light foreground luminance (`>= 0.55`) **and** rendered 144 DPI pixels confirm dark background (`p10 <= 65`) with bright visible glyph strokes on top (`p98 >= 145`, `p98 - p10 >= 90`). Dark boxes drawn over white or black text, black-on-black text, and all PDF annotations (`page.annots()`, colored or `/AP`) remain strictly blocked.
+- **Pilot 2 (`v1.1.0-pilot`, frozen policy `v2.1.0`, `validation_results_v2.json`, 100% disjoint templates & workflows):**
+  - Holdout RQ1: `4/4` fresh independent pairs clean across all 5 axes (CI `[0.3976, 1.0000]`), `1/1` tight-box negative divergence.
+  - Holdout RQ2: **`6/6` in-scope unsafe blocked** (CI `[0.5407, 1.0000]`, including 3 adversarial PDF checks: white text under black vector box, black-on-black text, and dark PDF annotation over white text); `0/2` out-of-scope blocked (`2/2` surfaced in `coverage.unverified_risks`); `0/5` clean-control blocking false alarms (`[0.0000, 0.5218]`); **`0/6` benign dark-graphic blocking false alarms** (`5/6` clean across 3 unseen light-on-dark PDF designs + dark UI/footer rasters, `1/6` advisory warning on dark chart bars; FA CI `[0.0000, 0.4593]`); `3/3` incomplete/unsupported blocked.
 - **Pending external platform experiments (`5`):** macOS Preview PDF redaction, macOS Preview crop, Slack upload pipeline, Telegram upload pipeline, and future iOS/Android OS update re-audits.
 
 ---
@@ -71,7 +72,7 @@ Kept strictly separate from the `v1.0.1-track01` benchmarks (`defensive_validati
 ## 5. Reproducibility & Verification Steps
 
 ```bash
-# Unified local verification command (portable tests, auditor contract, defensive pilot,
+# Unified local verification command (portable tests, auditor v2.1 contract, both pilots,
 # claim-ledger + deliberate mutation rejection, 18-file SHA-256 immutability, offline links,
 # and optional Playwright Chromium static workbench test)
 python3 01-visual-redaction/scripts/verify_track01.py
@@ -85,16 +86,15 @@ python3 01-visual-redaction/paper/build_pdf.py --anonymous
 ```
 
 - Read-only CI workflow added at `.github/workflows/ci.yml` (`permissions: contents: read`; never triggers Pages deployment, release creation, or external publishing; requires no secrets).
+- Release workflow (`.github/workflows/release-assets.yml`, manual `workflow_dispatch` only) synced to default tag `v2.0.0-track01` and wired directly to this file so release notes stay consistent.
 - Full table/figure provenance manifest added at [`benchmarks/PROVENANCE_INDEX.md`](./benchmarks/PROVENANCE_INDEX.md) and [`benchmarks/PROVENANCE_INDEX.json`](./benchmarks/PROVENANCE_INDEX.json).
 - **Verification boundary:** Running `verify_track01.py` verifies stored historical evidence by SHA-256 immutability and runs portable algorithms/fixtures; it does not re-execute proprietary OS editors or live messaging servers.
 
 ---
 
-## 6. Author & Venue-Specific Decisions Required Before Publishing
+## 6. Author & Venue-Specific Decisions Required Before Tagging a Release
 
-1. **Primary PDF Pipeline & Venue Class:** Both `build_pdf.py` (Chromium HTML-to-PDF, 12 pages, clean metadata) and `paper.tex` (`pdflatex` + `bibtex`, 15 pages, `IEEEtran.bst`) build cleanly with zero em-dashes and scrubbed anonymous editions. Confirm which PDF ships as primary release asset and adapt `paper.tex` to the target venue template (e.g., PoPETs `popets.cls`, USENIX WOOT `usenix2019`, or IEEE `IEEEtran.cls`) before submission.
-2. **Candidate Title vs. Published `v1.0.1-track01` Citation Metadata:** The paper candidate adopts *"The Illusion of Visual Erasure: What Survives Redaction Across Editors, PDFs, and Messaging Apps"*. `CITATION.cff` intentionally still records the published `v1.0.1-track01` title/DOI/arXiv. Decide whether to update `CITATION.cff`, upload arXiv v2, and mint a new Zenodo version DOI together when publishing `v2.0.0-track01`.
-3. **Benign Dark PDF Callout False Alarm (`H_BENIGN_CALLOUT_PDF`):** Decide whether to release `v2.0.0` documenting this known holdout false alarm as a limitation, or implement foreground-text luminance / drawing z-order checking in a subsequent `v2.1` release (re-freezing a fresh holdout set if modifying policy).
-4. **Pending External Platform Captures (`5` items):** Decide whether to publish `v2.0.0-track01` with macOS Preview, Slack, Telegram, and future mobile re-audits explicitly marked `pending`, or collect those captures prior to tagging.
-5. **Workflow Release Notes Update Before Tagging:** `.github/workflows/release-assets.yml` currently embeds `v1.0.0-track01` release text (including old `"8 Tools"` / `"14/14"` wording) and `.github/workflows/pages.yml` deploys automatically on push to `main`. Before merging to `main` or dispatching a release tag, update `release-assets.yml` to reflect `RELEASE_NOTES_CANDIDATE.md` so legacy claims are not re-published.
-6. **Final Bibliographic Verification Check:** Offline-pinned OSS commit entries (`flameshot2026`..`dangerzone2026`) reflect exact commit hashes and dates stored in `benchmarks/realworld_results.json`; the 4 software manuals (`ImageMagick`, `GIMP`, `PyMuPDF`, `Ghostscript`) reflect versions tested locally in Dec. 2026; `wiener1949extrapolation` lists the original 1949 Technology Press/Wiley co-publication (confirm preferred edition); and `bland2022story` retains its BibTeX citekey while listing publication year `2023`. Confirm before final camera-ready submission.
+1. **Primary PDF Pipeline & Venue Class:** Both `build_pdf.py` (Chromium HTML-to-PDF, 12 pages, clean metadata) and `paper.tex` (`pdflatex` + `bibtex`, 15 pages, `IEEEtran.bst`) build cleanly with zero em-dashes and scrubbed anonymous editions. Confirm which PDF ships as primary release asset and adapt `paper.tex` to target venue styling (e.g., PoPETs, USENIX WOOT, IEEE) before submission.
+2. **Candidate Title vs. Published `v1.0.1-track01` Citation Metadata:** The paper candidate adopts *"The Illusion of Visual Erasure: What Survives Redaction Across Editors, PDFs, and Messaging Apps"*. `CITATION.cff` intentionally still records published `v1.0.1-track01` (`arXiv:2612.30426`, `Zenodo 10.5281/zenodo.25390185`). Update `CITATION.cff`, upload arXiv v2, and mint a linked Zenodo new version when cutting `v2.0.0-track01`.
+3. **Pending External Platform Captures (`5` items):** Decide whether to cut `v2.0.0-track01` with macOS Preview, Slack, Telegram, and future mobile re-audits explicitly marked `pending`, or collect those captures first.
+4. **Final Bibliographic Sign-Off:** Offline-pinned OSS commit entries (`flameshot2026`..`dangerzone2026`) reflect exact commit hashes and dates stored in `benchmarks/realworld_results.json`; the 4 software manuals (`ImageMagick`, `GIMP`, `PyMuPDF`, `Ghostscript`) reflect versions tested locally in Dec. 2026; `wiener1949extrapolation` lists the original 1949 Technology Press/Wiley co-publication; and `bland2022story` retains its BibTeX citekey while listing publication year `2023`.

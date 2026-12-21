@@ -32,12 +32,12 @@ All claims below are cross-checked programmatically against immutable stored JSO
 
 ---
 
-## Post-v1.0.1 Synthetic Defensive Validation Pilot (Separate from Historical Benchmarks)
+## Post-v1.0.1 Synthetic Defensive Validation Pilots (Separate from Historical Benchmarks)
 
-Separate from the immutable `v1.0.1-track01` benchmarks above, [`defensive_validation/PROTOCOL.md`](./defensive_validation/PROTOCOL.md) defines a versioned synthetic-only pilot (`suite_version = 1.0.0-pilot`, [`validation_results_v1.json`](./defensive_validation/validation_results_v1.json)) under frozen auditor policy `v2.0.0` with a development/holdout split by entire template and workflow:
+Separate from the immutable `v1.0.1-track01` benchmarks above, [`defensive_validation/PROTOCOL.md`](./defensive_validation/PROTOCOL.md) defines two sequential versioned synthetic-only pilots enforcing template/workflow disjointness and policy freezing:
 
-- **RQ1 (Paired Secret-Swapped Workflows, Holdout):** `4/4` independent template/workflow pairs (`95%` exact Clopper-Pearson CI `[0.398, 1.000]`; `6/6` including 2 repeated invoice variants) matched across visible output, layout, absent raw secrets, normalized metadata, and preserved intended public context; `1/1` tight-box negative paired control diverged as expected.
-- **RQ2 (Auditor Pre-Publication Screening, Frozen Policy `v2.0.0`, Holdout):** `5/5` in-scope unsafe blocked (CI `[0.478, 1.000]`, `0` missed); `0/2` out-of-scope unsafe blocked with `2/2` surfaced in `coverage.unverified_risks` (tight width box also triggered an advisory warning); `0/6` blocking false alarms on clean redacted controls (CI `[0.000, 0.459]`); on 5 benign dark-graphic documents, `3/5` were clean, `1/5` emitted an advisory warning (solid black bar chart), and **`1/5` triggered a blocking false alarm** (dark slate PDF callout sidebar with white text matched `PDF_TEXT_UNDER_OVERLAY`, CI `[0.005, 0.716]`); `3/3` incomplete/unsupported inputs were blocked non-cleanly.
+- **Pilot 1 (`v1.0.0-pilot`, frozen policy `v2.0.0`, [`validation_results_v1.json`](./defensive_validation/validation_results_v1.json), preserved untouched):** Holdout RQ1 `4/4` independent pairs clean (`95%` CI `[0.398, 1.000]`; `6/6` incl. 2 repeated invoice variants; `1/1` tight-box negative divergence); RQ2 `5/5` in-scope unsafe blocked, `0/6` clean-control false alarms, `3/5` benign clean / `1/5` advisory warning / **`1/5` blocking false alarm** (`H_BENIGN_CALLOUT_PDF`, dark slate PDF callout with white text), `3/3` incomplete/unsupported blocked.
+- **Pilot 2 (`v1.1.0-pilot`, frozen policy `v2.1.0`, [`validation_results_v2.json`](./defensive_validation/validation_results_v2.json), 100% disjoint templates):** Policy `v2.1.0` adds dual-condition rendered visibility checking on static PDF vector drawings (light span luminance `>= 0.55` AND rendered 144 DPI bright glyphs over dark fill; never exempts annotations or dark boxes over white text). Holdout RQ1 `4/4` fresh independent pairs clean (`[0.398, 1.000]`; `1/1` negative divergence); RQ2 **`6/6` in-scope unsafe blocked** (CI `[0.541, 1.000]`, including 3 adversarial PDF checks: white text under black box, black-on-black, and dark annotation over white text), `2/2` out-of-scope risks surfaced in `coverage.unverified_risks`, `0/5` clean-control false alarms, **`0/6` benign blocking false alarms** (`5/6` clean incl. 3 unseen light-on-dark PDF designs, `1/6` advisory warning on dark chart bars; FA CI `[0.000, 0.459]`), `3/3` incomplete/unsupported blocked.
 - **Pending external platforms:** `5` external platform experiments (macOS Preview PDF/Crop, Slack, Telegram, future mobile OS re-tests) remain explicitly marked `pending`.
 
 ---
@@ -48,7 +48,7 @@ Separate from the immutable `v1.0.1-track01` benchmarks above, [`defensive_valid
 ```bash
 python3 -m pip install -r 01-visual-redaction/requirements.txt
 
-# Runs portable pytest suite, auditor v2.0 contract regressions, defensive pilot,
+# Runs portable pytest suite, auditor v2.1 contract regressions, defensive pilots,
 # claim-ledger & mutation-rejection checks, SHA-256 immutability, offline links,
 # and (when Playwright Chromium is installed) the local static workbench test.
 # Add --portable-only to skip the browser check with a visible skip notice.
@@ -74,8 +74,8 @@ python3 01-visual-redaction/04-realworld-ecosystem-audit/run_realworld_benchmark
 # Re-audit Live OS & Messaging Captures into a separate v2 output file (preserves historical capture_results.json)
 python3 01-visual-redaction/04-realworld-ecosystem-audit/device_captures/audit_device_captures.py
 
-# Run the separate synthetic defensive validation pilot
-python3 01-visual-redaction/defensive_validation/run_defensive_validation.py
+# Run the fresh disjoint v2.1.0 synthetic defensive validation pilot
+python3 01-visual-redaction/defensive_validation/run_defensive_validation_v2.py
 ```
 
 ### 3. Run the Pre-Publication Screening Auditor (Schema v2.0)

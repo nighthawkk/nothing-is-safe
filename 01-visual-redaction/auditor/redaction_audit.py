@@ -39,7 +39,7 @@ except Exception:  # pragma: no cover
     pymupdf = None  # type: ignore[assignment]
 
 SCHEMA_VERSION = "2.0"
-POLICY_VERSION = "2.0.0"
+POLICY_VERSION = "2.1.0"
 
 BLOCKING_SEVERITIES: tuple[str, ...] = ("CRITICAL", "HIGH", "MEDIUM")
 WARNING_SEVERITIES: tuple[str, ...] = ("LOW", "INFO")
@@ -625,9 +625,15 @@ def _annot_has_dark_appearance(annot: Any) -> bool:
         return False
 
 
-def _collect_dark_rects_on_page(page: Any, include_appearance: bool, min_w: float, min_h: float) -> tuple[list[Any], list[Any]]:
-    """Return (explicit_color_dark_rects, appearance_stream_dark_rects)."""
-    explicit_rects: list[Any] = []
+def _collect_dark_rects_on_page(
+    page: Any,
+    include_appearance: bool,
+    min_w: float,
+    min_h: float,
+) -> tuple[list[Any], list[Any], list[Any]]:
+    """Return (vector_drawing_dark_rects, colored_annot_dark_rects, appearance_stream_dark_rects)."""
+    drawing_rects: list[Any] = []
+    colored_annot_rects: list[Any] = []
     ap_rects: list[Any] = []
     for d in page.get_drawings():
         fill = d.get("fill")
@@ -635,7 +641,7 @@ def _collect_dark_rects_on_page(page: Any, include_appearance: bool, min_w: floa
         if fill is not None and rect is not None and len(fill) >= 3:
             lum = 0.299 * float(fill[0]) + 0.587 * float(fill[1]) + 0.114 * float(fill[2])
             if lum < 0.20 and rect.width >= min_w and rect.height >= min_h:
-                explicit_rects.append(rect)
+                drawing_rects.append(rect)
     for annot in page.annots() or []:
         colors = annot.colors or {}
         fill = colors.get("fill") or colors.get("stroke")
@@ -645,17 +651,111 @@ def _collect_dark_rects_on_page(page: Any, include_appearance: bool, min_w: floa
         if fill and len(fill) >= 3:
             lum = 0.299 * float(fill[0]) + 0.587 * float(fill[1]) + 0.114 * float(fill[2])
             if lum < 0.25:
-                explicit_rects.append(rect)
+                colored_annot_rects.append(rect)
         elif include_appearance and _annot_has_dark_appearance(annot):
             ap_rects.append(rect)
-    return explicit_rects, ap_rects
+    return drawing_rects, colored_annot_rects, ap_rects
 
 
-def _words_covered_by_rects(page: Any, rects: list[Any], page_idx: int) -> list[dict[str, Any]]:
+def _span_color_luminance(color_int: Any) -> float:
+    """Convert a PyMuPDF 24-bit sRGB integer span color into [0, 1] relative luminance."""
+    try:
+        c = int(color_int)
+    except Exception:
+        return 0.0
+    r = ((c >> 16) & 0xFF) / 255.0
+    g = ((c >> 8) & 0xFF) / 255.0
+    b = (c & 0xFF) / 255.0
+    return 0.299 * r + 0.587 * g + 0.114 * b
+
+
+def _extract_span_luminances(page: Any) -> list[tuple[Any, float]]:
+    """Return list of (span_rect, srgb_luminance) pairs for text spans on a PDF page."""
+    spans: list[tuple[Any, float]] = []
+    try:
+        text_dict = page.get_text("dict")
+    except Exception:
+        return spans
+    for blk in text_dict.get("blocks", []):
+        if blk.get("type") != 0:
+            continue
+        for line in blk.get("lines", []):
+            for sp in line.get("spans", []):
+                bbox = sp.get("bbox")
+                if not bbox:
+                    continue
+                srect = pymupdf.Rect(bbox)
+                if srect.is_empty:
+                    continue
+                spans.append((srect, _span_color_luminance(sp.get("color", 0))))
+    return spans
+
+
+def _word_min_span_luminance(wrect: Any, span_lums: list[tuple[Any, float]]) -> float:
+    """Return the minimum declared text luminance among spans overlapping wrect (0.0 if unknown)."""
+    matched: list[float] = []
+    w_area = max(wrect.get_area(), 1e-6)
+    for srect, lum in span_lums:
+        inter = wrect & srect
+        if not inter.is_empty and (inter.get_area() / w_area) >= 0.30:
+            matched.append(lum)
+    return min(matched) if matched else 0.0
+
+
+def _word_is_visibly_rendered_light_on_dark(
+    page: Any,
+    overlap_rect: Any,
+    rendered_cache: dict[str, Any],
+) -> bool:
+    """Verify rendered pixels inside overlap_rect show bright visible foreground text on a dark background.
+
+    Requires BOTH dark background pixels (p10 <= 65) and genuinely visible bright glyph strokes
+    rendered ON TOP (p98 >= 145 and p98 - p10 >= 90). A dark rectangle drawn ON TOP of white text
+    renders uniformly dark (p98 < 65) and therefore returns False (remains blocked).
+    """
+    if "gray" not in rendered_cache:
+        dpi = 144
+        pix = page.get_pixmap(dpi=dpi, alpha=False)
+        arr = (
+            np.frombuffer(pix.samples, dtype=np.uint8)
+            .reshape(pix.height, pix.width, pix.n)[:, :, :3]
+            .astype(np.float64)
+        )
+        rendered_cache["gray"] = 0.299 * arr[:, :, 0] + 0.587 * arr[:, :, 1] + 0.114 * arr[:, :, 2]
+        rendered_cache["scale_x"] = pix.width / max(float(page.rect.width), 1e-6)
+        rendered_cache["scale_y"] = pix.height / max(float(page.rect.height), 1e-6)
+        rendered_cache["x0"] = float(page.rect.x0)
+        rendered_cache["y0"] = float(page.rect.y0)
+
+    gray = rendered_cache["gray"]
+    h, w = gray.shape
+    sx = rendered_cache["scale_x"]
+    sy = rendered_cache["scale_y"]
+    px0 = max(0, min(w - 1, int(np.floor((overlap_rect.x0 - rendered_cache["x0"]) * sx))))
+    px1 = max(px0 + 1, min(w, int(np.ceil((overlap_rect.x1 - rendered_cache["x0"]) * sx))))
+    py0 = max(0, min(h - 1, int(np.floor((overlap_rect.y0 - rendered_cache["y0"]) * sy))))
+    py1 = max(py0 + 1, min(h, int(np.ceil((overlap_rect.y1 - rendered_cache["y0"]) * sy))))
+    sub = gray[py0:py1, px0:px1]
+    if sub.size < 16:
+        return False
+    p10 = float(np.percentile(sub, 10))
+    p98 = float(np.percentile(sub, 98))
+    return p10 <= 65.0 and p98 >= 145.0 and (p98 - p10) >= 90.0
+
+
+def _words_covered_by_rects(
+    page: Any,
+    rects: list[Any],
+    page_idx: int,
+    *,
+    allow_visible_light_on_dark: bool = False,
+) -> list[dict[str, Any]]:
     hits: list[dict[str, Any]] = []
     if not rects:
         return hits
     words = page.get_text("words")
+    span_lums = _extract_span_luminances(page) if allow_visible_light_on_dark else []
+    rendered_cache: dict[str, Any] = {}
     for drect in rects:
         covered = []
         for w in words:
@@ -664,6 +764,15 @@ def _words_covered_by_rects(page: Any, rects: list[Any], page_idx: int) -> list[
                 continue
             inter = wrect & drect
             if not inter.is_empty and (inter.get_area() / max(wrect.get_area(), 1e-6)) >= 0.45:
+                if allow_visible_light_on_dark:
+                    # Policy v2.1.0: exempt static vector dark banners ONLY when the overlapping text
+                    # has light foreground luminance (>= 0.55) AND renders visibly bright on top of
+                    # the dark fill in the actual page pixmap (never exempts hidden white text covered
+                    # by a dark rectangle drawn later in z-order).
+                    if _word_min_span_luminance(wrect, span_lums) >= 0.55 and _word_is_visibly_rendered_light_on_dark(
+                        page, inter, rendered_cache
+                    ):
+                        continue
                 covered.append(str(w[4]))
         if covered:
             hits.append(
@@ -681,8 +790,15 @@ def _check_pdf_text_under_overlay(pdf_path: Path) -> list[dict[str, Any]]:
         hits: list[dict[str, Any]] = []
         with pymupdf.open(str(pdf_path)) as doc:
             for page_idx, page in enumerate(doc):
-                explicit_rects, _ = _collect_dark_rects_on_page(page, include_appearance=False, min_w=14.0, min_h=7.0)
-                hits.extend(_words_covered_by_rects(page, explicit_rects, page_idx))
+                drawing_rects, colored_annot_rects, _ = _collect_dark_rects_on_page(
+                    page, include_appearance=False, min_w=14.0, min_h=7.0
+                )
+                hits.extend(
+                    _words_covered_by_rects(page, drawing_rects, page_idx, allow_visible_light_on_dark=True)
+                )
+                hits.extend(
+                    _words_covered_by_rects(page, colored_annot_rects, page_idx, allow_visible_light_on_dark=False)
+                )
         recovered_spans = [h["recovered_text"] for h in hits]
     else:
         pdf_mod = _load_module("pdf_overlay", TRACK_DIR / "02-blackbox-pdf-highlighter" / "pdf_overlay.py")
@@ -710,8 +826,8 @@ def _check_pdf_annotation_appearance_overlay(pdf_path: Path) -> list[dict[str, A
     hits: list[dict[str, Any]] = []
     with pymupdf.open(str(pdf_path)) as doc:
         for page_idx, page in enumerate(doc):
-            _, ap_rects = _collect_dark_rects_on_page(page, include_appearance=True, min_w=14.0, min_h=7.0)
-            hits.extend(_words_covered_by_rects(page, ap_rects, page_idx))
+            _, _, ap_rects = _collect_dark_rects_on_page(page, include_appearance=True, min_w=14.0, min_h=7.0)
+            hits.extend(_words_covered_by_rects(page, ap_rects, page_idx, allow_visible_light_on_dark=False))
     recovered_spans = [h["recovered_text"] for h in hits]
     if not recovered_spans:
         return []
@@ -736,8 +852,10 @@ def _check_pdf_embedded_images(pdf_path: Path) -> list[dict[str, Any]]:
     findings: list[dict[str, Any]] = []
     with pymupdf.open(str(pdf_path)) as doc:
         for page_idx, page in enumerate(doc):
-            explicit_rects, ap_rects = _collect_dark_rects_on_page(page, include_appearance=True, min_w=16.0, min_h=8.0)
-            dark_rects = explicit_rects + ap_rects
+            drawing_rects, colored_annot_rects, ap_rects = _collect_dark_rects_on_page(
+                page, include_appearance=True, min_w=16.0, min_h=8.0
+            )
+            dark_rects = drawing_rects + colored_annot_rects + ap_rects
             if not dark_rects:
                 continue
             for info in page.get_image_info(xrefs=True):

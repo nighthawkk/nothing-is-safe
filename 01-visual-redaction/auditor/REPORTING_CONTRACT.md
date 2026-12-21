@@ -77,3 +77,9 @@ Every call to `audit_file()` returns `schema_version: "2.0"` with four separated
 - Check `report["coverage_outcome"] == "complete"` before trusting `report["findings_outcome"] == "no_findings"`.
 - Inspect `report["blocking_findings_count"]` and `report["warning_findings_count"]` separately, and surface `report["coverage"]["unverified_risks"]` to reviewers.
 - Temporary migration aid: pass `--legacy-v1-compat` (or call `attach_legacy_v1_migration_shim(report)`) to include a `legacy_v1_migration` object (`legacy_gate_label`, `gate_passed`, `removed_fields`, `migration_note`) while printing a deprecation warning to `stderr`. Neither `--legacy-v1-compat` nor `schema_version "2.0"` re-emits `safe_to_publish`.
+
+## 6. Policy Version History
+
+- **`2.0.0` (`schema_version "2.0"`):** Initial separated reporting contract (findings, coverage, policy decisions, exit codes `0–4`, explicit `coverage.unverified_risks`). Held-out pilot (`validation_results_v1.json`) identified a `1/5` blocking false alarm on benign dark PDF callout boxes containing white text.
+- **`2.1.0` (`schema_version "2.0"`, current):** Refines `pdf_text_under_overlay` on static vector drawings (`page.get_drawings()`) so overlapping text is exempted **only** when every overlapping span declares light foreground luminance (`>= 0.55`) **and** rendered 144 DPI pixels confirm dark background (`p10 <= 65`) with bright visible foreground glyphs on top (`p98 >= 145`, `p98 - p10 >= 90`). Dark boxes drawn over white or black text, invisible black-on-black text, and all PDF annotations (`page.annots()`, colored or `/AP` appearance streams) remain strictly blocked. Verified on a fresh disjoint holdout suite (`validation_results_v2.json`: `6/6` in-scope unsafe blocked incl. adversarial PDF bypass checks, `0/6` benign dark-graphic blocking false alarms).
+

@@ -310,3 +310,61 @@ def test_legacy_v1_compat_migration_and_cli_error_exit_code(tmp_path: Path):
     txt_file.write_text("hello", encoding="utf-8")
     bad_ext = _run_cli(str(txt_file))
     assert bad_ext.returncode == redaction_audit.EXIT_USAGE_OR_IO_ERROR
+
+
+def test_v2_1_pdf_visible_light_on_dark_vs_hidden_white_text(tmp_path: Path):
+    """Policy v2.1.0: visible white text on dark vector banner passes, while dark overlays over white or black text still block."""
+    import pymupdf
+
+    # 1. Benign dark slate sidebar/header with white text drawn ON TOP -> no_findings
+    benign_pdf = tmp_path / "benign_dark_banner.pdf"
+    with pymupdf.open() as doc:
+        p = doc.new_page(width=612, height=400)
+        p.draw_rect(pymupdf.Rect(30, 30, 582, 95), fill=(0.06, 0.09, 0.16), color=(0.06, 0.09, 0.16))
+        p.insert_text((48, 70), "PUBLIC SUMMARY HEADER", fontsize=16, color=(1.0, 1.0, 1.0))
+        p.insert_text((48, 140), "Body content below dark banner.", fontsize=12, color=(0.0, 0.0, 0.0))
+        doc.set_metadata({})
+        doc.del_xml_metadata()
+        doc.save(str(benign_pdf), garbage=4, deflate=True)
+
+    rep_benign = redaction_audit.audit_file(benign_pdf)
+    assert rep_benign["policy"]["version"] == "2.1.0"
+    assert rep_benign["outcome"] == "no_findings"
+    assert rep_benign["policy"]["blocked"] is False
+    assert rep_benign["findings"] == []
+
+    # 2. Adversarial: white text drawn FIRST on dark slide, then solid black box drawn ON TOP -> MUST BLOCK
+    hidden_white_pdf = tmp_path / "hidden_white_under_black.pdf"
+    with pymupdf.open() as doc:
+        p = doc.new_page(width=612, height=400)
+        p.draw_rect(pymupdf.Rect(30, 30, 582, 160), fill=(0.08, 0.10, 0.18), color=(0.08, 0.10, 0.18))
+        p.insert_text((48, 90), "SECRET-WHITE-TOKEN-9941", fontsize=14, color=(1.0, 1.0, 1.0))
+        # Redaction box drawn AFTER white text (covers rendered pixels)
+        p.draw_rect(pymupdf.Rect(42, 72, 290, 102), fill=(0.0, 0.0, 0.0), color=(0.0, 0.0, 0.0))
+        doc.set_metadata({})
+        doc.del_xml_metadata()
+        doc.save(str(hidden_white_pdf), garbage=4, deflate=True)
+
+    rep_hidden_white = redaction_audit.audit_file(hidden_white_pdf)
+    assert rep_hidden_white["outcome"] == "findings_detected"
+    assert rep_hidden_white["policy"]["blocked"] is True
+    assert any(f["code"] == "PDF_TEXT_UNDER_OVERLAY" for f in rep_hidden_white["findings"])
+    recovered = " ".join(
+        t for f in rep_hidden_white["findings"] if f["code"] == "PDF_TEXT_UNDER_OVERLAY" for t in f.get("recovered_text", [])
+    )
+    assert "SECRET-WHITE-TOKEN-9941" in recovered
+
+    # 3. Adversarial: black text drawn ON TOP OF black box (invisible black-on-black) -> MUST BLOCK
+    black_on_black_pdf = tmp_path / "black_on_black.pdf"
+    with pymupdf.open() as doc:
+        p = doc.new_page(width=612, height=400)
+        p.draw_rect(pymupdf.Rect(40, 60, 290, 95), fill=(0.0, 0.0, 0.0), color=(0.0, 0.0, 0.0))
+        p.insert_text((48, 82), "HIDDEN-DARK-TEXT-441", fontsize=13, color=(0.0, 0.0, 0.0))
+        doc.set_metadata({})
+        doc.del_xml_metadata()
+        doc.save(str(black_on_black_pdf), garbage=4, deflate=True)
+
+    rep_bob = redaction_audit.audit_file(black_on_black_pdf)
+    assert rep_bob["policy"]["blocked"] is True
+    assert any(f["code"] == "PDF_TEXT_UNDER_OVERLAY" for f in rep_bob["findings"])
+

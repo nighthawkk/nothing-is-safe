@@ -549,38 +549,47 @@ To mitigate the failure modes measured in Sections~3--8, workflows should enforc
 \end{enumerate}
 
 \subsection{Auditor Reporting Contract and Scope of Guarantees}
-In \texttt{redaction\_audit.py} Schema~v2.0 (\texttt{POLICY\_VERSION = 2.0.0}), the auditor deliberately omits any blanket \texttt{safe\_to\_publish} boolean. Instead, each report separates \texttt{findings\_outcome} (\texttt{no\_findings} vs.\ \texttt{findings\_detected}), \texttt{coverage\_outcome} (\texttt{complete} vs.\ \texttt{incomplete}), per-check execution states (\texttt{completed}, \texttt{not\_applicable}, \texttt{skipped}, \texttt{unsupported}, \texttt{failed}), policy decisions (blocking findings vs.\ advisory warnings), explicit \texttt{coverage.unverified\_risks}, and CI exit codes (\texttt{0} non-blocked with complete required coverage, \texttt{1} blocked by findings, \texttt{2} input/CLI error, \texttt{3} blocked by incomplete required coverage, \texttt{4} both findings and incomplete coverage).
+In \texttt{redaction\_audit.py} Schema~v2.0 (\texttt{POLICY\_VERSION = 2.1.0}), the auditor deliberately omits any blanket \texttt{safe\_to\_publish} boolean. Instead, each report separates \texttt{findings\_outcome} (\texttt{no\_findings} vs.\ \texttt{findings\_detected}), \texttt{coverage\_outcome} (\texttt{complete} vs.\ \texttt{incomplete}), per-check execution states (\texttt{completed}, \texttt{not\_applicable}, \texttt{skipped}, \texttt{unsupported}, \texttt{failed}), policy decisions (blocking findings vs.\ advisory warnings), explicit \texttt{coverage.unverified\_risks}, and CI exit codes (\texttt{0} non-blocked with complete required coverage, \texttt{1} blocked by findings, \texttt{2} input/CLI error, \texttt{3} blocked by incomplete required coverage, \texttt{4} both findings and incomplete coverage).
 
 Neither these five rules nor \texttt{redaction\_audit.py} proves or certifies an information-theoretic $\epsilon$ bound from Definition~\ref{def:eps} on an arbitrary document. Exit code~\texttt{0} rules out only the checked structural, pixel, and container defects; proportional-font width side channels, feathered stroke edges, arbitrary blur or warp filters, and surrounding contextual clues remain unverified without human visual inspection of the final shared artifact.
 
-\subsection{Post-v1.0.1 Synthetic Defensive Validation Pilot}
-Separate from the historical \texttt{v1.0.1-track01} empirical benchmarks in Tables~I--XIII, we executed a versioned synthetic-only pilot (\texttt{defensive\_validation/PROTOCOL.md}, \texttt{suite\_version = 1.0.0-pilot}, \texttt{validation\_results\_v1.json}) with a frozen auditor policy (\texttt{v2.0.0}) and a strict development-versus-holdout split by entire template and workflow. Table~\ref{tab:pilot} summarizes the un-tuned holdout counts alongside exact 95\% Clopper--Pearson confidence intervals where independent sampling units apply.
+\subsection{Post-v1.0.1 Synthetic Defensive Validation Pilots}
+Separate from the historical \texttt{v1.0.1-track01} empirical benchmarks in Tables~I--XIII, we executed two sequential, versioned synthetic-only pilots (\texttt{defensive\_validation/PROTOCOL.md}) enforcing strict template-and-workflow disjointness and policy freezing. Table~\ref{tab:pilot} summarizes the un-tuned holdout counts alongside exact 95\% Clopper--Pearson confidence intervals on independent units.
 
 \begin{table}[t]
   \centering
-  \caption{Separate Post-v1.0.1 Defensive Validation Pilot (Holdout Split, Frozen Policy v2.0.0)}
+  \caption{Separate Post-v1.0.1 Defensive Validation Pilots (v2.0.0 Initial vs.\ v2.1.0 Fresh Disjoint Holdout)}
   \label{tab:pilot}
   \small
   \resizebox{\linewidth}{!}{%
   \begin{tabular}{llrr}
     \toprule
-    Holdout Category & Metric & Observed & 95\% CI \\
+    Holdout Category (Suite / Policy) & Metric & Observed & 95\% CI \\
     \midrule
-    RQ1: Defensive pairs (indep.) & Clean across 5 axes & 4/4 & [0.398, 1.000] \\
-    RQ1: Incl.\ repeated variants & Clean (descriptive) & 6/6 & N/A (clustered) \\
-    RQ1: Tight-box neg.\ control & Flagged divergence & 1/1 & N/A ($n=1$) \\
-    RQ2: Unsafe (in-scope) & Blocked correctly & 5/5 & [0.478, 1.000] \\
-    RQ2: Unsafe (out-of-scope) & Blocked / unverified listed & 0/2 / 2/2 & N/A ($n=2$) \\
-    RQ2: Clean redacted controls & Blocking false alarms & 0/6 & [0.000, 0.459] \\
-    RQ2: Benign dark graphics & Clean / warn / block FA & 3 / 1 / 1 of 5 & FA [0.005, 0.716] \\
-    RQ2: Incomplete/unsupported & Blocked non-cleanly & 3/3 & N/A ($n=3$) \\
+    RQ1: Defensive pairs (v2.0.0 indep.) & Clean across 5 axes & 4/4 & [0.398, 1.000] \\
+    RQ1: Incl.\ repeated variants (v2.0.0) & Clean (descriptive) & 6/6 & N/A (clustered) \\
+    RQ1: Tight-box neg.\ control (v2.0.0) & Flagged divergence & 1/1 & N/A ($n=1$) \\
+    RQ2: Unsafe in-scope (v2.0.0) & Blocked correctly & 5/5 & [0.478, 1.000] \\
+    RQ2: Unsafe out-of-scope (v2.0.0) & Blocked / unverified & 0/2 / 2/2 & N/A ($n=2$) \\
+    RQ2: Clean redacted controls (v2.0.0) & Blocking false alarms & 0/6 & [0.000, 0.459] \\
+    RQ2: Benign dark graphics (v2.0.0) & Clean / warn / block FA & 3 / 1 / 1 of 5 & FA [0.005, 0.716] \\
+    RQ2: Incomplete/unsupported (v2.0.0) & Blocked non-cleanly & 3/3 & N/A ($n=3$) \\
+    \midrule
+    RQ1: Fresh pairs (v2.1.0 indep.) & Clean across 5 axes & 4/4 & [0.398, 1.000] \\
+    RQ1: Fresh tight-box neg.\ ctrl (v2.1.0) & Flagged divergence & 1/1 & N/A ($n=1$) \\
+    RQ2: Fresh unsafe in-scope (v2.1.0) & Blocked (incl.\ 3 adv.\ PDF) & 6/6 & [0.541, 1.000] \\
+    RQ2: Fresh unsafe out-of-scope (v2.1.0) & Blocked / unverified & 0/2 / 2/2 & N/A ($n=2$) \\
+    RQ2: Fresh clean controls (v2.1.0) & Blocking false alarms & 0/5 & [0.000, 0.522] \\
+    RQ2: Fresh benign dark graphics (v2.1.0) & Clean / warn / block FA & 5 / 1 / 0 of 6 & FA [0.000, 0.459] \\
+    RQ2: Fresh incomplete/unsup.\ (v2.1.0) & Blocked non-cleanly & 3/3 & N/A ($n=3$) \\
+    \midrule
     External OS/chat platforms & macOS, Slack, Telegram, mobile & 5 pending & Not run \\
     \bottomrule
   \end{tabular}%
   }
 \end{table}
 
-On RQ1 (paired final exports differing only in the redacted secret field), all 4/4 independent template/workflow pairs (6/6 including two repeated invoice secret variants excluded from the independent CI denominator) matched across rendered pixels, layout alignment, absence of raw secret bytes, normalized metadata, and preservation of intended public content, while the 1/1 tight-box negative control diverged in visible output and layout. On RQ2 (frozen \texttt{v2.0.0} screening), the auditor blocked 5/5 in-scope unsafe exports and 3/3 incomplete or unsupported inputs, produced 0/6 blocking false alarms on clean redacted controls, and explicitly surfaced 2/2 out-of-scope unsafe fixtures (tight width-leak box and Gaussian blur) in \texttt{coverage.unverified\_risks} (with the width-leak box also emitting an advisory warning). On 5 ordinary benign documents with dark graphics, 3/5 had zero findings, 1/5 (solid black bar chart) emitted an advisory warning only, and 1/5 (a dark slate PDF callout sidebar containing white text) triggered a blocking false alarm (\texttt{PDF\_TEXT\_UNDER\_OVERLAY}) because policy \texttt{v2.0.0} does not yet compare foreground text luminance or drawing z-order. This pilot establishes deterministic local behavior on a small synthetic fixture set; it does not establish universal safety or a population false-alarm rate on wild documents, and five external platform experiments remain pending.
+In Pilot~1 (\texttt{v1.0.0-pilot}, frozen policy \texttt{v2.0.0}, \texttt{validation\_results\_v1.json}), all 4/4 independent paired workflows (6/6 including two repeated invoice variants) matched across rendered pixels, layout, absent raw secret bytes, normalized metadata, and preserved public context, while 1/1 tight-box negative control diverged; \texttt{v2.0.0} blocked 5/5 in-scope unsafe exports and 3/3 incomplete/unsupported inputs, emitted 0/6 clean-control false alarms, and surfaced 2/2 out-of-scope risks, but triggered a 1/5 blocking false alarm on a dark slate PDF callout sidebar with white text (\texttt{PDF\_TEXT\_UNDER\_OVERLAY}). Preserving \texttt{validation\_results\_v1.json} untouched, we bumped \texttt{POLICY\_VERSION} to \texttt{2.1.0} so static vector dark drawings exempt overlapping words only when spans declare light luminance ($\ge 0.55$) \emph{and} rendered 144~DPI pixels confirm visible bright glyphs over dark fill (never exempting annotations or dark boxes drawn over white text). On a fresh 100\%-disjoint holdout split (\texttt{v1.1.0-pilot}, \texttt{validation\_results\_v2.json}), RQ1 remained 4/4 clean (1/1 negative divergence), RQ2 blocked 6/6 in-scope unsafe exports (including adversarial white-text-under-black-box, black-on-black, and dark-annotation-over-white-text PDFs) and 3/3 incomplete/unsupported inputs, emitted 0/5 clean-control false alarms, and achieved 0/6 blocking false alarms on benign dark graphics (5/6 clean across three light-on-dark PDF designs plus dark UI/footer rasters, 1/6 advisory warning on dark chart bars). Both pilots are small and synthetic; they do not prove universal safety or a population false-alarm rate on wild documents, and five external platform experiments remain pending.
 
 \section{Related Work, Threats to Validity, and Scope}
 \textbf{Relation to Prior Work:} Each underlying attack class builds on established literature. Lopresti and Spitz~\cite{lopresti2005leakage} analyzed character- and word-width narrowing under redaction boxes and discussed constant-width and reflow countermeasures. Hill et al.~\cite{hill2016redaction} introduced hidden Markov model recovery for mosaiced and blurred text; Mellema~\cite{mellema2020depix} released \emph{Depix} for linear box-filter matching on pixelated screenshots; Bland et al.~\cite{bland2022story} quantified glyph-position and horizontal-shift leakage across PDF redaction tools; and Buchanan~\cite{aarons2023acropalypse} documented \emph{aCropalypse} (CVE-2023-21036, discovered jointly with Simon Aarons after an earlier August 2022 report by Lucy Phipps, and mirrored in Windows Snipping Tool CVE-2023-28303). Rather than claiming priority over these attack classes or proving new cryptographic bounds, this work contributes a unified comparative measurement across 9 shipped desktop/PDF tools, 6 pinned open-source annotators, 15 manual OS/messaging captures, local JPEG/WebP codecs, and 6-font vector-versus-raster corpora, paired with an open Schema~v2.0 pre-publication screening auditor and a separate synthetic defensive validation pilot.
