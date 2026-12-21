@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import importlib.util
 import random
+import shutil
 import sys
 from pathlib import Path
 
 import numpy as np
+import pytest
 from PIL import Image
 
 TRACK_DIR = Path(__file__).resolve().parents[1]
@@ -188,10 +190,11 @@ def test_redaction_auditor_and_safe_redact(tmp_path: Path):
     assert post["publication_safety_guarantee"] is False
 
 
-def test_upgraded_auditor_realworld_checks(tmp_path: Path):
-    import io
+def test_upgraded_auditor_imagemagick_canv(tmp_path: Path):
     import subprocess
-    import pymupdf
+
+    if shutil.which("convert") is None:
+        pytest.skip("ImageMagick 'convert' binary not installed; skipping caNv crop-offset check")
 
     # 1. PNG caNv chunk from ImageMagick crop without +repage + clean +repage -strip
     card = common.render_document_card(width=320, height=240)
@@ -207,6 +210,13 @@ def test_upgraded_auditor_realworld_checks(tmp_path: Path):
     rep_clean = redaction_audit.audit_file(crop_clean)
     assert rep_clean["outcome"] == "no_findings"
     assert rep_clean["policy"]["blocked"] is False
+
+
+def test_upgraded_auditor_realworld_checks(tmp_path: Path):
+    import io
+    import pymupdf
+
+    card = common.render_document_card(width=320, height=240)
 
     # 2. WebP trailing payload beyond RIFF/WEBP size
     webp_path = tmp_path / "trailing.webp"
@@ -283,6 +293,10 @@ def test_upgraded_auditor_realworld_checks(tmp_path: Path):
 def test_pillar1_live_imagemagick_and_ghostscript(tmp_path: Path):
     import subprocess
     import pymupdf
+
+    missing = [b for b in ("convert", "gs") if shutil.which(b) is None]
+    if missing:
+        pytest.skip(f"Optional CLI binaries not installed ({', '.join(missing)}); skipping live IM/GS test")
 
     tok = "K8M3-P7Q2"
     strip = common.render_token_strip(tok, font_size=36, pad=24)
