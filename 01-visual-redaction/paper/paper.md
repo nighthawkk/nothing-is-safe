@@ -1,4 +1,4 @@
-# The Illusion of Visual Erasure: An Empirical Security Analysis of Image, Document, and Container Redaction Failures, and a Formal Framework for Safe Redaction
+# The Illusion of Visual Erasure: What Survives Redaction Across Editors, PDFs, and Messaging Apps
 
 **Author:** Aman Kumar (`@nighthawkk`), Independent Security Research  
 **Repository:** `nighthawkk/nothing-is-safe` · Track 01 (`01-visual-redaction/`)  
@@ -8,13 +8,13 @@
 
 ## Abstract
 
-Visual redaction is routinely treated as an irreversible erasure boundary: practitioners blur credentials, mosaic text, paint translucent dark marker strokes, draw opaque rectangles in PDFs, or crop sensitive screen regions and publish the result. In practice, widely deployed redaction workflows leak recoverable information at one of three architectural layers:
+Visual redaction is routinely treated as an irreversible erasure boundary: practitioners blur credentials, mosaic text, paint translucent dark marker strokes, draw opaque rectangles in PDFs, or crop sensitive screen regions and publish the result. To measure what actually survives across modern software stacks, we organize redaction failures into three architectural layers:
 
 1. **Signal-retaining linear or geometric transforms** (polar swirl, Gaussian blur, mosaic pixelation),
 2. **Leaky overlay and metric channels** (unexcised PDF text or image streams, 8-bit alpha-blended highlighters, and proportional-font width oracles on 100%-opaque flattened boxes), and
 3. **Container persistence bugs** (un-truncated trailing DEFLATE streams past PNG `IEND` or virtual-canvas crop chunks).
 
-We frame visual redaction leakage via conditional mutual information $I(S; Y \mid C) \le \epsilon$ (in bits) relative to explicitly permitted pre-export context $C$, and pair six deterministic synthetic attacks under stated priors with an empirical study across 9 live desktop/PDF tools and libraries, 6 pinned open-source repositories (source inspection plus Python reimplementations), 15 manual end-to-end captures from proprietary OS editors and live chat services across 5 platforms and 9 distinct app/workflow pairings (Windows Snipping Tool/Photos/Edge, Android Markup/Photos, iOS Markup/Files PDF, Discord, and WhatsApp), a local 7-codec Pillow JPEG/WebP matrix, and a 6-font by 3-entity ($N=1,000$, $m=30$ targets) vector-versus-raster corpus. Our measurements recover 40/40 characters (5/5 tokens) from ImageMagick blur/pixelation and 32/32 (4/4 tokens) from GIMP 2.10 Gaussian blur, expose linear-RGB compositing in GIMP `gegl:pixelize` (6/32 chars, 18.75% naive sRGB vs. **32/32, 100.0%** after IEC 61966-2-1 linearization), recover 79/80 chars (98.75%, 9/10 tokens) on a Python reimplementation of ShareX default pixelation and 66/80 (82.50%, 3/10 tokens) on ksnip 4-pass IIR blur while Flameshot's outer-fringe control stays near chance (3/80, 3.75%, 0/10 tokens), show on single-upload probes that live WhatsApp Standard JPEG transcoding retains 97.6%/89.3% pixel-level highlighter Interior Ink F1 (1 two-band probe) and decodes the single reused $8\times 8$ pixelated probe token (1/1 token, 9/9 chars, `K7M4-P9R2`), recover every covered target beneath Microsoft Edge `/Ink` (1/1 covered; 3/3 in PDF) and iOS Quartz `/Stamp` PencilKit (2/2 covered; 3/3 in PDF) annotations, and narrow a closed 1,000-name directory to 28 candidates ($\log_2(1000/28) \approx 5.16$ bits exact-match reduction; 62 at $\pm 1$ px sensitivity) on single Windows Snipping Tool and Android pen captures (up to 8.59 mean log-ratio bits on 11 pt vector PDFs). Finally, we release [`redaction_audit.py`](../auditor/redaction_audit.py) as an automated pre-publication screening step (separating findings, check coverage, and unverified risks rather than certifying an $\epsilon$ bound) covering annotation `/AP` appearance streams, PNG `oFFs`/`caNv` chunks, WebP trailers, incremental PDF revisions, and embedded image XObjects.
+Using conditional mutual information $I(S; Y \mid C) \le \epsilon$ (in bits) relative to explicitly permitted pre-export context $C$ as an accounting model, we pair six deterministic synthetic text/document attacks under stated priors with a comparative empirical study across 9 live desktop/PDF tools and libraries, 6 pinned open-source repositories (source inspection plus Python reimplementations), 15 manual end-to-end captures from proprietary OS editors and live chat services across 5 platforms and 9 distinct app/workflow pairings (Windows Snipping Tool/Photos/Edge, Android Markup/Photos, iOS Markup/Files PDF, Discord, and WhatsApp), a local 7-codec Pillow JPEG/WebP matrix, and a 6-font by 3-entity ($N=1,000$, $m=30$ targets) vector-versus-raster corpus. Our measurements recover 40/40 characters (5/5 tokens) from ImageMagick blur/pixelation and 32/32 (4/4 tokens) from GIMP 2.10 Gaussian blur, expose linear-RGB compositing in GIMP `gegl:pixelize` (6/32 chars, 18.75% naive sRGB vs. **32/32, 100.0%** after IEC 61966-2-1 linearization), recover 79/80 chars (98.75%, 9/10 tokens) on a Python reimplementation of ShareX default pixelation and 66/80 (82.50%, 3/10 tokens) on ksnip 4-pass IIR blur while Flameshot's outer-fringe control stays near chance (3/80, 3.75%, 0/10 tokens), show on single-upload probes that live WhatsApp Standard JPEG transcoding retains 97.6%/89.3% pixel-level highlighter Interior Ink F1 (1 two-band probe) and decodes the single reused $8\times 8$ pixelated probe token (1/1 token, 9/9 chars, `K7M4-P9R2`), recover every covered target beneath Microsoft Edge `/Ink` (1/1 covered; 3/3 in PDF) and iOS Quartz `/Stamp` PencilKit (2/2 covered; 3/3 in PDF) annotations, and narrow a closed 1,000-name directory to 28 candidates ($\log_2(1000/28) \approx 5.16$ bits exact-match reduction; 62 at $\pm 1$ px sensitivity) on single Windows Snipping Tool and Android pen captures (up to 8.59 mean log-ratio bits on 11 pt vector PDFs). Finally, we release [`redaction_audit.py`](../auditor/redaction_audit.py) (Schema v2.0) as an automated pre-publication screening step (separating findings, check coverage, and unverified risks rather than certifying an $\epsilon$ bound) and evaluate it separately in a small synthetic defensive validation pilot.
 
 ---
 
@@ -22,7 +22,7 @@ We frame visual redaction leakage via conditional mutual information $I(S; Y \mi
 
 Across engineering bug reports, journalism, legal discovery, and chat platforms, visual redaction is the primary barrier separating public artifacts from sensitive secrets. Security failures in redacted media stem from a flawed mental model that equates *human illegibility* with *mathematical unrecoverability*.
 
-Each common heuristic fails under elementary signal processing, font-metric geometry, or container forensics: a Gaussian blur is linear convolution; a mosaic grid is a low-rank box-filter projection; a 95%- or 98%-opacity black marker preserves surviving 8-bit quantization steps; a tight solid `#000000` box over proportional text broadcasts exact glyph-width constraints; and an exported PDF or un-truncated PNG crop can preserve hidden layers or bytes past `IEND`. Sections 2–5 define the leakage model and quantify six synthetic vectors, Sections 6–8 test deployed software, open-source annotators, lossy codecs, and multi-font corpora, and Sections 9–11 define our five-rule defensive workflow and open pre-publication screening auditor.
+Each common heuristic fails in deployed editors, document exporters, or messaging pipelines under elementary signal processing, font-metric geometry, or container forensics: a Gaussian blur is linear convolution; a mosaic grid is a low-rank box-filter projection; a 95%- or 98%-opacity black marker preserves surviving 8-bit quantization steps; a tight solid `#000000` box over proportional text broadcasts exact glyph-width constraints; and an exported PDF or un-truncated PNG crop can preserve hidden layers or bytes past `IEND`. This paper centers on comparative empirical evidence across editors, PDFs, and messaging workflows: Sections 2–5 define the conditional mutual-information accounting model and six controlled synthetic baselines on text/document fixtures, Sections 6–8 test deployed software, open-source annotators, manual OS/chat captures, lossy codecs, and multi-font corpora, and Sections 9–11 present our five-rule defensive workflow, Schema v2.0 pre-publication screening auditor, and a separate synthetic defensive validation pilot.
 
 ---
 
@@ -295,7 +295,7 @@ Raster leakage also rises monotonically with point size on $N=1,000$ synthetic n
 
 ---
 
-## 9. Evolution: Five-Rule Defensive Redaction Workflow
+## 9. Evolution: Five-Rule Defensive Workflow & Pre-Publication Screening
 
 To mitigate the failure modes measured in Sections 3–8, workflows should enforce five engineering controls alongside manual visual review of the final shared file:
 
@@ -303,50 +303,72 @@ To mitigate the failure modes measured in Sections 3–8, workflows should enfor
 2. **R2: Enforce 100% Opacity & Constant-Width Bars.** Eliminate translucent strokes across sRGB and linear-RGB stacks and mask proportional text with full-line or constant-width bars so trailing glyph coordinates do not vary with secret width.
 3. **R3: Strip Underlying PDF Text, Image XObjects & History.** Remove vector spans, covered embedded images (`PDF_REDACT_IMAGE_PIXELS`), XMP/Info metadata, and incremental history rather than drawing boxes, PencilKit stamps, or incremental ink annotations.
 4. **R4: Fresh-Buffer Container Serialization.** Export into newly allocated PNG, JPEG, or WebP buffers, strip `oFFs`/`caNv`/EXIF/XMP metadata chunks, and verify zero trailing bytes past EOF.
-5. **R5: Automated Pre-Publication Screening.** Run [`redaction_audit.py`](../auditor/redaction_audit.py) as a pre-publication screening step checking PNG/JPEG/WebP trailing bytes, `oFFs`/`caNv` chunks, dark-box contrast deltas ($\Delta \le 80$), deterministic mosaic grid periodicity, PDF vector and `/AP` appearance-stream annotation overlays, incremental PDF revisions, embedded image XObjects, and unstripped metadata.
+5. **R5: Automated Pre-Publication Screening.** Run [`redaction_audit.py`](../auditor/redaction_audit.py) (Schema v2.0) as a pre-publication screening step checking PNG/JPEG/WebP trailing bytes, `oFFs`/`caNv` chunks, dark-box contrast deltas ($\Delta \le 80$), deterministic mosaic grid periodicity, PDF vector and `/AP` appearance-stream annotation overlays, incremental PDF revisions, embedded image XObjects, and unstripped metadata.
 
-**Scope of Guarantees:** Neither these five rules nor `redaction_audit.py` proves or certifies an information-theoretic $\epsilon$ bound from Definition 1 on an arbitrary document. Passing automated screening (zero blocking findings with complete required coverage) rules out only the checked structural, pixel, and container defects; proportional-font width side channels, feathered stroke edges, arbitrary blur/warp filters, and surrounding contextual clues remain unverified without human visual inspection of the final shared artifact.
+### 9.1 Auditor Reporting Contract & Scope of Guarantees
+
+In `redaction_audit.py` Schema v2.0 (`POLICY_VERSION = 2.0.0`; see [`REPORTING_CONTRACT.md`](../auditor/REPORTING_CONTRACT.md)), the auditor omits any blanket `safe_to_publish` boolean. Each report separates `findings_outcome` (`no_findings` vs. `findings_detected`), `coverage_outcome` (`complete` vs. `incomplete`), per-check statuses (`completed`, `not_applicable`, `skipped`, `unsupported`, `failed`), blocking findings vs. advisory warnings, explicit `coverage.unverified_risks`, and CI exit codes (`0` non-blocked with complete required coverage, `1` blocked by findings, `2` input/CLI error, `3` blocked by incomplete required coverage, `4` both findings and incomplete coverage).
+
+Neither these five rules nor `redaction_audit.py` proves or certifies an information-theoretic $\epsilon$ bound from Definition 1 on an arbitrary document. Exit code `0` rules out only the checked structural, pixel, and container defects; proportional-font width side channels, feathered stroke edges, arbitrary blur/warp filters, and surrounding contextual clues remain unverified without human visual inspection of the final shared artifact.
+
+### 9.2 Post-v1.0.1 Synthetic Defensive Validation Pilot
+
+Separate from the historical `v1.0.1-track01` benchmarks in Sections 3–8, we ran a versioned synthetic-only pilot ([`PROTOCOL.md`](../defensive_validation/PROTOCOL.md), `suite_version = 1.0.0-pilot`, [`validation_results_v1.json`](../defensive_validation/validation_results_v1.json)) under frozen auditor policy `v2.0.0` with a strict development-versus-holdout split by entire template and workflow:
+
+| Holdout Category | Metric | Observed | 95% Exact CI |
+| :--- | :--- | ---: | ---: |
+| RQ1: Paired defensive workflows (indep.) | Clean across all 5 axes | 4/4 | [0.398, 1.000] |
+| RQ1: Incl. repeated invoice variants | Clean (descriptive) | 6/6 | N/A (clustered) |
+| RQ1: Tight-box negative paired control | Flagged visual/layout divergence | 1/1 | N/A ($n=1$) |
+| RQ2: Unsafe labeled (in-scope) | Blocked correctly | 5/5 | [0.478, 1.000] |
+| RQ2: Unsafe labeled (out-of-scope) | Blocked / unverified listed | 0/2 / 2/2 | N/A ($n=2$) |
+| RQ2: Clean redacted controls | Blocking false alarms | 0/6 | [0.000, 0.459] |
+| RQ2: Benign dark graphics | Clean / warn / blocking FA | 3 / 1 / 1 of 5 | FA [0.005, 0.716] |
+| RQ2: Incomplete / unsupported inputs | Blocked non-cleanly | 3/3 | N/A ($n=3$) |
+| External OS & chat platforms | macOS, Slack, Telegram, mobile | 5 pending | Not run |
+
+On holdout RQ1, all 4/4 independent template/workflow pairs (6/6 including two repeated invoice secret variants excluded from the independent CI denominator) matched across rendered pixels, layout, absence of raw secret bytes, normalized metadata, and preserved intended public context, while the 1/1 tight-box negative control diverged in visible pixels and layout. On holdout RQ2 under frozen policy `v2.0.0`, the auditor blocked 5/5 in-scope unsafe exports and 3/3 incomplete/unsupported inputs, produced 0/6 blocking false alarms on clean redacted controls, and surfaced 2/2 out-of-scope unsafe fixtures (tight width-leak box and Gaussian blur) in `coverage.unverified_risks` (with the width-leak box emitting an advisory warning). On 5 ordinary benign documents with dark graphics, 3/5 had zero findings, 1/5 (solid black bar chart) emitted an advisory warning only, and 1/5 (dark slate PDF callout sidebar with white text) triggered a blocking false alarm (`PDF_TEXT_UNDER_OVERLAY`) because v2.0.0 does not yet check foreground text luminance or drawing z-order. This pilot is small and synthetic; identical outputs on finite pairs do not prove universal safety or establish a population false-alarm rate on wild documents, and 5 external platform experiments remain pending.
 
 ---
 
 ## 10. Related Work, Scope & Reproducibility
 
-Prior work established statistical HMM attacks on blurred and mosaiced text [6], linear block matching for pixelation [7], PDF glyph-positioning leakage [8], and PNG truncation recovery [9]. This study bridges synthetic proofs-of-concept with deployed imaging tools, pinned open-source annotators, 15 end-to-end captures from proprietary OS editors and live chat services, lossy codecs, and multi-font corpora.
+**Relation to Prior Work:** Each underlying attack class builds on established literature. Lopresti and Spitz [22] analyzed character- and word-width narrowing under redaction boxes and discussed constant-width and reflow countermeasures. Hill et al. [6] introduced HMM recovery for mosaiced and blurred text; Mellema [7] released *Depix* for linear box-filter matching on pixelated screenshots; Bland et al. [8] quantified glyph-position and shift leakage across PDF redaction tools; and Buchanan [9] documented *aCropalypse* (CVE-2023-21036, discovered jointly with Simon Aarons after an earlier August 2022 report by Lucy Phipps, and mirrored in Windows Snipping Tool CVE-2023-28303). Rather than claiming priority over these attack classes or proving new cryptographic bounds, this work contributes a unified comparative measurement across 9 shipped desktop/PDF tools, 6 pinned open-source annotators, 15 manual OS/messaging captures, local JPEG/WebP codecs, and 6-font vector-versus-raster corpora, paired with an open Schema v2.0 pre-publication screening auditor and a separate synthetic defensive validation pilot.
 
-Two validity boundaries apply. Known-font deconvolution and Depix assume candidate charset and font priors, and lossy compression thresholds depend on stroke width. Our proprietary capture matrix reflects current versions of Windows, Android, iOS, Discord, and WhatsApp (Standard); because closed apps update codecs and markup stacks silently, [`device_captures/`](../04-realworld-ecosystem-audit/device_captures/README.md) keeps our synthetic calibration templates, pre-baked probes, and companion CLI (`audit_device_captures.py`) open so reviewers or teams can re-audit new releases or additional apps (such as macOS Preview, Slack, or Telegram) under identical rules. Every measurement in `nothing-is-safe` runs strictly on locally generated synthetic fixtures.
+**Threats to Validity & Scope:** Three validity boundaries apply. First, every filter and side-channel experiment targets synthetic text, credentials, and document cards; these results do not establish photographic face-identification recovery. Second, known-font deconvolution and Depix assume candidate charset and font priors, and lossy compression thresholds depend on stroke width. Third, our proprietary capture matrix reflects tested versions of Windows, Android, iOS, Discord, and WhatsApp (Standard); because closed apps update codecs and markup stacks silently, [`device_captures/`](../04-realworld-ecosystem-audit/device_captures/README.md) keeps our synthetic calibration templates, pre-baked probes, and companion CLI (`audit_device_captures.py`) open so reviewers or teams can re-audit new releases or additional apps (such as macOS Preview, Slack, or Telegram) under identical rules. Every measurement in `nothing-is-safe` runs strictly on locally generated synthetic fixtures.
 
-To reproduce all experiments, tests, live-capture audits, and PDF builds (including anonymized `--anonymous` CFP drafts):
+To verify portable tests, auditor contract regressions, the defensive validation pilot, claim-ledger checks, historical SHA-256 immutability, and (when Playwright Chromium is installed) the static browser workbench:
 ```bash
-python3 -m pytest -v 01-visual-redaction/tests/test_track1.py
-python3 01-visual-redaction/benchmarks/run_all_benchmarks.py
-python3 01-visual-redaction/04-realworld-ecosystem-audit/run_realworld_benchmarks.py
-python3 01-visual-redaction/04-realworld-ecosystem-audit/device_captures/audit_device_captures.py --samples-dir 01-visual-redaction/04-realworld-ecosystem-audit/device_captures/samples
+python3 01-visual-redaction/scripts/verify_track01.py
 python3 01-visual-redaction/paper/build_pdf.py
 python3 01-visual-redaction/paper/build_pdf.py --anonymous
 ```
+
+See [`benchmarks/PROVENANCE_INDEX.md`](../benchmarks/PROVENANCE_INDEX.md) for the complete table/figure provenance manifest and explicit separation between portable verification and manually collected captures.
 
 ---
 
 ## 11. References
 
-1. N. Wiener (1949). *Extrapolation, Interpolation, and Smoothing of Stationary Time Series*. MIT Press.
-2. W. H. Richardson (1972). *Bayesian-Based Iterative Method of Image Restoration*. JOSA 62(1):55–59.
-3. L. B. Lucy (1974). *An Iterative Technique for the Rectification of Observed Distributions*. Astron. J. 79:745–754.
+1. N. Wiener (1949). *Extrapolation, Interpolation, and Smoothing of Stationary Time Series*. Technology Press of MIT and John Wiley & Sons.
+2. W. H. Richardson (1972). *Bayesian-Based Iterative Method of Image Restoration*. JOSA 62(1):55–59. DOI: `10.1364/JOSA.62.000055`.
+3. L. B. Lucy (1974). *An Iterative Technique for the Rectification of Observed Distributions*. Astron. J. 79(6):745–754.
 4. C. E. Shannon (1948). *A Mathematical Theory of Communication*. Bell Syst. Tech. J. 27(3):379–423.
-5. Z. Wang et al. (2004). *Image Quality Assessment: From Error Visibility to Structural Similarity*. IEEE TIP 13(4):600–612.
-6. S. Hill, Z. Zhou, L. Saul, H. Shacham (2016). *On the (In)effectiveness of Mosaicing and Blurring as Tools for Document Redaction*. PoPETs 2016(4):403–417.
-7. S. Mellema (2020). *Depix: Recovering Passwords from Pixelized Screenshots Using Linear Box-Filter Inversion*.
-8. M. Bland, A. Iyer, K. Levchenko (2023). *Story Beyond the Eye: Glyph Positions Break PDF Text Redaction*. PoPETs 2023(3):43–61.
-9. S. Aarons & D. Buchanan (2023). *aCropalypse: Partial Recovery of Truncated-Failure Cropped PNG Screenshots (CVE-2023-21036)*.
-10. L. P. Deutsch (1996). *RFC 1951: DEFLATE Compressed Data Format Specification v1.3*.
-11. ISO/IEC 15948:2004 (PNG) & ISO 32000-1:2008 (PDF 1.7).
-12. ImageMagick Studio LLC (2026). *ImageMagick Image Processing Utilities (v6.9.12)*.
-13. The GIMP Development Team (2026). *GNU Image Manipulation Program (v2.10) Script-Fu and GEGL Reference*.
-14. Flameshot Contributors (2026). *Flameshot PixelateTool and MarkerTool Implementation (commit `b7919345`)*. GitHub.
-15. ShareX Team (2026). *ShareX ImageEditor Effect Annotations (commit `9a806cad`)*. GitHub.
-16. D. Porobic & ksnip Contributors (2026). *kImageAnnotator AnnotationPixelate and ImageBlurrer (commit `4bd6c3af`)*. GitHub.
-17. Mozilla Foundation (2026). *PDF.js Display Annotation Editor Layer (commit `79cabe36`)*. GitHub.
-18. M. Lee & First Look Media (2020). *pdf-redact-tools: Rasterized PDF Redaction Pipeline (commit `e407942f`)*. GitHub.
-19. Freedom of the Press Foundation (2026). *Dangerzone: Sandboxed Document-to-Pixels Sanitization (commit `8ad2d42f`)*. GitHub.
-20. Artifex Software Inc. (2026). *PyMuPDF and MuPDF Redaction API Documentation*.
-21. Artifex Software Inc. (2026). *Ghostscript PDF Output Device Reference (v10.02)*.
+5. Z. Wang, A. C. Bovik, H. R. Sheikh, E. P. Simoncelli (2004). *Image Quality Assessment: From Error Visibility to Structural Similarity*. IEEE TIP 13(4):600–612.
+6. S. Hill, Z. Zhou, L. Saul, H. Shacham (2016). *On the (In)effectiveness of Mosaicing and Blurring as Tools for Document Redaction*. PoPETs 2016(4):403–417. DOI: `10.1515/popets-2016-0047`.
+7. S. Mellema (2020). *Depix: A PoC for a Technique to Recover Plaintext from Pixelized Screenshots*. GitHub (`https://github.com/spipm/Depixelization_poc`).
+8. M. Bland, A. Iyer, K. Levchenko (2023). *Story Beyond the Eye: Glyph Positions Break PDF Text Redaction*. PoPETs 2023(3):43–61. DOI: `10.56553/popets-2023-0069`.
+9. D. Buchanan (Mar. 2023). *Exploiting aCropalypse: Recovering Truncated PNGs*. Technical blog post (CVE-2023-21036, discovered jointly with S. Aarons; `https://www.da.vidbuchanan.co.uk/blog/exploiting-acropalypse.html`).
+10. L. P. Deutsch (May 1996). *RFC 1951: DEFLATE Compressed Data Format Specification version 1.3*. IETF.
+11. ISO/IEC 15948:2004 (PNG) & ISO 32000-1:2008 (PDF 1.7) International Standards.
+12. ImageMagick Studio LLC (accessed Dec. 2026). *ImageMagick Image Processing Utilities (v6.9.12-98)*.
+13. The GIMP Development Team (accessed Dec. 2026). *GNU Image Manipulation Program (v2.10.36) Script-Fu and GEGL Reference*.
+14. Flameshot Contributors (2026-12-16). *Flameshot PixelateTool and MarkerTool Implementation (commit `b7919345`)*. GitHub.
+15. ShareX Team (2026-11-30). *ShareX ImageEditor Effect Annotations (commit `9a806cad`)*. GitHub.
+16. D. Porobic & ksnip Contributors (2026-12-15). *kImageAnnotator AnnotationPixelate and ImageBlurrer (commit `4bd6c3af`)*. GitHub.
+17. Mozilla Foundation (2026-12-15). *PDF.js Display Annotation Editor Layer (commit `79cabe36`)*. GitHub.
+18. M. Lee & First Look Media (2020-05-05). *pdf-redact-tools: Rasterized PDF Redaction Pipeline (commit `e407942f`)*. GitHub.
+19. Freedom of the Press Foundation (2026-12-09). *Dangerzone: Sandboxed Document-to-Pixels Sanitization (commit `8ad2d42f`)*. GitHub.
+20. Artifex Software Inc. (accessed Dec. 2026). *PyMuPDF and MuPDF Redaction API Documentation (v2.2)*.
+21. Artifex Software Inc. (accessed Dec. 2026). *Ghostscript PDF Output Device Reference (v10.02.1)*.
+22. D. Lopresti & A. L. Spitz (Jan. 2005). *Information Leakage Through Document Redaction: Attacks and Countermeasures*. Document Recognition and Retrieval XII (Proc. SPIE 5676):183–190.

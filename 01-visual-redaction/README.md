@@ -32,16 +32,34 @@ All claims below are cross-checked programmatically against immutable stored JSO
 
 ---
 
+## Post-v1.0.1 Synthetic Defensive Validation Pilot (Separate from Historical Benchmarks)
+
+Separate from the immutable `v1.0.1-track01` benchmarks above, [`defensive_validation/PROTOCOL.md`](./defensive_validation/PROTOCOL.md) defines a versioned synthetic-only pilot (`suite_version = 1.0.0-pilot`, [`validation_results_v1.json`](./defensive_validation/validation_results_v1.json)) under frozen auditor policy `v2.0.0` with a development/holdout split by entire template and workflow:
+
+- **RQ1 (Paired Secret-Swapped Workflows, Holdout):** `4/4` independent template/workflow pairs (`95%` exact Clopper-Pearson CI `[0.398, 1.000]`; `6/6` including 2 repeated invoice variants) matched across visible output, layout, absent raw secrets, normalized metadata, and preserved intended public context; `1/1` tight-box negative paired control diverged as expected.
+- **RQ2 (Auditor Pre-Publication Screening, Frozen Policy `v2.0.0`, Holdout):** `5/5` in-scope unsafe blocked (CI `[0.478, 1.000]`, `0` missed); `0/2` out-of-scope unsafe blocked with `2/2` surfaced in `coverage.unverified_risks` (tight width box also triggered an advisory warning); `0/6` blocking false alarms on clean redacted controls (CI `[0.000, 0.459]`); on 5 benign dark-graphic documents, `3/5` were clean, `1/5` emitted an advisory warning (solid black bar chart), and **`1/5` triggered a blocking false alarm** (dark slate PDF callout sidebar with white text matched `PDF_TEXT_UNDER_OVERLAY`, CI `[0.005, 0.716]`); `3/3` incomplete/unsupported inputs were blocked non-cleanly.
+- **Pending external platforms:** `5` external platform experiments (macOS Preview PDF/Crop, Slack, Telegram, future mobile OS re-tests) remain explicitly marked `pending`.
+
+---
+
 ## Quick Start
 
-### 1. Install Dependencies
+### 1. Install Dependencies & Run Unified Verification
 ```bash
 python3 -m pip install -r 01-visual-redaction/requirements.txt
+
+# Runs portable pytest suite, auditor v2.0 contract regressions, defensive pilot,
+# claim-ledger & mutation-rejection checks, SHA-256 immutability, offline links,
+# and (when Playwright Chromium is installed) the local static workbench test.
+# Add --portable-only to skip the browser check with a visible skip notice.
+python3 01-visual-redaction/scripts/verify_track01.py
 ```
+
+See [`benchmarks/PROVENANCE_INDEX.md`](./benchmarks/PROVENANCE_INDEX.md) for table/figure provenance and [`RELEASE_NOTES_CANDIDATE.md`](./RELEASE_NOTES_CANDIDATE.md) for local v2 candidate migration notes.
 
 ### 2. Run Individual Lab PoCs & Ecosystem Audit
 ```bash
-# Lab 01-01: Swirl, Gaussian Blur & Mosaic Pixelation Reversal
+# Lab 01-01: Swirl, Gaussian Blur & Mosaic Pixelation Reversal (synthetic text/UI cards, not faces)
 python3 01-visual-redaction/01-blur-pixelation-swirl/cli.py
 
 # Lab 01-02: PDF Overlay Audit, Alpha Highlighter Stretch & Font-Width Oracle
@@ -55,6 +73,9 @@ python3 01-visual-redaction/04-realworld-ecosystem-audit/run_realworld_benchmark
 
 # Re-audit Live OS & Messaging Captures into a separate v2 output file (preserves historical capture_results.json)
 python3 01-visual-redaction/04-realworld-ecosystem-audit/device_captures/audit_device_captures.py
+
+# Run the separate synthetic defensive validation pilot
+python3 01-visual-redaction/defensive_validation/run_defensive_validation.py
 ```
 
 ### 3. Run the Pre-Publication Screening Auditor (Schema v2.0)
@@ -70,10 +91,8 @@ python3 01-visual-redaction/auditor/redaction_audit.py path/to/file.png --json
 python3 01-visual-redaction/auditor/redaction_audit.py input.png --safe-redact-box 160,35,450,82 --out clean.png
 ```
 
-### 4. Run Tests, Claim-Ledger Verification & Paper Build (Standard + Double-Blind CFP)
+### 4. Rebuild Named & Double-Blind Anonymous Paper PDFs
 ```bash
-python3 -m pytest -v 01-visual-redaction/tests/
-python3 01-visual-redaction/benchmarks/verify_claim_ledger.py
 python3 01-visual-redaction/paper/build_pdf.py
 python3 01-visual-redaction/paper/build_pdf.py --anonymous
 ```
@@ -95,9 +114,12 @@ python3 -m uvicorn server:app --app-dir 01-visual-redaction/demo --port 8000
 ├── 03-acropalypse-png-crop/        # Lab 01-03: buggy_cropper, acropalypse_recover, cli
 ├── 04-realworld-ecosystem-audit/   # Pillars 1-4 (live tools, OSS source/reimpl, local codecs, 6-font corpus) + device_captures/
 ├── auditor/                        # Pre-publication screening redaction_audit.py (Schema v2.0) + REPORTING_CONTRACT.md
-├── benchmarks/                     # Reproducible parameter sweeps, historical JSON records, claim_ledger.json & verifier
+├── benchmarks/                     # Immutable historical JSONs, claim_ledger.json, verifier & PROVENANCE_INDEX.md/.json
+├── defensive_validation/           # Separate versioned synthetic pilot (PROTOCOL.md, runner, validation_results_v1.json)
 ├── demo/                           # Interactive 5-tab browser workbench + local FastAPI server.py
 ├── paper/                          # Research paper (paper.pdf, paper_anonymous.pdf, paper.md, paper.tex, MATH_CORRECTIONS.md, figures/)
-├── tests/                          # Automated pytest suites (core labs, auditor contract regressions, static workbench)
+├── scripts/                        # Unified local verification command (verify_track01.py)
+├── tests/                          # Automated pytest suites (core labs, auditor contract, pilot, reproducibility & static workbench)
+├── RELEASE_NOTES_CANDIDATE.md      # Local release-candidate notes, migration guide & author decisions
 └── requirements.txt
 ```

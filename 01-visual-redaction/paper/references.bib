@@ -1,7 +1,11 @@
+@IEEEtranBSTCTL{IEEEexample:BSTcontrol,
+  CTLdash_repeated_names = "no"
+}
+
 @book{wiener1949extrapolation,
   author    = {Norbert Wiener},
   title     = {Extrapolation, Interpolation, and Smoothing of Stationary Time Series},
-  publisher = {MIT Press},
+  publisher = {Technology Press of MIT and John Wiley \& Sons},
   year      = {1949}
 }
 
@@ -12,7 +16,8 @@
   volume    = {62},
   number    = {1},
   pages     = {55--59},
-  year      = {1972}
+  year      = {1972},
+  doi       = {10.1364/JOSA.62.000055}
 }
 
 @article{lucy1974iterative,
@@ -20,6 +25,7 @@
   title     = {An Iterative Technique for the Rectification of Observed Distributions},
   journal   = {The Astronomical Journal},
   volume    = {79},
+  number    = {6},
   pages     = {745--754},
   year      = {1974}
 }
@@ -44,6 +50,15 @@
   year      = {2004}
 }
 
+@inproceedings{lopresti2005leakage,
+  author    = {Daniel Lopresti and A. Lawrence Spitz},
+  title     = {Information Leakage Through Document Redaction: Attacks and Countermeasures},
+  booktitle = {Document Recognition and Retrieval XII (Proc. SPIE 5676)},
+  pages     = {183--190},
+  year      = {2005},
+  month     = jan
+}
+
 @article{hill2016redaction,
   author    = {Steven Hill and Zhimin Zhou and Lawrence Saul and Hovav Shacham},
   title     = {On the (In)effectiveness of Mosaicing and Blurring as Tools for Document Redaction},
@@ -57,15 +72,15 @@
 
 @misc{mellema2020depix,
   author       = {Sipke Mellema},
-  title        = {Depix: Recovering Passwords from Pixelized Screenshots Using Linear Box-Filter Inversion},
-  howpublished = {Open-Source Security Research Release},
+  title        = {{Depix}: A {PoC} for a Technique to Recover Plaintext from Pixelized Screenshots},
+  howpublished = {GitHub repository},
   year         = {2020},
-  url          = {https://github.com/spipm/Depix}
+  url          = {https://github.com/spipm/Depixelization_poc}
 }
 
 @article{bland2022story,
   author    = {Maxwell Bland and Anushya Iyer and Kirill Levchenko},
-  title     = {Story Beyond the Eye: Glyph Positions Break PDF Text Redaction},
+  title     = {Story Beyond the Eye: Glyph Positions Break {PDF} Text Redaction},
   journal   = {Proceedings on Privacy Enhancing Technologies (PoPETs)},
   volume    = {2023},
   number    = {3},
@@ -75,39 +90,41 @@
 }
 
 @misc{aarons2023acropalypse,
-  author       = {Simon Aarons and David Buchanan},
-  title        = {aCropalypse: Partial Recovery of Truncated-Failure Cropped PNG Screenshots (CVE-2023-21036)},
-  howpublished = {Vulnerability Disclosure and Technical Write-Up},
+  author       = {David Buchanan},
+  title        = {Exploiting {aCropalypse}: Recovering Truncated {PNGs}},
+  howpublished = {Technical blog post (CVE-2023-21036, discovered jointly with Simon Aarons)},
+  month        = mar,
   year         = {2023},
   url          = {https://www.da.vidbuchanan.co.uk/blog/exploiting-acropalypse.html}
 }
 
 @techreport{rfc1951deflate,
   author      = {L. Peter Deutsch},
-  title       = {DEFLATE Compressed Data Format Specification version 1.3},
+  title       = {{DEFLATE} Compressed Data Format Specification version 1.3},
   institution = {IETF},
   type        = {RFC},
   number      = {1951},
+  month       = may,
   year        = {1996}
 }
 
-@standard{iso15948png,
-  title        = {Information Technology --- Computer Graphics and Image Processing --- Portable Network Graphics (PNG): Functional Specification},
-  organization = {ISO/IEC},
-  number       = {ISO/IEC 15948:2004},
+@misc{iso15948png,
+  author       = {{ISO/IEC}},
+  title        = {Information Technology: Computer Graphics and Image Processing: Portable Network Graphics ({PNG}) Functional Specification ({ISO/IEC} 15948:2004)},
+  howpublished = {International Standard},
   year         = {2004}
 }
 
-@standard{iso32000pdf,
-  title        = {Document Management --- Portable Document Format --- Part 1: PDF 1.7},
-  organization = {International Organization for Standardization},
-  number       = {ISO 32000-1:2008},
+@misc{iso32000pdf,
+  author       = {{International Organization for Standardization}},
+  title        = {Document Management: Portable Document Format, Part 1: {PDF} 1.7 ({ISO} 32000-1:2008)},
+  howpublished = {International Standard},
   year         = {2008}
 }
 
 @misc{flameshot2026,
   author       = {{Flameshot Contributors}},
-  title        = {Flameshot: PixelateTool and MarkerTool Implementation (commit b7919345)},
+  title        = {{Flameshot}: {PixelateTool} and {MarkerTool} Implementation (commit b7919345, 2026-12-16)},
   year         = {2026},
   howpublished = {GitHub repository},
   url          = {https://github.com/flameshot-org/flameshot}
@@ -115,7 +132,7 @@
 
 @misc{sharex2026,
   author       = {{ShareX Team}},
-  title        = {ShareX ImageEditor Effect Annotations (commit 9a806cad)},
+  title        = {{ShareX} {ImageEditor} Effect Annotations (commit 9a806cad, 2026-11-30)},
   year         = {2026},
   howpublished = {GitHub repository},
   url          = {https://github.com/ShareX/ShareX}
@@ -123,7 +140,7 @@
 
 @misc{kimageannotator2026,
   author       = {Damir Porobic and {ksnip Contributors}},
-  title        = {kImageAnnotator: AnnotationPixelate and ImageBlurrer (commit 4bd6c3af)},
+  title        = {{kImageAnnotator}: {AnnotationPixelate} and {ImageBlurrer} (commit 4bd6c3af, 2026-12-15)},
   year         = {2026},
   howpublished = {GitHub repository},
   url          = {https://github.com/ksnip/kImageAnnotator}
@@ -131,7 +148,7 @@
 
 @misc{pdfjs2026,
   author       = {{Mozilla Foundation}},
-  title        = {PDF.js Display Annotation Editor Layer (commit 79cabe36)},
+  title        = {{PDF.js} Display Annotation Editor Layer (commit 79cabe36, 2026-12-15)},
   year         = {2026},
   howpublished = {GitHub repository},
   url          = {https://github.com/mozilla/pdf.js}
@@ -139,7 +156,7 @@
 
 @misc{pdfredacttools2020,
   author       = {Micah Lee and {First Look Media}},
-  title        = {pdf-redact-tools: Rasterized PDF Redaction Pipeline (commit e407942f)},
+  title        = {pdf-redact-tools: Rasterized {PDF} Redaction Pipeline (commit e407942f, 2020-05-05)},
   year         = {2020},
   howpublished = {GitHub repository},
   url          = {https://github.com/firstlookmedia/pdf-redact-tools}
@@ -147,7 +164,7 @@
 
 @misc{dangerzone2026,
   author       = {{Freedom of the Press Foundation}},
-  title        = {Dangerzone: Sandboxed Document-to-Pixels Sanitization (commit 8ad2d42f)},
+  title        = {{Dangerzone}: Sandboxed Document-to-Pixels Sanitization (commit 8ad2d42f, 2026-12-09)},
   year         = {2026},
   howpublished = {GitHub repository},
   url          = {https://github.com/freedomofpress/dangerzone}
@@ -155,28 +172,28 @@
 
 @manual{imagemagick2026,
   author       = {{ImageMagick Studio LLC}},
-  title        = {ImageMagick Image Processing Utilities (v6.9.12)},
+  title        = {ImageMagick Image Processing Utilities (v6.9.12-98, accessed Dec. 2026)},
   year         = {2026},
   url          = {https://legacy.imagemagick.org}
 }
 
 @manual{gimp2026,
   author       = {{The GIMP Development Team}},
-  title        = {GNU Image Manipulation Program (v2.10) Script-Fu and GEGL Reference},
+  title        = {GNU Image Manipulation Program (v2.10.36) Script-Fu and GEGL Reference (accessed Dec. 2026)},
   year         = {2026},
   url          = {https://www.gimp.org}
 }
 
 @manual{pymupdf2026,
   author       = {{Artifex Software Inc.}},
-  title        = {PyMuPDF and MuPDF Redaction API Documentation},
+  title        = {PyMuPDF and MuPDF Redaction API Documentation (v2.2, accessed Dec. 2026)},
   year         = {2026},
   url          = {https://pymupdf.readthedocs.io}
 }
 
 @manual{ghostscript2026,
   author       = {{Artifex Software Inc.}},
-  title        = {Ghostscript PDF Output Device Reference (v10.02)},
+  title        = {Ghostscript PDF Output Device Reference (v10.02.1, accessed Dec. 2026)},
   year         = {2026},
   url          = {https://www.ghostscript.com}
 }

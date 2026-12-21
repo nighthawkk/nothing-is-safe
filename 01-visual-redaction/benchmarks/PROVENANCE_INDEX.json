@@ -272,7 +272,7 @@
       "output_locations": ["01-visual-redaction/paper/paper.tex", "01-visual-redaction/paper/paper.md", "01-visual-redaction/paper/paper.pdf"]
     },
     {
-      "artifact_id": "Defensive Validation Pilot (v1.0.0-pilot)",
+      "artifact_id": "Table XIV (Defensive Validation Pilot, v1.0.0-pilot)",
       "kind": "table",
       "source_commit_or_release": "track01/hardening-audit-repro (separate from v1.0.1-track01)",
       "evidence_category": "synthetic_benchmark",
@@ -282,8 +282,14 @@
       "random_seed": "1001-1006 (dev), 2001-2032 (holdout)",
       "aggregation_rule": "Separate RQ1 paired 5-axis divergence counts and RQ2 frozen-policy v2.0.0 screening counts with exact 95% Clopper-Pearson CIs on independent units",
       "sample_count": "Holdout: 4 indep defensive pairs (+2 variants), 1 neg pair, 6 clean controls, 5 benign dark graphics, 5 in-scope unsafe, 2 out-of-scope unsafe, 3 incomplete/unsupported, 5 pending external",
-      "rendering_command": "python3 01-visual-redaction/defensive_validation/run_defensive_validation.py",
-      "output_locations": ["01-visual-redaction/defensive_validation/validation_results_v1.json", "01-visual-redaction/paper/paper.tex"]
+      "rendering_command": "python3 01-visual-redaction/defensive_validation/run_defensive_validation.py && python3 01-visual-redaction/paper/build_pdf.py",
+      "output_locations": [
+        "01-visual-redaction/defensive_validation/validation_results_v1.json",
+        "01-visual-redaction/paper/paper.tex",
+        "01-visual-redaction/paper/paper.md",
+        "01-visual-redaction/paper/paper.pdf",
+        "01-visual-redaction/paper/paper_anonymous.pdf"
+      ]
     },
     {
       "artifact_id": "Figure 1",
