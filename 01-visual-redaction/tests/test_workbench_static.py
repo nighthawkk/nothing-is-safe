@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import functools
 import http.server
+import re
 import shutil
 import socketserver
 import threading
@@ -209,8 +210,8 @@ def test_workbench_static_ui_accessibility_and_v2_semantics(tmp_path: Path):
             overflow_narrow_tab1 = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
             assert overflow_narrow_tab1 <= 2
 
-            # Live status announcement updated
-            assert page.locator("#live-status").inner_text().strip() != ""
+            # Live status announcement updated (populated on requestAnimationFrame by announceStatus)
+            expect(page.locator("#live-status")).to_have_text(re.compile(r"\S+"))
 
             browser.close()
     finally:
