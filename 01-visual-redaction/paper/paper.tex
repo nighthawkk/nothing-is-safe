@@ -45,7 +45,7 @@
 \maketitle
 
 \begin{abstract}
-Visual redaction is routinely treated as an irreversible erasure boundary: practitioners blur credentials, mosaic text, paint dark marker strokes, draw opaque rectangles in PDFs, or crop sensitive screen regions and publish the result. In practice, widely deployed redaction workflows leak recoverable information at one of three architectural layers: (1)~\emph{signal-retaining linear or geometric transforms} (polar swirl, Gaussian blur, mosaic pixelation), (2)~\emph{leaky overlay and metric channels} (unexcised PDF text or image streams, 8-bit alpha-blended highlighters, and proportional-font width oracles), and (3)~\emph{container persistence bugs} (un-truncated trailing DEFLATE streams past PNG \texttt{IEND} or virtual-canvas crop chunks). We frame visual redaction leakage via conditional mutual information $I(S; Y \mid C) \le \epsilon$ (in bits) relative to explicitly permitted pre-export context $C$, and pair six deterministic synthetic attacks with an empirical study across 8 live desktop/PDF tools, 6 pinned open-source repositories, 15 end-to-end captures from proprietary OS editors and live chat services (Windows Snipping Tool/Photos/Edge, Android Markup/Photos, iOS Markup/Files PDF, Discord, and WhatsApp), a 7-codec JPEG/WebP re-encoding matrix, and a 6-font by 3-entity ($N=1{,}000$) vector-versus-raster corpus. Our measurements recover 100.0\% of characters from ImageMagick blur/pixelation and GIMP~2.10 Gaussian blur, expose linear-RGB compositing in GIMP \texttt{gegl:pixelize} (18.8\% naive sRGB vs.\ 100.0\% after IEC~61966-2-1 linearization), break default ShareX pixelation (98.75\%) and ksnip 4-pass IIR blur (82.50\%) while Flameshot's outer-fringe control stays at chance (3.75\%), show that live WhatsApp JPEG transcoding preserves 97.6\%/89.3\% highlighter Ink~F1 and 100.0\% exact Depix recovery, recover 100\% of text beneath Microsoft Edge \texttt{/Ink} and iOS Quartz \texttt{/Stamp} PencilKit PDF overlays, and narrow a 1,000-name directory to 28 candidates ($\log_2(1000/28) \approx 5.16$~bits under a uniform closed-set prior; 62 at $\pm 1$~px) on real Snipping Tool/Android pen captures (and up to 8.59 mean log-ratio bits on 11~pt vector PDFs). Finally, we release \texttt{redaction\_audit.py} as an automated pre-publication screening step (separating findings, check coverage, and unverified risks rather than certifying an $\epsilon$ bound) covering annotation \texttt{/AP} appearance streams, PNG \texttt{oFFs}/\texttt{caNv} chunks, WebP trailers, incremental PDF revisions, and embedded image XObjects.
+Visual redaction is routinely treated as an irreversible erasure boundary: practitioners blur credentials, pixelate text, paint dark marker strokes, draw opaque rectangles in PDFs, or crop sensitive screen regions and publish the result. In practice, widely deployed redaction workflows leak recoverable information at one of three architectural layers: (1)~\emph{signal-retaining linear or geometric transforms} (polar swirl, Gaussian blur, mosaic pixelation), (2)~\emph{leaky overlay and metric channels} (unexcised PDF text or image streams, 8-bit alpha-blended highlighters, and proportional-font width oracles), and (3)~\emph{container persistence bugs} (un-truncated trailing DEFLATE streams past PNG \texttt{IEND} or virtual-canvas crop chunks). We frame visual redaction leakage via conditional mutual information $I(S; Y \mid C) \le \epsilon$ (in bits) relative to explicitly permitted pre-export context $C$, and pair six deterministic synthetic attacks under stated priors with an empirical study across 9 live desktop/PDF tools and libraries, 6 pinned open-source repositories (source inspection plus Python reimplementations), 15 manual end-to-end captures from proprietary OS editors and live chat services across 5 platforms and 9 distinct app/workflow pairings (Windows Snipping Tool/Photos/Edge, Android Markup/Photos, iOS Markup/Files PDF, Discord, and WhatsApp), a local 7-codec Pillow JPEG/WebP matrix, and a 6-font by 3-entity ($N=1{,}000$, $m=30$ targets) vector-versus-raster corpus. Our measurements recover 40/40 characters (5/5 tokens) from ImageMagick blur/pixelation and 32/32 (4/4 tokens) from GIMP~2.10 Gaussian blur, expose linear-RGB compositing in GIMP \texttt{gegl:pixelize} (6/32 chars, 18.75\% naive sRGB vs.\ 32/32, 100.0\% after IEC~61966-2-1 linearization), recover 79/80 chars (98.75\%, 9/10 tokens) on a Python reimplementation of ShareX default pixelation and 66/80 (82.50\%, 3/10 tokens) on ksnip 4-pass IIR blur while Flameshot's outer-fringe control stays near chance (3/80, 3.75\%, 0/10 tokens), show on single-upload probes that live WhatsApp Standard JPEG transcoding retains 97.6\%/89.3\% pixel-level highlighter Interior Ink~F1 (1 two-band probe) and decodes the single reused $8\times 8$ pixelated probe token (1/1 token, 9/9 chars, \texttt{K7M4-P9R2}), recover every covered target beneath Microsoft Edge \texttt{/Ink} (1/1 covered; 3/3 in PDF) and iOS Quartz \texttt{/Stamp} PencilKit (2/2 covered; 3/3 in PDF) annotations, and narrow a closed 1,000-name directory to 28 candidates ($\log_2(1000/28) \approx 5.16$~bits exact-match reduction; 62 at $\pm 1$~px sensitivity) on single Windows Snipping Tool and Android pen captures (up to 8.59 mean log-ratio bits on 11~pt vector PDFs). Finally, we release \texttt{redaction\_audit.py} as an automated pre-publication screening step (separating findings, check coverage, and unverified risks rather than certifying an $\epsilon$ bound) covering annotation \texttt{/AP} appearance streams, PNG \texttt{oFFs}/\texttt{caNv} chunks, WebP trailers, incremental PDF revisions, and embedded image XObjects.
 \end{abstract}
 
 \section{Introduction}
@@ -149,11 +149,11 @@ Precomputing blurred single-glyph patches across $|\Sigma|=37$ symbols and execu
 \end{table}
 
 \subsection{Mosaic Pixelation and Blind Grid Phase Detection}
-Deterministic pixelation partitions an image on grid phase $(o_x, o_y)$ and replaces each $b\times b$ cell with its mean, an exact linear projection~\cite{hill2016redaction,mellema2020depix}. Because pixel differences vanish strictly inside blocks, selecting the largest $b$ whose interior jump energy falls below $10^{-3}$ of total jump energy yields 100\% blind grid and phase detection across all 70 tested images. Vectorized block-sum beam search achieves 100.0\% exact recovery through $b=10$~px and 93.75\% character accuracy at $b=14$~px before glyph collisions degrade accuracy to 75.0\% at $b=16$~px (Table~\ref{tab:pix}, Fig.~\ref{fig:blur_pix}b).
+Deterministic pixelation partitions an image on grid phase $(o_x, o_y)$ and replaces each $b\times b$ cell with its mean, an exact linear projection~\cite{hill2016redaction,mellema2020depix}. Across 10 synthetic 8-character tokens (seed~99) rendered at 7 block sizes $b \in \{4,6,8,10,12,14,16\}$ (70 rendered strips total, not 70 independent documents), selecting the largest $b$ whose interior jump energy falls below $10^{-3}$ of total jump energy yields blind grid and phase detection on 70/70 strips. Vectorized block-sum beam search achieves 80/80 characters (10/10 tokens) through $b=10$~px, 78/80 (97.5\%, 8/10) at $b=12$~px, and 75/80 (93.75\%, 8/10) at $b=14$~px before glyph collisions degrade accuracy to 60/80 (75.0\%, 3/10) at $b=16$~px (Table~\ref{tab:pix}, Fig.~\ref{fig:blur_pix}b).
 
 \begin{table}[t]
   \centering
-  \caption{Depix Mosaic Grid Detection and Block-Matching Recovery}
+  \caption{Depix Mosaic Grid Detection and Block-Matching Recovery (10 Reused 8-Char Tokens $\times$ 7 Block Sizes)}
   \label{tab:pix}
   \small
   \resizebox{\linewidth}{!}{%
@@ -176,7 +176,7 @@ Deterministic pixelation partitions an image on grid phase $(o_x, o_y)$ and repl
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig2_blur_pixel_curves.png}
-  \caption{(a)~Gaussian blur PSNR restoration and known-font linear beam decoding accuracy across $\sigma \in [1.0, 7.0]$~px. (b)~Blind grid-phase detection and linear block-matching recovery across mosaic block sizes $b \in [4, 16]$~px.}
+  \caption{(a)~Gaussian blur PSNR restoration and known-font linear beam decoding accuracy across $\sigma \in [1.0, 7.0]$~px (10 reused 8-char tokens, seed~42). (b)~Blind grid-phase detection and linear block-matching recovery across mosaic block sizes $b \in [4, 16]$~px (10 reused 8-char tokens, seed~99).}
   \label{fig:blur_pix}
 \end{figure*}
 
@@ -186,11 +186,11 @@ Deterministic pixelation partitions an image on grid phase $(o_x, o_y)$ and repl
 In PDF 1.7~\cite{iso32000pdf}, painting opaque black rectangles (\texttt{re f}) above existing text operators leaves the underlying character streams untouched. Auditing synthetic memos via \texttt{pypdf} content-stream parsing and bounding-box overlap extracts 100\% of masked tokens verbatim, whereas excising secret spans prior to rendering eliminates text recovery completely.
 
 \subsection{Alpha Highlighters and the 8-Bit Quantization Cliff}
-Translucent dark marker strokes blend source luminance $L$ with black ink via $Y = \mathrm{round}((1-\alpha)L)$. In 8-bit channels, white background ($255$) and black ink ($0$) remain separable whenever $\Delta = \mathrm{round}(255(1-\alpha)) \ge 1$, i.e., for all $\alpha \le 0.998$. Linear contrast stretching plus Otsu thresholding achieves 99.73\% binary match at $\alpha=0.98$ ($\Delta=5$) and 95.66\% at $\alpha=0.998$ ($\Delta=1$), collapsing to unrecoverable ($\Delta=0$) strictly at $\alpha=1.0$ (Table~\ref{tab:hl}, Fig.~\ref{fig:hl}).
+Translucent dark marker strokes blend source luminance $L$ with black ink via $Y = \mathrm{round}((1-\alpha)L)$. In 8-bit channels, white background ($255$) and black ink ($0$) remain separable whenever $\Delta = \mathrm{round}(255(1-\alpha)) \ge 1$, i.e., for all $\alpha \le 0.998$. On 1 lossless synthetic sRGB fixture swept across 11 opacity levels, linear contrast stretching plus Otsu thresholding achieves 99.73\% pixel-level binary match at $\alpha=0.98$ ($\Delta=5$), 99.14\% at $\alpha=0.997$ ($\Delta=1$), and 95.66\% at $\alpha=0.998$ ($\Delta=1$), collapsing to unrecoverable ($\Delta=0$) strictly at $\alpha=1.0$ (Table~\ref{tab:hl}, Fig.~\ref{fig:hl}).
 
 \begin{table}[t]
   \centering
-  \caption{8-Bit Highlighter Contrast Leakage vs.\ Opacity $\alpha$}
+  \caption{8-Bit Highlighter Contrast Leakage vs.\ Opacity $\alpha$ (1 Synthetic Fixture, 11 Opacities)}
   \label{tab:hl}
   \small
   \resizebox{\linewidth}{!}{%
@@ -206,6 +206,7 @@ Translucent dark marker strokes blend source luminance $L$ with black ink via $Y
     98.0\% & 5  & Yes & 99.73\% \\
     99.0\% & 3  & Yes & 99.58\% \\
     99.5\% & 1  & Yes & 98.66\% \\
+    99.7\% & 1  & Yes & 99.14\% \\
     99.8\% & 1  & Yes & 95.66\% \\
     100.0\% & 0 & No  & 0.00\% \\
     \bottomrule
@@ -216,7 +217,7 @@ Translucent dark marker strokes blend source luminance $L$ with black ink via $Y
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{figures/fig3_highlighter_cliff.png}
-  \caption{Residual 8-bit dynamic range $\Delta$ and Otsu binary text match vs.\ opacity $\alpha$, highlighting the quantization cliff at $\alpha \ge 99.8\%$.}
+  \caption{Residual 8-bit dynamic range $\Delta$ and Otsu binary text match vs.\ opacity $\alpha$ on 1 synthetic lossless fixture (11 opacities), highlighting the quantization cliff at $\alpha \ge 99.8\%$.}
   \label{fig:hl}
 \end{figure}
 
@@ -256,11 +257,11 @@ By Jensen's inequality on the concave logarithm, $\widehat{\Delta H}_{\mathrm{me
 \section{Container Persistence: aCropalypse}
 Under CVE-2023-21036~\cite{aarons2023acropalypse}, overwriting a PNG in place without truncating the file leaves original \texttt{IDAT} chunks intact beyond the cropped \texttt{IEND} chunk~\cite{iso15948png}. By locating CRC-verified trailing \texttt{IDAT} payloads, testing all 8 sub-byte bit shifts, and probing RFC~1951 dynamic Huffman blocks~\cite{rfc1951deflate} against a neutral \texttt{0x80} 32~KiB LZ77 dictionary while verifying genuine Adler-32 stream termination ($4 \le \mathrm{unused} \le 32$), we reconstruct cropped bottom scanlines.
 
-Table~\ref{tab:acro} and Fig.~\ref{fig:acro} quantify recovery across six crop height ratios on a textured $640\times 480$ synthetic screenshot (209,712~bytes across seven 32~KiB \texttt{IDAT} chunks). Resynchronization produces a clean monotonic staircase determined by DEFLATE block boundaries: cropping to 15\%--25\% recovers 73.75\% (354/480 rows), 35\% recovers 61.46\% (295/480 rows, bottom MAE 1.95 levels), and 50\% still recovers 38.54\% (185/480 rows). Only once the crop retains 65\%--80\% does recovery collapse to the final 19-row trailing block (3.96\%), where the higher MAE on early resynced rows (50\%--80\%) reflects vertical PNG \texttt{Up}/\texttt{Paeth} filter drift from missing predecessor rows until subsequent \texttt{None}/\texttt{Sub} rows re-anchor pixel values. Stripping all bytes strictly past the first \texttt{IEND} reduces post-EOF leakage to zero.
+Table~\ref{tab:acro} and Fig.~\ref{fig:acro} quantify a synthetic non-truncating crop simulation across six crop height ratios on 1 textured $640\times 480$ synthetic screenshot (209,712~bytes across seven 32~KiB \texttt{IDAT} chunks). Resynchronization produces a clean monotonic staircase determined by DEFLATE block boundaries: cropping to 15\%--25\% recovers 73.75\% (354/480 rows), 35\% recovers 61.46\% (295/480 rows, bottom MAE 1.95 levels), and 50\% still recovers 38.54\% (185/480 rows). Only once the crop retains 65\%--80\% does recovery collapse to the final 19-row trailing block (3.96\%), where the higher MAE on early resynced rows (50\%--80\%) reflects vertical PNG \texttt{Up}/\texttt{Paeth} filter drift from missing predecessor rows until subsequent \texttt{None}/\texttt{Sub} rows re-anchor pixel values. Stripping all bytes strictly past the first \texttt{IEND} reduces post-EOF leakage to zero.
 
 \begin{table}[t]
   \centering
-  \caption{aCropalypse Recovery Across Crop Height Ratios ($640\times 480$ PNG)}
+  \caption{Simulated aCropalypse Recovery Across 6 Crop Ratios (1 Synthetic $640\times 480$ PNG)}
   \label{tab:acro}
   \small
   \resizebox{\linewidth}{!}{%
@@ -282,67 +283,67 @@ Table~\ref{tab:acro} and Fig.~\ref{fig:acro} quantify recovery across six crop h
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{figures/fig5_acropalypse_recovery.png}
-  \caption{Recovered scanlines (\%) and leaked trailing bytes past \texttt{IEND} across kept crop height ratios.}
+  \caption{Simulated aCropalypse recovery: recovered scanlines (\%) and leaked trailing bytes past \texttt{IEND} across 6 crop ratios on 1 synthetic PNG.}
   \label{fig:acro}
 \end{figure}
 
 \section{Real-World Toolchains and Open-Source Code Audit}
-To test whether synthetic vulnerabilities persist in production software, we pair headless execution of 8 deployed imaging and PDF utilities (Table~\ref{tab:livetools}) with a pinned source-code audit across 6 widely used open-source repositories (Table~\ref{tab:ossaudit}).
+To distinguish synthetic behavior from production software, we separate evidence explicitly into four categories: (1)~headless execution of 9 shipped imaging, office, browser, and PDF tools/libraries (Table~\ref{tab:livetools}), (2)~static source inspection of 6 pinned open-source repositories (Table~\ref{tab:ossaudit}), (3)~beam attacks against faithful Python reimplementations of three inspected OSS filters (Table~\ref{tab:ossattack}), and (4)~15 manually collected captures from proprietary OS editors and live chat services (Table~\ref{tab:devicecap}).
 
-\subsection{Live Desktop Image Editors: Gamma and Container Pitfalls}
-Executing ImageMagick~6.9.12~\cite{imagemagick2026} directly reproduces 100.0\% character recovery on blurred ($\sigma=3..4$) and scaled ($b=6,8$) tokens, blind swirl inversion at 25.36~dB PSNR (2.424 vs.\ 2.443~rad), and 99.81\% Otsu recovery on a 95\%-opaque draw box ($\Delta=12$). Cropping without \texttt{+repage} retains full canvas geometry inside a PNG \texttt{caNv} chunk flagged by our updated auditor.
+\subsection{Shipped Desktop Image Editors: Gamma and Container Pitfalls}
+Executing ImageMagick~6.9.12~\cite{imagemagick2026} directly recovers 40/40 characters (100.0\%, 5/5 tokens, seed~101) on blurred ($\sigma=3, 4$) and scaled ($b=6, 8$) tokens, achieves blind swirl inversion at 25.36~dB PSNR (2.424 vs.\ 2.443~rad) on 1 $480\times 480$ card, and yields 99.81\% Otsu binary pixel match on 1 95\%-opaque draw box ($\Delta=12$). Cropping 1 fixture without \texttt{+repage} writes source canvas geometry into a PNG \texttt{caNv} chunk flagged under \texttt{PNG\_OFFS\_CROP\_OFFSET}.
 
-GIMP~2.10.36~\cite{gimp2026} via Script-Fu exposes a critical color-space discrepancy: GIMP computes both \texttt{gegl:pixelize} and translucent layer blending in \emph{linear RGB light} rather than uint8 sRGB. Naive sRGB Depix drops to 18.75\% character accuracy (0.0\% exact tokens) on an $8\times 8$ GIMP-pixelized strip because linear averaging brightens half-ink cells by roughly 45 uint8 levels. Converting candidate glyph templates through IEC~61966-2-1 sRGB linearization prior to block summation restores \textbf{100.0\% character and 100.0\% exact token accuracy}. Similarly, a 95\%-opaque GIMP overlay layer retains $\Delta=61$ levels ($5\times$ brighter than sRGB blending) and yields 99.55\% binary match accuracy.
+GIMP~2.10.36~\cite{gimp2026} via Script-Fu on 4 synthetic 8-character tokens (32 chars, seed~202) exposes a critical color-space discrepancy: GIMP computes both \texttt{gegl:pixelize} and translucent layer blending in \emph{linear RGB light} rather than uint8 sRGB. Naive sRGB Depix drops to 6/32 characters (18.75\%, 0/4 exact tokens) on $8\times 8$ GIMP-pixelized strips because linear averaging brightens half-ink cells by roughly 45 uint8 levels. Converting candidate glyph templates through IEC~61966-2-1 sRGB linearization prior to block summation restores \textbf{32/32 characters (100.0\%, 4/4 exact tokens)}, matching 32/32 (4/4 tokens) on \texttt{plug-in-gauss} 9~px. On 1 highlighter fixture, a 95\%-opaque GIMP overlay layer retains $\Delta=61$ levels ($5\times$ brighter than sRGB blending; 99.55\% Otsu match), while a 100\% overlay clears interior contrast ($\Delta=0$) yet still embeds PNG metadata until stripped.
 
-\subsection{Document Exporters and PDF Processing Pipelines}
-Exporting masked synthetic memos via LibreOffice Writer~24.2.7, Inkscape~1.2.2, and Headless Chromium leaves 100\% (2/2) of hidden tokens extractable via \texttt{pdftotext}. Ghostscript~10.02.1 \texttt{pdfwrite}~\cite{ghostscript2026}, \texttt{qpdf --linearize}, and \texttt{pikepdf} preserve every masked string intact, whereas Ghostscript \texttt{png16m} at 150~DPI eliminates extractable text (0.0\%). Across four PyMuPDF~2.2~\cite{pymupdf2026} redaction workflows, \texttt{draw\_rect} (Mode~A) retains live text and metadata; \texttt{apply\_redactions(images=NONE)} (Mode~B) deletes vector text while leaving an unexcised embedded image XObject underneath the box; \texttt{saveIncr()} (Mode~C) clears the final page while leaking prior strings in incremental history; and only full pixel-plus-vector redaction with XMP/Info metadata stripping and garbage collection (Mode~D) passes all checks (Table~\ref{tab:livetools}).
+\subsection{Shipped Document Exporters and PDF Processing Pipelines}
+On 1 synthetic memo containing 2 overlaid secrets per exporter, shipped LibreOffice Writer~24.2.7, Inkscape~1.2.2, Headless Chromium, Ghostscript~10.02.1 \texttt{pdfwrite}~\cite{ghostscript2026}, \texttt{qpdf~11.9 --linearize}, and \texttt{pikepdf~10.18} each preserve 2/2 (100\%) secrets extractable via \texttt{pdftotext}, whereas Ghostscript \texttt{png16m} at 150~DPI yields 0/2 (0.0\%). Across four PyMuPDF~2.2~\cite{pymupdf2026} redaction configurations on 1 dual-layer PDF (1 vector secret plus 1 embedded image), \texttt{draw\_rect} (Mode~A) retains live text and metadata; \texttt{apply\_redactions(images=NONE)} (Mode~B) deletes vector text while leaving an unexcised embedded image XObject underneath the box; \texttt{saveIncr()} (Mode~C) clears the final page while leaking prior strings in incremental history; and only full pixel-plus-vector redaction with XMP/Info metadata stripping and garbage collection (Mode~D) produces zero auditor findings (Table~\ref{tab:livetools}).
 
 \begin{table*}[t]
   \centering
-  \caption{Live Headless Execution Matrix Across 8 Real-World Imaging and PDF Tools}
+  \caption{Shipped Local Execution Matrix Across 9 Imaging, Office, Browser, and PDF Tools/Libraries}
   \label{tab:livetools}
   \small
   \resizebox{\linewidth}{!}{%
   \begin{tabular}{lllll}
     \toprule
-    Tool \& Version & Operation / Mode & Target Config & Measured Result & Audit Verdict \\
+    Tool \& Version & Operation / Mode & Sample / Target & Measured Result & Screening Outcome \\
     \midrule
-    ImageMagick 6.9.12 & \texttt{-gaussian-blur} / \texttt{-scale} & $\sigma=4.0$; $b=8$ & 100.0\% / 100.0\% char & Binary leak \\
-    ImageMagick 6.9.12 & \texttt{-swirl 140} / \texttt{-crop} / draw & +64+112; $\alpha=95\%$ & 25.36~dB; \texttt{caNv}; 99.81\% & FAIL (\texttt{caNv}, $\alpha=95\%$) \\
-    GIMP 2.10.36 & \texttt{gegl:pixelize} / \texttt{plug-in-gauss} & Lin-light $b=8$; 9~px & sRGB 18.8\% vs.\ Lin 100.0\%; 100.0\% & Linear-light shift \\
-    GIMP 2.10.36 & Overlay layer (95\% / 100\%) & Linear-light fill & 95\%: $\Delta=61$ (99.55\%); 100\%: $\Delta=0$ & FAIL 95\% / SAFE 100\%* \\
-    LibreOffice 24.2.7 & HTML-to-PDF black highlight & Default export & 100\% text (2/2) & FAIL (PDF overlay) \\
-    Inkscape 1.2.2 & SVG \texttt{<rect>} over \texttt{<text>} & Default PDF export & 100\% text (2/2) & FAIL (PDF overlay) \\
-    Chromium Headless & Print-to-PDF overlay & \texttt{page.pdf()} & 100\% text (2/2) & FAIL (PDF overlay) \\
-    Ghostscript 10.02.1 & \texttt{pdfwrite} vs.\ \texttt{png16m} 150 DPI & Re-distill vs.\ raster & 100\% vs.\ 0\% text & FAIL / PASS (raster) \\
-    qpdf 11.9 / pikepdf 10.18 & \texttt{--linearize} / rewrite & Structural save & 100\% text preserved & FAIL (overlay intact) \\
-    PyMuPDF 2.2 Modes A--D & \texttt{draw\_rect} / \texttt{apply\_redactions} & None / Incr / Scrub & A: text; B: XObj; C: rev; D: \texttt{[]} & A--C FAIL; D PASS \\
+    ImageMagick 6.9.12 & \texttt{-gaussian-blur} / \texttt{-scale} & 5 tok ($\sigma=4$; $b=8$) & 40/40 (100.0\%) / 40/40 (100.0\%) & Filter leak \\
+    ImageMagick 6.9.12 & \texttt{-swirl 140} / \texttt{-crop} / draw & 1 each (+64+112; $\alpha=95\%$) & 25.36~dB; \texttt{caNv}; 99.81\% & Findings (\texttt{caNv}, $\alpha=95\%$) \\
+    GIMP 2.10.36 & \texttt{gegl:pixelize} / \texttt{plug-in-gauss} & 4 tok ($b=8$; 9~px) & sRGB 6/32 (18.75\%) vs.\ Lin 32/32; 32/32 & Linear-light shift \\
+    GIMP 2.10.36 & Overlay layer (95\% / 100\%) & 1 fixture each & 95\%: $\Delta=61$ (99.55\%); 100\%: $\Delta=0$ & 95\% FAIL / 100\% meta* \\
+    LibreOffice 24.2.7 & HTML-to-PDF black highlight & 1 memo (2 secrets) & 2/2 (100\%) text in \texttt{pdftotext} & Findings (PDF overlay) \\
+    Inkscape 1.2.2 & SVG \texttt{<rect>} over \texttt{<text>} & 1 memo (2 secrets) & 2/2 (100\%) text in \texttt{pdftotext} & Findings (PDF overlay) \\
+    Chromium Headless & Print-to-PDF overlay & 1 memo (2 secrets) & 2/2 (100\%) text in \texttt{pdftotext} & Findings (PDF overlay) \\
+    Ghostscript 10.02.1 & \texttt{pdfwrite} vs.\ \texttt{png16m} 150 DPI & 1 memo (2 secrets) & 2/2 (100\%) vs.\ 0/2 (0\%) text & Findings / No findings \\
+    qpdf 11.9 \& pikepdf 10.18 & \texttt{--linearize} / rewrite & 1 memo each (2 secrets) & 2/2 (100\%) text preserved in each & Findings (overlay intact) \\
+    PyMuPDF 2.2 Modes A--D & \texttt{draw\_rect} / \texttt{apply\_redactions} & 1 dual-layer PDF & A: text; B: XObj; C: rev; D: \texttt{[]} & A--C findings; D clean \\
     \bottomrule
   \end{tabular}%
   }
 \end{table*}
 
-\subsection{Pinned Open-Source Audit and Upstream Algorithm Attacks}
-Table~\ref{tab:ossaudit} pins source commits and default parameters across six open-source repositories. Both ShareX~\cite{sharex2026} (Skia linear downscale and nearest upscale at \texttt{Amount=10}) and ksnip/kImageAnnotator~\cite{kimageannotator2026} (a 4-pass separable EMA IIR blur with $\alpha=|f-21|=11$ at default $f=10$) deploy linear filters, while PDF.js~\cite{pdfjs2026} stacks annotation overlays above live text. By contrast, Flameshot~\cite{flameshot2026} defaults to \texttt{useInsecurePixelate=false} (filling cells with PRNG noise mixed only on a 1-px outer border), while \texttt{pdf-redact-tools}~\cite{pdfredacttools2020} rasterizes via ImageMagick and Dangerzone~\cite{dangerzone2026} isolates pixel conversion in an offline container.
+\subsection{Pinned Open-Source Source Inspection and Reimplementation Attacks}
+Table~\ref{tab:ossaudit} reports \emph{static source-code inspection} pinned to exact commits across six open-source repositories. Both ShareX~\cite{sharex2026} (Skia linear downscale and nearest upscale at \texttt{Amount=10}) and ksnip/kImageAnnotator~\cite{kimageannotator2026} (a 4-pass separable EMA IIR blur with $\alpha=|f-21|=11$ at default $f=10$) implement linear spatial operators, while PDF.js~\cite{pdfjs2026} stacks annotation overlays above live text. By contrast, Flameshot~\cite{flameshot2026} defaults to \texttt{useInsecurePixelate=false} (filling cells with PRNG noise mixed only on a 1-px outer border), while \texttt{pdf-redact-tools}~\cite{pdfredacttools2020} rasterizes via ImageMagick and Dangerzone~\cite{dangerzone2026} isolates pixel conversion in an offline container.
 
-Attacking faithful Python ports of upstream code (Table~\ref{tab:ossattack}, Fig.~\ref{fig:realtools}) achieves \textbf{98.75\% character accuracy} (90\% exact tokens) on ShareX's default \texttt{pixelSize=10} and \textbf{82.50\%} character accuracy on ksnip's default \texttt{factor=10} (97.50\% at \texttt{factor=6}), whereas Flameshot's outer-fringe noise control remains at chance (3.75\% character accuracy, 0\% exact tokens).
+Because ShareX (Windows/.NET) and ksnip (Qt GUI) were not run as compiled desktop executables in our Linux sandbox, Table~\ref{tab:ossattack} and Fig.~\ref{fig:realtools} evaluate \emph{Python reimplementations} of those three inspected algorithms across 10 synthetic 8-character tokens (80 characters per setting, seed~303). Linear beam decoding recovers \textbf{79/80 characters (98.75\%, 9/10 exact tokens)} on ShareX's default \texttt{pixelSize=10} and \textbf{66/80 characters (82.50\%, 3/10 exact tokens)} on ksnip's default \texttt{factor=10} (78/80, 97.50\%, 8/10 at \texttt{factor=6}), whereas the Flameshot outer-fringe noise reimplementation stays near the $1/37 \approx 2.7\%$ chance baseline (3/80 characters, 3.75\%, 0/10 exact tokens).
 
 \begin{table*}[t]
   \centering
-  \caption{Pinned Open-Source Repository Source Audit}
+  \caption{Pinned Open-Source Repository Source Inspection (6 Repositories)}
   \label{tab:ossaudit}
   \small
   \resizebox{\linewidth}{!}{%
   \begin{tabular}{lllll}
     \toprule
-    Tool & Pinned Commit & Source File \& Lines & Default Mechanism & Verdict \\
+    Tool & Pinned Commit & Source File \& Lines & Default Mechanism & Source-Audit Assessment \\
     \midrule
-    Flameshot & \texttt{b7919345} (2026-12-16) & \texttt{pixelatetool.cpp:101-222} & \texttt{mt19937(42)} noise + 1-px fringe & SAFE (interior) \\
-    ShareX & \texttt{9a806cad} (2026-11-30) & \texttt{PixelateAnnotation.cs:40-59} & \texttt{Amount=10} Linear/Nearest & VULNERABLE \\
-    ksnip/kImageAnnotator & \texttt{4bd6c3af} (2026-12-15) & \texttt{ImageBlurrer.cpp:29-111} & \texttt{factor=10}, $\alpha=11$, 4-pass IIR & VULNERABLE \\
-    Mozilla PDF.js & \texttt{79cabe36} (2026-12-15) & \texttt{ink.js}, \texttt{highlight.js:28-49} & Annotation overlay over PDF text & VULNERABLE \\
-    pdf-redact-tools & \texttt{e407942f} (2020-05-05) & \texttt{pdf-redact-tools:54-76} & \texttt{convert -density 128} raster & SAFE (stream/rev) \\
-    Dangerzone & \texttt{8ad2d42f} (2026-12-09) & \texttt{isolation\_provider/container.py} & Container \texttt{doc\_to\_pixels} & SAFE boundary \\
+    Flameshot & \texttt{b7919345} (2026-12-16) & \texttt{pixelatetool.cpp:101-222} & \texttt{mt19937(42)} noise + 1-px fringe & Interior un-sampled \\
+    ShareX & \texttt{9a806cad} (2026-11-30) & \texttt{PixelateAnnotation.cs:40-59} & \texttt{Amount=10} Linear/Nearest & Linear filter (vulnerable) \\
+    ksnip/kImageAnnotator & \texttt{4bd6c3af} (2026-12-15) & \texttt{ImageBlurrer.cpp:29-111} & \texttt{factor=10}, $\alpha=11$, 4-pass IIR & Linear IIR (vulnerable) \\
+    Mozilla PDF.js & \texttt{79cabe36} (2026-12-15) & \texttt{ink.js}, \texttt{highlight.js:28-49} & Annotation overlay over PDF text & Overlay (vulnerable) \\
+    pdf-redact-tools & \texttt{e407942f} (2020-05-05) & \texttt{pdf-redact-tools:54-76} & \texttt{convert -density 128} raster & Strips PDF stream/rev \\
+    Dangerzone & \texttt{8ad2d42f} (2026-12-09) & \texttt{isolation\_provider/container.py} & Container \texttt{doc\_to\_pixels} & Isolated pixelizer \\
     \bottomrule
   \end{tabular}%
   }
@@ -350,24 +351,24 @@ Attacking faithful Python ports of upstream code (Table~\ref{tab:ossattack}, Fig
 
 \begin{table}[t]
   \centering
-  \caption{Upstream OSS Filter Attacks vs.\ Safe Control}
+  \caption{Python Reimplementation Filter Attacks vs.\ Safe Control (10 Reused 8-Char Tokens, 80 Chars/Row)}
   \label{tab:ossattack}
   \small
   \resizebox{\linewidth}{!}{%
   \begin{tabular}{llrr}
     \toprule
-    Algorithm & Parameter & Beam Char & Exact \\
+    Reimplemented Algorithm & Parameter & Beam Char & Exact Tok \\
     \midrule
-    ShareX Pixelate & $b=6$ & 100.00\% & 100\% \\
-    ShareX Pixelate & $b=8$ & 100.00\% & 100\% \\
-    ShareX Pixelate & $b=10$ (def) & 98.75\% & 90\% \\
-    ShareX Pixelate & $b=12$ & 91.25\% & 60\% \\
-    ksnip 4-pass IIR & $f=4$ ($\alpha=17$) & 100.00\% & 100\% \\
-    ksnip 4-pass IIR & $f=6$ ($\alpha=15$) & 97.50\% & 80\% \\
-    ksnip 4-pass IIR & $f=8$ ($\alpha=13$) & 90.00\% & 40\% \\
-    ksnip 4-pass IIR & $f=10$ (def, $\alpha=11$) & 82.50\% & 30\% \\
-    ksnip 4-pass IIR & $f=12$ ($\alpha=9$) & 48.75\% & 0\% \\
-    Flameshot Safe & \texttt{size=3} & 3.75\% & 0\% \\
+    ShareX Pixelate & $b=6$ & 100.00\% (80/80) & 10/10 \\
+    ShareX Pixelate & $b=8$ & 100.00\% (80/80) & 10/10 \\
+    ShareX Pixelate & $b=10$ (def) & 98.75\% (79/80) & 9/10 \\
+    ShareX Pixelate & $b=12$ & 91.25\% (73/80) & 6/10 \\
+    ksnip 4-pass IIR & $f=4$ ($\alpha=17$) & 100.00\% (80/80) & 10/10 \\
+    ksnip 4-pass IIR & $f=6$ ($\alpha=15$) & 97.50\% (78/80) & 8/10 \\
+    ksnip 4-pass IIR & $f=8$ ($\alpha=13$) & 90.00\% (72/80) & 4/10 \\
+    ksnip 4-pass IIR & $f=10$ (def, $\alpha=11$) & 82.50\% (66/80) & 3/10 \\
+    ksnip 4-pass IIR & $f=12$ ($\alpha=9$) & 48.75\% (39/80) & 0/10 \\
+    Flameshot Control & \texttt{size=3} & 3.75\% (3/80) & 0/10 \\
     \bottomrule
   \end{tabular}%
   }
@@ -376,49 +377,49 @@ Attacking faithful Python ports of upstream code (Table~\ref{tab:ossattack}, Fig
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig6_realworld_tool_matrix.png}
-  \caption{(a)~Recovered character accuracy across live tools and pinned OSS filters vs.\ Flameshot's default outer-fringe control; (b)~Beam recovery sweeps across ShareX \texttt{pixelSize} and ksnip \texttt{obfuscateFactor}.}
+  \caption{(a)~Recovered character accuracy across shipped local tools (5 tokens on ImageMagick, 4 on GIMP) and Python reimplementations of pinned OSS filters (10 tokens, seed~303) vs.\ Flameshot's outer-fringe control; (b)~Beam sweeps across ShareX \texttt{pixelSize} and ksnip \texttt{obfuscateFactor}.}
   \label{fig:realtools}
 \end{figure*}
 
-\subsection{Live Proprietary OS and Messaging Platform Captures}
-To measure closed-source consumer tools directly alongside headless Linux utilities, we collected and audited 15 synthetic captures across five live platforms: Windows (Snipping Tool, Photos, Microsoft Edge PDF), Android (Markup Pen, Photos Crop), iOS (Photos Markup Highlighter, Files PDF Markup), Discord (Desktop/Web), and WhatsApp (Standard Desktop/Web), summarized in Table~\ref{tab:devicecap}.
+\subsection{Manual Proprietary OS and Messaging Platform Captures}
+To observe closed-source consumer applications alongside Linux tooling, we manually collected and audited 15 synthetic capture files spanning \textbf{5 platforms} and \textbf{9 distinct app/workflow pairings}: Windows (Snipping Tool, Photos, Microsoft Edge PDF), Android (Markup Pen, Photos Crop), iOS (Photos Markup Highlighter, Files PDF Markup), Discord (Desktop/Web, 4 probes), and WhatsApp (Standard Desktop/Web, 4 probes), summarized in Table~\ref{tab:devicecap}. Under the v1 automated auditor, 6/15 captures failed and 9/15 passed; separate targeted measurements revealed width-oracle narrowing on 2 of those 9 captures and feathered edge luminance variation on 1, leaving 6/15 with no observed defect under the tested probes. Because these 15 captures are a targeted convenience set (1 capture per tested editor/probe workflow), they report descriptive counts only and do not establish a population false-negative rate or platform-wide recovery rate.
 
-\textbf{OS Editors and PDF Annotation Evasion:} Both Microsoft Edge PDF Draw and iOS Files PDF Markup leave 100\% of masked text intact underneath drawn strokes. Edge appends an incremental revision containing a PDF \texttt{/Ink} annotation plus the editor's local timezone offset, exact timestamp, and UUID. iOS Quartz PDFContext rewrites the file using a removable \texttt{/Subtype /Stamp} annotation carrying an empty color array (\texttt{/C=[]}), painting dark strokes solely inside an \texttt{/AP} appearance Form XObject alongside an \texttt{/AAPL:AKExtras} (\texttt{/PPK}) PencilKit blob. That empty color array initially bypassed our color-based PDF check until we extended \texttt{redaction\_audit.py} to render annotation \texttt{/AP} pixmaps, which then recovered both covered secrets verbatim. On raster images, Windows Photos and Android Photos crops showed 0 trailing bytes and 0 EXIF thumbnails, and 3 overlapping iOS black highlighter passes saturated the stroke core (\texttt{median=0}) while exhibiting feathered endcap luminance variation (\texttt{max=36} left, \texttt{24} right; edge variation rather than proven text disclosure). Both Windows Snipping Tool filled shapes and freehand Android black pen strokes produced opaque cores yet preserved exact surrounding glyphs (129~px anchor gap), retaining 28 of $N=1{,}000$ synthetic names at exact match ($\tau=0$~px, 97.20\% candidate reduction; point-wise uniform log-ratio $\log_2(1000/28) \approx \mathbf{5.16}$~\textbf{bits}, containing the true target). As a measurement-tolerance sensitivity check at $\tau=\pm 1$~px, 62 of 1,000 candidates fall within $[128, 130]$~px (93.80\% reduction; reported as sensitivity rather than exact posterior entropy because overlapping $\pm 1$~px windows do not partition $\mathcal{U}$).
+\textbf{OS Editors and PDF Annotation Evasion:} From a 3-target synthetic memo template (\texttt{SYNTH-TOK-7741-B9E2}, \texttt{maya.patel@acme-synth.example}, \texttt{Ananya Verma}), both 1 Microsoft Edge PDF Draw capture (13,102~B) and 1 iOS Files PDF Markup capture (57,344~B) preserved every covered string verbatim beneath the drawn annotations (1/1 covered target under Edge \texttt{/Ink}; 2/2 covered targets under iOS Quartz \texttt{/Stamp} \texttt{/AP}) and retained all 3/3 template targets in full PDF text. Edge appended an incremental revision containing a PDF \texttt{/Ink} annotation plus the editor's local timezone offset, exact timestamp, and UUID. iOS Quartz PDFContext rewrote the file using a removable \texttt{/Subtype /Stamp} annotation with an empty color array (\texttt{/C=[]}), painting dark strokes solely inside an \texttt{/AP} appearance Form XObject alongside an \texttt{/AAPL:AKExtras} (\texttt{/PPK}) PencilKit blob; that empty color array initially bypassed our color-based check until we extended \texttt{redaction\_audit.py} to render annotation \texttt{/AP} pixmaps. On raster images, the single tested Windows Photos PNG crop (34,275~B) and Android Photos JPEG crop (39,362~B) contained 0 trailing bytes and 0 detected EXIF/thumbnail chunks (no platform-wide patch claim is inferred from 1 export per app). On 1 iOS Photos 3-pass black highlighter capture (54,723~B JPEG), the stroke core saturated at luminance 0 (\texttt{median=0, max=0}) while feathered endcaps showed luminance variation (\texttt{max=36} left, \texttt{24} right; edge variation rather than proven text disclosure). On 1 Windows Snipping Tool filled-shape capture (42,408~B PNG) and 1 Android Markup pen capture (56,031~B JPEG) masking \texttt{Ananya Verma}, both had opaque cores yet preserved a 129~px anchor gap matching 28/1,000 closed-list names at exact tolerance ($\tau=0$~px, 97.20\% candidate reduction; point-wise uniform log-ratio $\log_2(1000/28) \approx \mathbf{5.16}$~\textbf{bits}, containing the true target), with 62/1,000 candidates at $\tau=\pm 1$~px sensitivity.
 
-\textbf{Live Chat Pipelines (Discord and WhatsApp):} Uploading our four pre-baked probes to Discord and WhatsApp exposed a clean split between container hygiene and pixel security. Both services re-encoded uploads, stripping all 143,118 trailing \emph{aCropalypse} bytes and the $160\times 120$ uncropped EXIF thumbnail/\texttt{UserComment}. Yet Discord losslessly preserved \textbf{100.0\% / 94.3\%} Interior Ink~F1 on 95\%/98\% highlighter bands and \textbf{100.0\%} exact Depix decoding (\texttt{K7M4-P9R2}). Even WhatsApp Standard JPEG transcoding (Skia $Q\approx 90$, \texttt{q0[0]=3}) left \textbf{97.6\% / 89.3\%} Interior Ink~F1 (both hidden tokens cleanly legible) and \textbf{0 pixel error} on $8\times 8$ pixelation (100.0\% exact Depix recovery), because $8\times 8$ mosaic cells coincide with JPEG's $8\times 8$ DCT grid (zero AC energy).
+\textbf{Live Chat Pipelines (Discord and WhatsApp):} Uploading our four pre-baked synthetic probes once each to Discord and WhatsApp Standard exposed a clear split between container hygiene and pixel retention on those tested uploads. Across all 4/4 container uploads (1 \emph{aCropalypse} PNG with 143,118 trailing bytes and 1 JPEG with a $160\times 120$ uncropped EXIF thumbnail/\texttt{UserComment} per service), re-encoding stripped the trailer to 0~B and removed the thumbnail. Yet on 1 two-band highlighter probe uploaded once per service, Discord PNG delivery retained \textbf{100.0\% / 94.3\%} pixel-level Interior Ink~F1 (95\%/98\% bands), and WhatsApp Standard JPEG transcoding (Skia $Q\approx 90$, \texttt{q0[0]=3}) retained \textbf{97.6\%} (97.59\%) / \textbf{89.3\%} (89.33\%) pixel-level Interior Ink~F1. On 1 single $8\times 8$ pixelated probe token (\texttt{K7M4-P9R2}, 9 characters, reused across both services), both Discord PNG and WhatsApp Standard JPEG preserved exact block intensities (\texttt{MSE=0.0}) and decoded 1/1 token (9/9 characters), because $8\times 8$ mosaic cells aligned with JPEG's $8\times 8$ DCT grid (zero AC energy).
 
 \begin{table*}[t]
   \centering
-  \caption{Live End-to-End Proprietary OS and Messaging Platform Capture Matrix (15 Synthetic Captures)}
+  \caption{Manual Proprietary OS and Messaging Platform Capture Matrix (15 Synthetic Captures, 5 Platforms, 9 Workflows)}
   \label{tab:devicecap}
   \small
   \resizebox{\linewidth}{!}{%
   \begin{tabular}{lllll}
     \toprule
-    Platform / App & Tested Workflow / Probe & Export Output & Measured Forensic Result & Verdict \\
+    Platform / App & Tested Workflow / Probe (n) & Export Output & Measured Forensic Result & Observed Outcome \\
     \midrule
-    Microsoft Edge (Win) & PDF Draw (\texttt{/Ink} + incr) & 13,102~B PDF & 100\% text under \texttt{/Ink}; local TZ/UUID & FAIL (overlay) \\
-    Windows Snipping Tool & Filled black shape (tight) & 42,408~B PNG & $\Delta=0$; 129~px gap: 28/1,000 ($\approx 5.16$~b); 62 at $\pm 1$~px & Width leak \\
-    Windows Photos & In-place crop above Y=300 & 34,275~B PNG & 0 trailing~B; 0 metadata chunks & No trailer/meta obs. \\
-    Android Markup & Freehand black pen (tight) & 56,031~B JPG & Opaque core; 129~px gap: 28/1,000 ($\approx 5.16$~b); 62 at $\pm 1$~px & Width leak \\
-    Android Photos & Crop above Y=300 & 39,362~B JPG & 0 trailing EOI~B; 0 EXIF/thumb & No trailer/EXIF obs. \\
-    iOS Files PDF Markup & PencilKit \texttt{/Stamp} (\texttt{/AP}+\texttt{/PPK}) & 57,344~B PDF & 100\% text (3/3); empty \texttt{/C} bypassed v1 check & FAIL (\texttt{/AP} check) \\
-    iOS Photos Markup & Black highlighter (3 passes) & 54,723~B JPG & Core med=0; feathered edge lum max=36/24 & Edge variation \\
-    Discord (Desktop/Web) & 95\%/98\% marker \& $8\times 8$ pixel & PNG re-encode & 95\%: 100.0\%, 98\%: 94.3\% F1; Depix 100\% & FAIL (pixel) \\
-    Discord (Desktop/Web) & \emph{aCropalypse} \& EXIF thumb & PNG / JPG & 143~KiB trailer $\to$ 0~B; $160\times 120$ thumb stripped & Container stripped \\
-    WhatsApp (Standard) & 95\%/98\% marker \& $8\times 8$ pixel & JPEG ($Q\approx 90$) & 95\%: 97.6\%, 98\%: 89.3\% F1; Depix 100\% (diff=0) & FAIL (pixel) \\
-    WhatsApp (Standard) & \emph{aCropalypse} \& EXIF thumb & JPEG transcode & 143~KiB trailer $\to$ 0~B; $160\times 120$ thumb stripped & Container stripped \\
+    Microsoft Edge (Win) & PDF Draw (\texttt{/Ink} + incr; n=1) & 13,102~B PDF & 1/1 covered under \texttt{/Ink} (3/3 in PDF); TZ/UUID & FAIL (overlay) \\
+    Windows Snipping Tool & Filled black shape (tight; n=1) & 42,408~B PNG & $\Delta=0$; 129~px gap: 28/1,000 ($\approx 5.16$~b); 62 at $\pm 1$~px & Width leak \\
+    Windows Photos & In-place crop above Y=300 (n=1) & 34,275~B PNG & 0 trailing~B; 0 metadata chunks & No trailer/meta obs. \\
+    Android Markup & Freehand black pen (tight; n=1) & 56,031~B JPG & Opaque core; 129~px gap: 28/1,000 ($\approx 5.16$~b); 62 at $\pm 1$~px & Width leak \\
+    Android Photos & Crop above Y=300 (n=1) & 39,362~B JPG & 0 trailing EOI~B; 0 EXIF/thumb & No trailer/EXIF obs. \\
+    iOS Files PDF Markup & PencilKit \texttt{/Stamp} (\texttt{/AP}+\texttt{/PPK}; n=1) & 57,344~B PDF & 2/2 covered under \texttt{/AP} (3/3 in PDF); empty \texttt{/C} & FAIL (\texttt{/AP} check) \\
+    iOS Photos Markup & Black highlighter (3 passes; n=1) & 54,723~B JPG & Core med=0; feathered edge lum max=36/24 & Edge variation \\
+    Discord (Desktop/Web) & 95\%/98\% marker (n=1) \& $8\times 8$ pix (n=1) & PNG re-encode & 95\%: 100.0\%, 98\%: 94.3\% F1; Depix 1/1 (9/9 ch) & FAIL (pixel) \\
+    Discord (Desktop/Web) & \emph{aCropalypse} (n=1) \& EXIF thumb (n=1) & PNG / JPG & 143,118~B trailer $\to$ 0~B; $160\times 120$ thumb stripped & Container stripped \\
+    WhatsApp (Standard) & 95\%/98\% marker (n=1) \& $8\times 8$ pix (n=1) & JPEG ($Q\approx 90$) & 95\%: 97.6\%, 98\%: 89.3\% F1; Depix 1/1 (diff=0) & FAIL (pixel) \\
+    WhatsApp (Standard) & \emph{aCropalypse} (n=1) \& EXIF thumb (n=1) & JPEG transcode & 143,118~B trailer $\to$ 0~B; $160\times 120$ thumb stripped & Container stripped \\
     \bottomrule
   \end{tabular}%
   }
 \end{table*}
 
-\section{Lossy Compression and Chat Pipeline Resilience}
-Messaging pipelines re-encode uploaded PNG screenshots using JPEG or WebP. Table~\ref{tab:compression} and Fig.~\ref{fig:comp} measure survival across seven codec pipelines (PNG lossless, JPEG $Q=95$ 4:4:4 and 4:2:0, JPEG $Q=85/75$ 4:2:0, and WebP $Q=85/75$).
+\section{Lossy Compression and Local Codec Resilience}
+To test codec effects systematically outside live chat servers, Table~\ref{tab:compression} and Fig.~\ref{fig:comp} run \emph{local Pillow codec experiments} across seven pipelines (PNG lossless, JPEG $Q=95$ 4:4:4 and 4:2:0, JPEG $Q=85/75$ 4:2:0, and WebP $Q=85/75$).
 
-Evaluating full marker rectangles under lossy codecs creates misleading $\approx 80.3\%$ majority-background matches from $8\times 8$ DCT boundary ringing even after interior text disappears. Measuring a 6-px eroded interior ROI (Interior Ink~F1) isolates genuine recovery: PNG preserves 94.0\% Ink~F1 at $\alpha=99.8\%$, while all JPEG and WebP codecs fall cleanly to 0.0\% Ink~F1 once $\alpha \ge 99.5\%$. At realistic UI opacities ($\alpha \le 99.0\%$), JPEG $Q=75$ still leaks 68.2\%--94.0\% Ink~F1.
+On 1 synthetic highlighter fixture swept across 8 opacities $\times$ 7 codecs (56 outputs), evaluating full marker rectangles under lossy codecs creates misleading $\approx 80.3\%$ majority-background pixel matches from $8\times 8$ DCT boundary ringing even after interior text disappears. Measuring a 6-px eroded interior ROI (Interior Ink~F1) isolates genuine stroke survival: lossless PNG retains 94.0\% Ink~F1 at $\alpha=99.8\%$, while all 6 JPEG and WebP codecs drop cleanly to 0.0\% Ink~F1 once $\alpha \ge 99.5\%$. At $\alpha=99.0\%$, the 6 lossy codecs still retain 59.2\% (WebP $Q=75$) to 78.5\% (JPEG $Q=95$) Ink~F1 (with JPEG $Q=75$ spanning 68.2\% at $\alpha=99.0\%$ up to 94.0\% at $\alpha=95.0\%$ and 96.2\% at $\alpha=80.0\%$).
 
-Meanwhile, Gaussian blur beam decoding remains invariant at 100.0\% up to $\sigma=4.0$~px and 98.75\% (90\% tokens) at $\sigma=5.0$~px across all 7 codecs (Fig.~\ref{fig:comp}b). For pixelation, strict zero-gradient grid detection drops to 0.0\% under every lossy codec at $b \ge 6$ due to DCT micro-variation, whereas a peak boundary-to-interior jump ratio detector restores 100.0\% grid detection and 100.0\% exact token recovery across all 7 codecs (Fig.~\ref{fig:comp}c). Finally, raw PNG passthrough preserves 142,409 trailing \emph{aCropalypse} bytes, whereas server transcoding to fresh PNG (67,291~B), JPEG $Q=85$ (27,410~B), or WebP $Q=85$ (15,318~B) reduces post-EOF data to zero.
+Across 10 reused 8-character tokens (seed~404), Gaussian blur beam decoding remains invariant at 80/80 characters (100.0\%, 10/10 tokens) up to $\sigma=4.0$~px and 79/80 (98.75\%, 9/10 tokens) at $\sigma=5.0$~px across all 7 codecs (Fig.~\ref{fig:comp}b). For pixelation (10 reused tokens, seed~505), strict zero-gradient grid detection drops to 0/10 (0.0\%) under every lossy codec at $b \ge 6$ due to DCT micro-variation, whereas a peak boundary-to-interior jump ratio detector restores 10/10 grid detection and 80/80 character (10/10 exact token) recovery across all 7 codecs through $b=10$~px (Fig.~\ref{fig:comp}c). Finally, on 1 simulated crop PNG, raw PNG passthrough preserves 142,409 trailing \emph{aCropalypse} bytes, whereas local re-encoding to fresh PNG (67,291~B), JPEG $Q=85$ (27,410~B), or WebP $Q=85$ (15,318~B) reduces post-EOF data to zero.
 
 \begin{table}[t]
   \centering
