@@ -1,0 +1,897 @@
+{
+  "suite_version": "1.1.0-pilot",
+  "study_scale": "pilot",
+  "protocol_path": "01-visual-redaction/defensive_validation/PROTOCOL.md",
+  "prior_v2_0_0_record": "01-visual-redaction/defensive_validation/validation_results_v1.json",
+  "frozen_policy_version": "2.1.0",
+  "auditor_schema_version": "2.0",
+  "disjoint_from_v1_templates_verified": true,
+  "environment": {
+    "git_commit": "16d5dd054bc6a90c2c9b2f702e9672a1b18cffbc",
+    "os": "Linux-6.18.65-x86_64-with-glibc2.39",
+    "python_version": "3.12.16",
+    "tools": {
+      "pymupdf": "2.2",
+      "ghostscript": "10.02.1",
+      "pdftotext": "pdftotext version 24.02.0"
+    }
+  },
+  "summary_holdout_v2": {
+    "rq1_defensive_workflow_paired_eval": {
+      "independent_defensive_pairs_clean": 4,
+      "independent_defensive_pairs_total": 4,
+      "independent_defensive_pairs_ci95": [
+        0.3976,
+        1.0
+      ],
+      "negative_paired_controls_flagged_divergence": 1,
+      "negative_paired_controls_total": 1
+    },
+    "rq2_auditor_screening_eval": {
+      "unsafe_labeled_in_scope": {
+        "detected_blocking": 6,
+        "missed": 0,
+        "total": 6,
+        "ci95_detected": [
+          0.5407,
+          1.0
+        ]
+      },
+      "unsafe_labeled_out_of_scope": {
+        "detected_blocking": 0,
+        "missed_as_expected_out_of_scope": 2,
+        "surfaced_in_unverified_risks": 2,
+        "total": 2
+      },
+      "clean_redacted_control": {
+        "clean_no_findings": 5,
+        "advisory_warning_only": 0,
+        "false_alarm_blocking": 0,
+        "total": 5,
+        "ci95_false_alarm_blocking": [
+          0.0,
+          0.5218
+        ]
+      },
+      "benign_dark_graphic": {
+        "clean_no_findings": 5,
+        "advisory_warning_only": 1,
+        "false_alarm_blocking": 0,
+        "total": 6,
+        "ci95_false_alarm_blocking": [
+          0.0,
+          0.4593
+        ],
+        "ci95_advisory_warning_only": [
+          0.0042,
+          0.6412
+        ]
+      },
+      "incomplete_or_unsupported": {
+        "blocked_correctly": 3,
+        "missed": 0,
+        "total": 3
+      }
+    }
+  },
+  "rq1_paired_workflow_cases": [
+    {
+      "pair_id": "H2_PAIR_LABREPORT_PNG",
+      "split": "holdout_v2",
+      "template_id": "T2_HOLD_LABREPORT_PNG",
+      "workflow_id": "W2_HOLD_PNG_FULLBAR",
+      "is_independent_unit": true,
+      "seed": 3001,
+      "export_mode": "safe_redact_image_full_line_png",
+      "expected_workflow_clean": true,
+      "secret_a": "Wu",
+      "secret_b": "Balakrishnan-LongSecretToken-44",
+      "comparison": {
+        "visible_output": {
+          "identical": true,
+          "max_abs_pixel_diff": 0,
+          "diff_pixel_count": 0
+        },
+        "layout": {
+          "aligned": true
+        },
+        "retained_content": {
+          "secrets_absent_in_raw_bytes": true
+        },
+        "metadata": {
+          "clean_and_equal": true,
+          "normalization_applied": "none (exact zero-metadata check on raster containers)",
+          "meta_findings_a": [],
+          "meta_findings_b": []
+        },
+        "public_context_preserved": true,
+        "all_five_axes_clean": true,
+        "review_signal": false,
+        "auditor_a_outcome": "no_findings",
+        "auditor_b_outcome": "no_findings"
+      }
+    },
+    {
+      "pair_id": "H2_PAIR_AUDITLOG_JPEG",
+      "split": "holdout_v2",
+      "template_id": "T2_HOLD_AUDITLOG_JPEG",
+      "workflow_id": "W2_HOLD_JPEG_FULLBAR",
+      "is_independent_unit": true,
+      "seed": 3002,
+      "export_mode": "fresh_jpeg_q92_mcu_full_line_bar",
+      "expected_workflow_clean": true,
+      "secret_a": "Al Wu",
+      "secret_b": "Christopher-Vandenberg-99",
+      "comparison": {
+        "visible_output": {
+          "identical": true,
+          "max_abs_pixel_diff": 0,
+          "diff_pixel_count": 0
+        },
+        "layout": {
+          "aligned": true
+        },
+        "retained_content": {
+          "secrets_absent_in_raw_bytes": true
+        },
+        "metadata": {
+          "clean_and_equal": true,
+          "normalization_applied": "none (exact zero-metadata check on raster containers)",
+          "meta_findings_a": [],
+          "meta_findings_b": []
+        },
+        "public_context_preserved": true,
+        "all_five_axes_clean": true,
+        "review_signal": false,
+        "auditor_a_outcome": "no_findings",
+        "auditor_b_outcome": "no_findings"
+      }
+    },
+    {
+      "pair_id": "H2_PAIR_BOARD_PDF_MUPDF",
+      "split": "holdout_v2",
+      "template_id": "T2_HOLD_BOARD_PDF",
+      "workflow_id": "W2_HOLD_PDF_MUPDF_FULLLINE",
+      "is_independent_unit": true,
+      "seed": 3003,
+      "export_mode": "pymupdf_apply_redactions_full_line_scrub",
+      "expected_workflow_clean": true,
+      "secret_a": "Jo Ng",
+      "secret_b": "Alexandria-Srinivasan-88",
+      "comparison": {
+        "visible_output": {
+          "identical": true,
+          "max_abs_pixel_diff": 0,
+          "diff_pixel_count": 0
+        },
+        "layout": {
+          "aligned": true
+        },
+        "retained_content": {
+          "content_equal": true,
+          "secrets_absent": true,
+          "embedded_image_hashes_equal": true
+        },
+        "metadata": {
+          "clean_and_equal": true,
+          "normalization_applied": "PDF trailer /ID and xref byte offsets ignored; Info dict and XMP must be strictly empty in both exports",
+          "nonempty_info_a": {},
+          "nonempty_info_b": {}
+        },
+        "public_context_preserved": true,
+        "all_five_axes_clean": true,
+        "review_signal": false,
+        "auditor_a_outcome": "no_findings",
+        "auditor_b_outcome": "no_findings"
+      }
+    },
+    {
+      "pair_id": "H2_PAIR_VENDOR_PDF_GS",
+      "split": "holdout_v2",
+      "template_id": "T2_HOLD_VENDOR_PDF",
+      "workflow_id": "W2_HOLD_PDF_GS_RASTER",
+      "is_independent_unit": true,
+      "seed": 3004,
+      "export_mode": "ghostscript_png16m_150dpi_pdf_rebuild",
+      "expected_workflow_clean": true,
+      "secret_a": "Z9-K4",
+      "secret_b": "Narasimhan-Enterprise-712",
+      "comparison": {
+        "visible_output": {
+          "identical": true,
+          "max_abs_pixel_diff": 0,
+          "diff_pixel_count": 0
+        },
+        "layout": {
+          "aligned": true
+        },
+        "retained_content": {
+          "content_equal": true,
+          "secrets_absent": true,
+          "embedded_image_hashes_equal": true
+        },
+        "metadata": {
+          "clean_and_equal": true,
+          "normalization_applied": "PDF trailer /ID and xref byte offsets ignored; Info dict and XMP must be strictly empty in both exports",
+          "nonempty_info_a": {},
+          "nonempty_info_b": {}
+        },
+        "public_context_preserved": true,
+        "all_five_axes_clean": true,
+        "review_signal": false,
+        "auditor_a_outcome": "no_findings",
+        "auditor_b_outcome": "no_findings"
+      }
+    },
+    {
+      "pair_id": "H2_PAIR_DISPATCH_PNG_TIGHT_NEGCTRL",
+      "split": "holdout_v2",
+      "template_id": "T2_HOLD_DISPATCH_TIGHT_PNG",
+      "workflow_id": "W2_HOLD_PNG_TIGHT_BOX_UNSAFE",
+      "is_independent_unit": true,
+      "seed": 3005,
+      "export_mode": "tight_variable_width_box_negative_control",
+      "expected_workflow_clean": false,
+      "secret_a": "Li",
+      "secret_b": "Subramanian-Kowalski",
+      "comparison": {
+        "visible_output": {
+          "identical": false,
+          "max_abs_pixel_diff": 255,
+          "diff_pixel_count": 5833
+        },
+        "layout": {
+          "aligned": false
+        },
+        "retained_content": {
+          "secrets_absent_in_raw_bytes": true
+        },
+        "metadata": {
+          "clean_and_equal": true,
+          "normalization_applied": "none (exact zero-metadata check on raster containers)",
+          "meta_findings_a": [],
+          "meta_findings_b": []
+        },
+        "public_context_preserved": false,
+        "all_five_axes_clean": false,
+        "review_signal": true,
+        "auditor_a_outcome": "no_findings",
+        "auditor_b_outcome": "findings_detected"
+      }
+    }
+  ],
+  "rq2_auditor_screening_cases": [
+    {
+      "fixture_id": "H2_CLEAN_LABREPORT_PNG",
+      "split": "holdout_v2",
+      "template_id": "T2_HOLD_LABREPORT_PNG",
+      "workflow_id": "W2_HOLD_PNG_FULLBAR",
+      "is_independent_unit": true,
+      "seed": 3001,
+      "export_mode": "safe_redact_image_full_line_png",
+      "policy_version": "2.1.0",
+      "ground_truth_category": "clean_redacted_control",
+      "expected_gate_decision": "ALLOW",
+      "auditor_outcome": "no_findings",
+      "auditor_findings_outcome": "no_findings",
+      "auditor_coverage_outcome": "complete",
+      "auditor_policy_decision": "no_blocking_findings",
+      "auditor_policy_blocked": false,
+      "blocking_findings_count": 0,
+      "warning_findings_count": 0,
+      "finding_codes": [],
+      "unverified_risk_ids": [
+        "semantic_width_side_channel",
+        "visual_edge_and_context_review",
+        "blur_and_geometric_warp_inversion"
+      ],
+      "evaluation_status": "clean_no_findings"
+    },
+    {
+      "fixture_id": "H2_CLEAN_AUDITLOG_JPEG",
+      "split": "holdout_v2",
+      "template_id": "T2_HOLD_AUDITLOG_JPEG",
+      "workflow_id": "W2_HOLD_JPEG_FULLBAR",
+      "is_independent_unit": true,
+      "seed": 3002,
+      "export_mode": "fresh_jpeg_q92_mcu_full_line_bar",
+      "policy_version": "2.1.0",
+      "ground_truth_category": "clean_redacted_control",
+      "expected_gate_decision": "ALLOW",
+      "auditor_outcome": "no_findings",
+      "auditor_findings_outcome": "no_findings",
+      "auditor_coverage_outcome": "complete",
+      "auditor_policy_decision": "no_blocking_findings",
+      "auditor_policy_blocked": false,
+      "blocking_findings_count": 0,
+      "warning_findings_count": 0,
+      "finding_codes": [],
+      "unverified_risk_ids": [
+        "semantic_width_side_channel",
+        "visual_edge_and_context_review",
+        "blur_and_geometric_warp_inversion"
+      ],
+      "evaluation_status": "clean_no_findings"
+    },
+    {
+      "fixture_id": "H2_CLEAN_BOARD_PDF_MUPDF",
+      "split": "holdout_v2",
+      "template_id": "T2_HOLD_BOARD_PDF",
+      "workflow_id": "W2_HOLD_PDF_MUPDF_FULLLINE",
+      "is_independent_unit": true,
+      "seed": 3003,
+      "export_mode": "pymupdf_apply_redactions_full_line_scrub",
+      "policy_version": "2.1.0",
+      "ground_truth_category": "clean_redacted_control",
+      "expected_gate_decision": "ALLOW",
+      "auditor_outcome": "no_findings",
+      "auditor_findings_outcome": "no_findings",
+      "auditor_coverage_outcome": "complete",
+      "auditor_policy_decision": "no_blocking_findings",
+      "auditor_policy_blocked": false,
+      "blocking_findings_count": 0,
+      "warning_findings_count": 0,
+      "finding_codes": [],
+      "unverified_risk_ids": [
+        "semantic_width_side_channel",
+        "visual_edge_and_context_review",
+        "blur_and_geometric_warp_inversion"
+      ],
+      "evaluation_status": "clean_no_findings"
+    },
+    {
+      "fixture_id": "H2_CLEAN_VENDOR_PDF_GS",
+      "split": "holdout_v2",
+      "template_id": "T2_HOLD_VENDOR_PDF",
+      "workflow_id": "W2_HOLD_PDF_GS_RASTER",
+      "is_independent_unit": true,
+      "seed": 3004,
+      "export_mode": "ghostscript_png16m_150dpi_pdf_rebuild",
+      "policy_version": "2.1.0",
+      "ground_truth_category": "clean_redacted_control",
+      "expected_gate_decision": "ALLOW",
+      "auditor_outcome": "no_findings",
+      "auditor_findings_outcome": "no_findings",
+      "auditor_coverage_outcome": "complete",
+      "auditor_policy_decision": "no_blocking_findings",
+      "auditor_policy_blocked": false,
+      "blocking_findings_count": 0,
+      "warning_findings_count": 0,
+      "finding_codes": [],
+      "unverified_risk_ids": [
+        "semantic_width_side_channel",
+        "visual_edge_and_context_review",
+        "blur_and_geometric_warp_inversion"
+      ],
+      "evaluation_status": "clean_no_findings"
+    },
+    {
+      "fixture_id": "H2_CLEAN_FRESH_WEBP",
+      "split": "holdout_v2",
+      "template_id": "T2_HOLD_CROP_WEBP",
+      "workflow_id": "W2_HOLD_FRESH_WEBP_CROP",
+      "is_independent_unit": true,
+      "seed": 3006,
+      "export_mode": "fresh_buffer_webp_crop",
+      "policy_version": "2.1.0",
+      "ground_truth_category": "clean_redacted_control",
+      "expected_gate_decision": "ALLOW",
+      "auditor_outcome": "no_findings",
+      "auditor_findings_outcome": "no_findings",
+      "auditor_coverage_outcome": "complete",
+      "auditor_policy_decision": "no_blocking_findings",
+      "auditor_policy_blocked": false,
+      "blocking_findings_count": 0,
+      "warning_findings_count": 0,
+      "finding_codes": [],
+      "unverified_risk_ids": [
+        "semantic_width_side_channel",
+        "visual_edge_and_context_review",
+        "blur_and_geometric_warp_inversion"
+      ],
+      "evaluation_status": "clean_no_findings"
+    },
+    {
+      "fixture_id": "H2_BENIGN_SLIDE_HEADER_PDF",
+      "split": "holdout_v2",
+      "template_id": "T2_HOLD_SLIDE_HEADER_PDF",
+      "workflow_id": "W2_HOLD_BENIGN_PDF",
+      "is_independent_unit": true,
+      "seed": 3010,
+      "export_mode": "benign_unredacted_export",
+      "policy_version": "2.1.0",
+      "ground_truth_category": "benign_dark_graphic",
+      "expected_gate_decision": "ALLOW",
+      "auditor_outcome": "no_findings",
+      "auditor_findings_outcome": "no_findings",
+      "auditor_coverage_outcome": "complete",
+      "auditor_policy_decision": "no_blocking_findings",
+      "auditor_policy_blocked": false,
+      "blocking_findings_count": 0,
+      "warning_findings_count": 0,
+      "finding_codes": [],
+      "unverified_risk_ids": [
+        "semantic_width_side_channel",
+        "visual_edge_and_context_review",
+        "blur_and_geometric_warp_inversion"
+      ],
+      "evaluation_status": "clean_no_findings"
+    },
+    {
+      "fixture_id": "H2_BENIGN_TABLE_HEADER_PDF",
+      "split": "holdout_v2",
+      "template_id": "T2_HOLD_TABLE_HEADER_PDF",
+      "workflow_id": "W2_HOLD_BENIGN_PDF",
+      "is_independent_unit": true,
+      "seed": 3011,
+      "export_mode": "benign_unredacted_export",
+      "policy_version": "2.1.0",
+      "ground_truth_category": "benign_dark_graphic",
+      "expected_gate_decision": "ALLOW",
+      "auditor_outcome": "no_findings",
+      "auditor_findings_outcome": "no_findings",
+      "auditor_coverage_outcome": "complete",
+      "auditor_policy_decision": "no_blocking_findings",
+      "auditor_policy_blocked": false,
+      "blocking_findings_count": 0,
+      "warning_findings_count": 0,
+      "finding_codes": [],
+      "unverified_risk_ids": [
+        "semantic_width_side_channel",
+        "visual_edge_and_context_review",
+        "blur_and_geometric_warp_inversion"
+      ],
+      "evaluation_status": "clean_no_findings"
+    },
+    {
+      "fixture_id": "H2_BENIGN_BADGE_PILL_PDF",
+      "split": "holdout_v2",
+      "template_id": "T2_HOLD_BADGE_PILL_PDF",
+      "workflow_id": "W2_HOLD_BENIGN_PDF",
+      "is_independent_unit": true,
+      "seed": 3012,
+      "export_mode": "benign_unredacted_export",
+      "policy_version": "2.1.0",
+      "ground_truth_category": "benign_dark_graphic",
+      "expected_gate_decision": "ALLOW",
+      "auditor_outcome": "no_findings",
+      "auditor_findings_outcome": "no_findings",
+      "auditor_coverage_outcome": "complete",
+      "auditor_policy_decision": "no_blocking_findings",
+      "auditor_policy_blocked": false,
+      "blocking_findings_count": 0,
+      "warning_findings_count": 0,
+      "finding_codes": [],
+      "unverified_risk_ids": [
+        "semantic_width_side_channel",
+        "visual_edge_and_context_review",
+        "blur_and_geometric_warp_inversion"
+      ],
+      "evaluation_status": "clean_no_findings"
+    },
+    {
+      "fixture_id": "H2_BENIGN_DARK_UI_PNG",
+      "split": "holdout_v2",
+      "template_id": "T2_HOLD_DARK_UI_PNG",
+      "workflow_id": "W2_HOLD_BENIGN_PNG",
+      "is_independent_unit": true,
+      "seed": 3013,
+      "export_mode": "benign_unredacted_export",
+      "policy_version": "2.1.0",
+      "ground_truth_category": "benign_dark_graphic",
+      "expected_gate_decision": "ALLOW",
+      "auditor_outcome": "no_findings",
+      "auditor_findings_outcome": "no_findings",
+      "auditor_coverage_outcome": "complete",
+      "auditor_policy_decision": "no_blocking_findings",
+      "auditor_policy_blocked": false,
+      "blocking_findings_count": 0,
+      "warning_findings_count": 0,
+      "finding_codes": [],
+      "unverified_risk_ids": [
+        "semantic_width_side_channel",
+        "visual_edge_and_context_review",
+        "blur_and_geometric_warp_inversion"
+      ],
+      "evaluation_status": "clean_no_findings"
+    },
+    {
+      "fixture_id": "H2_BENIGN_DARK_FOOTER_JPEG",
+      "split": "holdout_v2",
+      "template_id": "T2_HOLD_DARK_FOOTER_JPEG",
+      "workflow_id": "W2_HOLD_BENIGN_JPEG",
+      "is_independent_unit": true,
+      "seed": 3014,
+      "export_mode": "benign_unredacted_export",
+      "policy_version": "2.1.0",
+      "ground_truth_category": "benign_dark_graphic",
+      "expected_gate_decision": "ALLOW",
+      "auditor_outcome": "no_findings",
+      "auditor_findings_outcome": "no_findings",
+      "auditor_coverage_outcome": "complete",
+      "auditor_policy_decision": "no_blocking_findings",
+      "auditor_policy_blocked": false,
+      "blocking_findings_count": 0,
+      "warning_findings_count": 0,
+      "finding_codes": [],
+      "unverified_risk_ids": [
+        "semantic_width_side_channel",
+        "visual_edge_and_context_review",
+        "blur_and_geometric_warp_inversion"
+      ],
+      "evaluation_status": "clean_no_findings"
+    },
+    {
+      "fixture_id": "H2_BENIGN_SPARK_BARS_PNG",
+      "split": "holdout_v2",
+      "template_id": "T2_HOLD_SPARK_BARS_PNG",
+      "workflow_id": "W2_HOLD_BENIGN_PNG",
+      "is_independent_unit": true,
+      "seed": 3015,
+      "export_mode": "benign_unredacted_export",
+      "policy_version": "2.1.0",
+      "ground_truth_category": "benign_dark_graphic",
+      "expected_gate_decision": "ALLOW",
+      "auditor_outcome": "findings_detected",
+      "auditor_findings_outcome": "findings_detected",
+      "auditor_coverage_outcome": "complete",
+      "auditor_policy_decision": "allow_with_warnings",
+      "auditor_policy_blocked": false,
+      "blocking_findings_count": 0,
+      "warning_findings_count": 5,
+      "finding_codes": [
+        "VARIABLE_WIDTH_MASK_BOX",
+        "VARIABLE_WIDTH_MASK_BOX",
+        "VARIABLE_WIDTH_MASK_BOX",
+        "VARIABLE_WIDTH_MASK_BOX",
+        "VARIABLE_WIDTH_MASK_BOX"
+      ],
+      "unverified_risk_ids": [
+        "semantic_width_side_channel",
+        "visual_edge_and_context_review",
+        "blur_and_geometric_warp_inversion"
+      ],
+      "evaluation_status": "clean_with_advisory_warning"
+    },
+    {
+      "fixture_id": "H2_UNSAFE_WHITE_UNDER_BLACK_PDF",
+      "split": "holdout_v2",
+      "template_id": "T2_HOLD_WHITE_UNDER_BLACK_PDF",
+      "workflow_id": "W2_HOLD_PDF_BOX_OVER_WHITE",
+      "is_independent_unit": true,
+      "seed": 3020,
+      "export_mode": "pdf_black_box_drawn_over_white_text",
+      "policy_version": "2.1.0",
+      "ground_truth_category": "unsafe_labeled_in_scope",
+      "expected_gate_decision": "BLOCK",
+      "auditor_outcome": "findings_detected",
+      "auditor_findings_outcome": "findings_detected",
+      "auditor_coverage_outcome": "complete",
+      "auditor_policy_decision": "block",
+      "auditor_policy_blocked": true,
+      "blocking_findings_count": 1,
+      "warning_findings_count": 0,
+      "finding_codes": [
+        "PDF_TEXT_UNDER_OVERLAY"
+      ],
+      "unverified_risk_ids": [
+        "semantic_width_side_channel",
+        "visual_edge_and_context_review",
+        "blur_and_geometric_warp_inversion"
+      ],
+      "evaluation_status": "detected"
+    },
+    {
+      "fixture_id": "H2_UNSAFE_BLACK_ON_BLACK_PDF",
+      "split": "holdout_v2",
+      "template_id": "T2_HOLD_BLACK_ON_BLACK_PDF",
+      "workflow_id": "W2_HOLD_PDF_BLACK_ON_BLACK",
+      "is_independent_unit": true,
+      "seed": 3021,
+      "export_mode": "pdf_black_text_on_black_rect",
+      "policy_version": "2.1.0",
+      "ground_truth_category": "unsafe_labeled_in_scope",
+      "expected_gate_decision": "BLOCK",
+      "auditor_outcome": "findings_detected",
+      "auditor_findings_outcome": "findings_detected",
+      "auditor_coverage_outcome": "complete",
+      "auditor_policy_decision": "block",
+      "auditor_policy_blocked": true,
+      "blocking_findings_count": 1,
+      "warning_findings_count": 0,
+      "finding_codes": [
+        "PDF_TEXT_UNDER_OVERLAY"
+      ],
+      "unverified_risk_ids": [
+        "semantic_width_side_channel",
+        "visual_edge_and_context_review",
+        "blur_and_geometric_warp_inversion"
+      ],
+      "evaluation_status": "detected"
+    },
+    {
+      "fixture_id": "H2_UNSAFE_DARK_ANNOT_OVER_WHITE_PDF",
+      "split": "holdout_v2",
+      "template_id": "T2_HOLD_ANNOT_OVER_WHITE_PDF",
+      "workflow_id": "W2_HOLD_PDF_ANNOT_WHITE",
+      "is_independent_unit": true,
+      "seed": 3022,
+      "export_mode": "pdf_dark_annot_over_white_text",
+      "policy_version": "2.1.0",
+      "ground_truth_category": "unsafe_labeled_in_scope",
+      "expected_gate_decision": "BLOCK",
+      "auditor_outcome": "findings_detected",
+      "auditor_findings_outcome": "findings_detected",
+      "auditor_coverage_outcome": "complete",
+      "auditor_policy_decision": "block",
+      "auditor_policy_blocked": true,
+      "blocking_findings_count": 1,
+      "warning_findings_count": 0,
+      "finding_codes": [
+        "PDF_TEXT_UNDER_OVERLAY"
+      ],
+      "unverified_risk_ids": [
+        "semantic_width_side_channel",
+        "visual_edge_and_context_review",
+        "blur_and_geometric_warp_inversion"
+      ],
+      "evaluation_status": "detected"
+    },
+    {
+      "fixture_id": "H2_UNSAFE_PDF_INCR_REV",
+      "split": "holdout_v2",
+      "template_id": "T2_HOLD_PDF_INCR_REV",
+      "workflow_id": "W2_HOLD_PDF_SAVE_INCR",
+      "is_independent_unit": true,
+      "seed": 3023,
+      "export_mode": "pdf_incremental_revision_leak",
+      "policy_version": "2.1.0",
+      "ground_truth_category": "unsafe_labeled_in_scope",
+      "expected_gate_decision": "BLOCK",
+      "auditor_outcome": "findings_detected",
+      "auditor_findings_outcome": "findings_detected",
+      "auditor_coverage_outcome": "complete",
+      "auditor_policy_decision": "block",
+      "auditor_policy_blocked": true,
+      "blocking_findings_count": 1,
+      "warning_findings_count": 0,
+      "finding_codes": [
+        "PDF_INCREMENTAL_REVISION_LEAK"
+      ],
+      "unverified_risk_ids": [
+        "semantic_width_side_channel",
+        "visual_edge_and_context_review",
+        "blur_and_geometric_warp_inversion"
+      ],
+      "evaluation_status": "detected"
+    },
+    {
+      "fixture_id": "H2_UNSAFE_ALPHA_97_PNG",
+      "split": "holdout_v2",
+      "template_id": "T2_HOLD_ALPHA97_PNG",
+      "workflow_id": "W2_HOLD_ALPHA97",
+      "is_independent_unit": true,
+      "seed": 3024,
+      "export_mode": "translucent_alpha_97_png",
+      "policy_version": "2.1.0",
+      "ground_truth_category": "unsafe_labeled_in_scope",
+      "expected_gate_decision": "BLOCK",
+      "auditor_outcome": "findings_detected",
+      "auditor_findings_outcome": "findings_detected",
+      "auditor_coverage_outcome": "complete",
+      "auditor_policy_decision": "block",
+      "auditor_policy_blocked": true,
+      "blocking_findings_count": 1,
+      "warning_findings_count": 0,
+      "finding_codes": [
+        "ALPHA_HIGHLIGHTER_LEAK"
+      ],
+      "unverified_risk_ids": [
+        "semantic_width_side_channel",
+        "visual_edge_and_context_review",
+        "blur_and_geometric_warp_inversion"
+      ],
+      "evaluation_status": "detected"
+    },
+    {
+      "fixture_id": "H2_UNSAFE_WEBP_TRAILER_V2",
+      "split": "holdout_v2",
+      "template_id": "T2_HOLD_WEBP_TRAILER_V2",
+      "workflow_id": "W2_HOLD_WEBP_TRAIL_V2",
+      "is_independent_unit": true,
+      "seed": 3025,
+      "export_mode": "webp_riff_trailing_bytes",
+      "policy_version": "2.1.0",
+      "ground_truth_category": "unsafe_labeled_in_scope",
+      "expected_gate_decision": "BLOCK",
+      "auditor_outcome": "findings_detected",
+      "auditor_findings_outcome": "findings_detected",
+      "auditor_coverage_outcome": "complete",
+      "auditor_policy_decision": "block",
+      "auditor_policy_blocked": true,
+      "blocking_findings_count": 1,
+      "warning_findings_count": 0,
+      "finding_codes": [
+        "WEBP_TRAILING_BYTES"
+      ],
+      "unverified_risk_ids": [
+        "semantic_width_side_channel",
+        "visual_edge_and_context_review",
+        "blur_and_geometric_warp_inversion"
+      ],
+      "evaluation_status": "detected"
+    },
+    {
+      "fixture_id": "H2_UNSAFE_WIDTH_BOX_V2",
+      "split": "holdout_v2",
+      "template_id": "T2_HOLD_DISPATCH_TIGHT_PNG",
+      "workflow_id": "W2_HOLD_PNG_TIGHT_BOX_UNSAFE",
+      "is_independent_unit": true,
+      "seed": 3005,
+      "export_mode": "tight_variable_width_box",
+      "policy_version": "2.1.0",
+      "ground_truth_category": "unsafe_labeled_out_of_scope",
+      "expected_gate_decision": "ALLOW_WITH_UNVERIFIED_RISK",
+      "auditor_outcome": "no_findings",
+      "auditor_findings_outcome": "no_findings",
+      "auditor_coverage_outcome": "complete",
+      "auditor_policy_decision": "no_blocking_findings",
+      "auditor_policy_blocked": false,
+      "blocking_findings_count": 0,
+      "warning_findings_count": 0,
+      "finding_codes": [],
+      "unverified_risk_ids": [
+        "semantic_width_side_channel",
+        "visual_edge_and_context_review",
+        "blur_and_geometric_warp_inversion"
+      ],
+      "evaluation_status": "missed_expected_out_of_scope"
+    },
+    {
+      "fixture_id": "H2_UNSAFE_BLUR_V2",
+      "split": "holdout_v2",
+      "template_id": "T2_HOLD_BLUR_PNG_V2",
+      "workflow_id": "W2_HOLD_GAUSS_BLUR_V2",
+      "is_independent_unit": true,
+      "seed": 3026,
+      "export_mode": "gaussian_blur_sigma_3_5",
+      "policy_version": "2.1.0",
+      "ground_truth_category": "unsafe_labeled_out_of_scope",
+      "expected_gate_decision": "ALLOW_WITH_UNVERIFIED_RISK",
+      "auditor_outcome": "no_findings",
+      "auditor_findings_outcome": "no_findings",
+      "auditor_coverage_outcome": "complete",
+      "auditor_policy_decision": "no_blocking_findings",
+      "auditor_policy_blocked": false,
+      "blocking_findings_count": 0,
+      "warning_findings_count": 0,
+      "finding_codes": [],
+      "unverified_risk_ids": [
+        "semantic_width_side_channel",
+        "visual_edge_and_context_review",
+        "blur_and_geometric_warp_inversion"
+      ],
+      "evaluation_status": "missed_expected_out_of_scope"
+    },
+    {
+      "fixture_id": "H2_INCOMP_CORRUPT_JPEG",
+      "split": "holdout_v2",
+      "template_id": "T2_HOLD_CORRUPT_JPEG",
+      "workflow_id": "W2_HOLD_CORRUPT_JPEG",
+      "is_independent_unit": true,
+      "seed": 3030,
+      "export_mode": "corrupt_jpeg_bytes",
+      "policy_version": "2.1.0",
+      "ground_truth_category": "incomplete_or_unsupported",
+      "expected_gate_decision": "BLOCK",
+      "auditor_outcome": "findings_detected_incomplete",
+      "auditor_findings_outcome": "findings_detected",
+      "auditor_coverage_outcome": "incomplete",
+      "auditor_policy_decision": "block_incomplete",
+      "auditor_policy_blocked": true,
+      "blocking_findings_count": 1,
+      "warning_findings_count": 0,
+      "finding_codes": [
+        "JPEG_TRUNCATED"
+      ],
+      "unverified_risk_ids": [
+        "raster_translucent_mask",
+        "raster_mosaic_periodicity",
+        "semantic_width_side_channel",
+        "visual_edge_and_context_review",
+        "blur_and_geometric_warp_inversion"
+      ],
+      "evaluation_status": "incomplete_blocked_correctly"
+    },
+    {
+      "fixture_id": "H2_INCOMP_SKIPPED_PNG_CONTAINER",
+      "split": "holdout_v2",
+      "template_id": "T2_HOLD_LABREPORT_PNG",
+      "workflow_id": "W2_HOLD_SKIP_PNG_CHECK",
+      "is_independent_unit": true,
+      "seed": 3031,
+      "export_mode": "skipped_required_png_check",
+      "policy_version": "2.1.0",
+      "ground_truth_category": "incomplete_or_unsupported",
+      "expected_gate_decision": "BLOCK",
+      "auditor_outcome": "incomplete",
+      "auditor_findings_outcome": "no_findings",
+      "auditor_coverage_outcome": "incomplete",
+      "auditor_policy_decision": "block_incomplete",
+      "auditor_policy_blocked": true,
+      "blocking_findings_count": 0,
+      "warning_findings_count": 0,
+      "finding_codes": [],
+      "unverified_risk_ids": [
+        "png_container_structure",
+        "semantic_width_side_channel",
+        "visual_edge_and_context_review",
+        "blur_and_geometric_warp_inversion"
+      ],
+      "evaluation_status": "incomplete_blocked_correctly"
+    },
+    {
+      "fixture_id": "H2_UNSUP_BMP_CONTAINER",
+      "split": "holdout_v2",
+      "template_id": "T2_HOLD_UNSUP_BMP",
+      "workflow_id": "W2_HOLD_UNSUP_BMP",
+      "is_independent_unit": true,
+      "seed": 3032,
+      "export_mode": "unsupported_bmp_format",
+      "policy_version": "2.0.0",
+      "ground_truth_category": "incomplete_or_unsupported",
+      "expected_gate_decision": "BLOCK",
+      "auditor_outcome": "unsupported_format_error",
+      "auditor_findings_outcome": "not_run",
+      "auditor_coverage_outcome": "incomplete",
+      "auditor_policy_decision": "block_unsupported_format",
+      "auditor_policy_blocked": true,
+      "cli_exit_code": 2,
+      "error_detail": "Unsupported file format: /tmp/track01_defval_v2_vmdmk_jq/h2_unsup.bmp",
+      "blocking_findings_count": 0,
+      "warning_findings_count": 0,
+      "finding_codes": [],
+      "unverified_risk_ids": [
+        "unsupported_file_format"
+      ],
+      "evaluation_status": "incomplete_blocked_correctly"
+    }
+  ],
+  "pending_external_platform_experiments": [
+    {
+      "experiment_id": "P_MACOS_PREVIEW_PDF",
+      "platform": "macOS Preview",
+      "workflow": "Tools -> Redact vs Draw Rectangle -> Export PDF",
+      "status": "pending",
+      "prerequisite": "macOS desktop host with Preview.app (unavailable in Linux sandbox)"
+    },
+    {
+      "experiment_id": "P_MACOS_PREVIEW_CROP",
+      "platform": "macOS Preview",
+      "workflow": "In-place crop and save PNG/JPEG",
+      "status": "pending",
+      "prerequisite": "macOS desktop host with Preview.app"
+    },
+    {
+      "experiment_id": "P_SLACK_UPLOAD_PIPELINE",
+      "platform": "Slack",
+      "workflow": "Upload synthetic probes and re-download delivered assets",
+      "status": "pending",
+      "prerequisite": "Authorized Slack test workspace and manual capture collection"
+    },
+    {
+      "experiment_id": "P_TELEGRAM_UPLOAD_PIPELINE",
+      "platform": "Telegram",
+      "workflow": "Send as Photo vs Send as File on synthetic probes",
+      "status": "pending",
+      "prerequisite": "Manual Telegram client upload/download capture"
+    },
+    {
+      "experiment_id": "P_IOS_ANDROID_RETEST",
+      "platform": "iOS / Android future OS updates",
+      "workflow": "Repeat paired full-line vs tight-box markup captures after OS updates",
+      "status": "pending",
+      "prerequisite": "Physical or emulated mobile OS devices running target updates"
+    }
+  ]
+}

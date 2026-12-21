@@ -32,7 +32,8 @@ Z.~Wang, A.~C. Bovik, H.~R. Sheikh, and E.~P. Simoncelli, ``Image quality
 
 \bibitem{wiener1949extrapolation}
 N.~Wiener, \emph{Extrapolation, Interpolation, and Smoothing of Stationary Time
-  Series}.\hskip 1em plus 0.5em minus 0.4em\relax MIT Press, 1949.
+  Series}.\hskip 1em plus 0.5em minus 0.4em\relax Technology Press of MIT and
+  John Wiley \& Sons, 1949.
 
 \bibitem{richardson1972bayesian}
 W.~H. Richardson, ``Bayesian-based iterative method of image restoration,''
@@ -41,8 +42,8 @@ W.~H. Richardson, ``Bayesian-based iterative method of image restoration,''
 
 \bibitem{lucy1974iterative}
 L.~B. Lucy, ``An iterative technique for the rectification of observed
-  distributions,'' \emph{The Astronomical Journal}, vol.~79, pp. 745--754,
-  1974.
+  distributions,'' \emph{The Astronomical Journal}, vol.~79, no.~6, pp.
+  745--754, 1974.
 
 \bibitem{hill2016redaction}
 S.~Hill, Z.~Zhou, L.~Saul, and H.~Shacham, ``On the (in)effectiveness of
@@ -52,102 +53,111 @@ S.~Hill, Z.~Zhou, L.~Saul, and H.~Shacham, ``On the (in)effectiveness of
 
 \bibitem{mellema2020depix}
 \BIBentryALTinterwordspacing
-S.~Mellema, ``Depix: Recovering passwords from pixelized screenshots using
-  linear box-filter inversion,'' Open-Source Security Research Release, 2020.
-  [Online]. Available: \url{https://github.com/spipm/Depix}
+S.~Mellema, ``{Depix}: A {PoC} for a technique to recover plaintext from
+  pixelized screenshots,'' GitHub repository, 2020. [Online]. Available:
+  \url{https://github.com/spipm/Depixelization_poc}
 \BIBentrySTDinterwordspacing
 
 \bibitem{iso32000pdf}
-\emph{Document Management --- Portable Document Format --- Part 1: PDF 1.7},
-  International Organization for Standardization Std. ISO 32\,000-1:2008, 2008.
+{International Organization for Standardization}, ``Document management:
+  Portable document format, part 1: {PDF} 1.7 ({ISO} 32000-1:2008),''
+  International Standard, 2008.
+
+\bibitem{lopresti2005leakage}
+D.~Lopresti and A.~L. Spitz, ``Information leakage through document redaction:
+  Attacks and countermeasures,'' in \emph{Document Recognition and Retrieval
+  XII (Proc. SPIE 5676)}, Jan. 2005, pp. 183--190.
 
 \bibitem{bland2022story}
 M.~Bland, A.~Iyer, and K.~Levchenko, ``Story beyond the eye: Glyph positions
-  break pdf text redaction,'' \emph{Proceedings on Privacy Enhancing
+  break {PDF} text redaction,'' \emph{Proceedings on Privacy Enhancing
   Technologies (PoPETs)}, vol. 2023, no.~3, pp. 43--61, 2023.
 
 \bibitem{aarons2023acropalypse}
 \BIBentryALTinterwordspacing
-S.~Aarons and D.~Buchanan, ``acropalypse: Partial recovery of truncated-failure
-  cropped png screenshots (cve-2023-21036),'' Vulnerability Disclosure and
-  Technical Write-Up, 2023. [Online]. Available:
+D.~Buchanan, ``Exploiting {aCropalypse}: Recovering truncated {PNGs},''
+  Technical blog post (CVE-2023-21036, discovered jointly with Simon Aarons),
+  Mar. 2023. [Online]. Available:
   \url{https://www.da.vidbuchanan.co.uk/blog/exploiting-acropalypse.html}
 \BIBentrySTDinterwordspacing
 
 \bibitem{iso15948png}
-\emph{Information Technology --- Computer Graphics and Image Processing ---
-  Portable Network Graphics (PNG): Functional Specification}, ISO/IEC Std.
-  ISO/IEC 15\,948:2004, 2004.
+{ISO/IEC}, ``Information technology: Computer graphics and image processing:
+  Portable network graphics ({PNG}) functional specification ({ISO/IEC}
+  15948:2004),'' International Standard, 2004.
 
 \bibitem{rfc1951deflate}
-L.~P. Deutsch, ``Deflate compressed data format specification version 1.3,''
-  IETF, RFC 1951, 1996.
+L.~P. Deutsch, ``{DEFLATE} compressed data format specification version 1.3,''
+  IETF, RFC 1951, May 1996.
 
 \bibitem{imagemagick2026}
 \BIBentryALTinterwordspacing
 {ImageMagick Studio LLC}, \emph{ImageMagick Image Processing Utilities
-  (v6.9.12)}, 2026. [Online]. Available: \url{https://legacy.imagemagick.org}
+  (v6.9.12-98, accessed Dec. 2026)}, 2026. [Online]. Available:
+  \url{https://legacy.imagemagick.org}
 \BIBentrySTDinterwordspacing
 
 \bibitem{gimp2026}
 \BIBentryALTinterwordspacing
-{The GIMP Development Team}, \emph{GNU Image Manipulation Program (v2.10)
-  Script-Fu and GEGL Reference}, 2026. [Online]. Available:
-  \url{https://www.gimp.org}
+{The GIMP Development Team}, \emph{GNU Image Manipulation Program (v2.10.36)
+  Script-Fu and GEGL Reference (accessed Dec. 2026)}, 2026. [Online].
+  Available: \url{https://www.gimp.org}
 \BIBentrySTDinterwordspacing
 
 \bibitem{ghostscript2026}
 \BIBentryALTinterwordspacing
 {Artifex Software Inc.}, \emph{Ghostscript PDF Output Device Reference
-  (v10.02)}, 2026. [Online]. Available: \url{https://www.ghostscript.com}
+  (v10.02.1, accessed Dec. 2026)}, 2026. [Online]. Available:
+  \url{https://www.ghostscript.com}
 \BIBentrySTDinterwordspacing
 
 \bibitem{pymupdf2026}
 \BIBentryALTinterwordspacing
-------, \emph{PyMuPDF and MuPDF Redaction API Documentation}, 2026. [Online].
-  Available: \url{https://pymupdf.readthedocs.io}
+{Artifex Software Inc.}, \emph{PyMuPDF and MuPDF Redaction API Documentation
+  (v2.2, accessed Dec. 2026)}, 2026. [Online]. Available:
+  \url{https://pymupdf.readthedocs.io}
 \BIBentrySTDinterwordspacing
 
 \bibitem{sharex2026}
 \BIBentryALTinterwordspacing
-{ShareX Team}, ``Sharex imageeditor effect annotations (commit 9a806cad),''
-  GitHub repository, 2026. [Online]. Available:
+{ShareX Team}, ``{ShareX} {ImageEditor} effect annotations (commit 9a806cad,
+  2026-11-30),'' GitHub repository, 2026. [Online]. Available:
   \url{https://github.com/ShareX/ShareX}
 \BIBentrySTDinterwordspacing
 
 \bibitem{kimageannotator2026}
 \BIBentryALTinterwordspacing
-D.~Porobic and {ksnip Contributors}, ``kimageannotator: Annotationpixelate and
-  imageblurrer (commit 4bd6c3af),'' GitHub repository, 2026. [Online].
-  Available: \url{https://github.com/ksnip/kImageAnnotator}
+D.~Porobic and {ksnip Contributors}, ``{kImageAnnotator}: {AnnotationPixelate}
+  and {ImageBlurrer} (commit 4bd6c3af, 2026-12-15),'' GitHub repository, 2026.
+  [Online]. Available: \url{https://github.com/ksnip/kImageAnnotator}
 \BIBentrySTDinterwordspacing
 
 \bibitem{pdfjs2026}
 \BIBentryALTinterwordspacing
-{Mozilla Foundation}, ``Pdf.js display annotation editor layer (commit
-  79cabe36),'' GitHub repository, 2026. [Online]. Available:
+{Mozilla Foundation}, ``{PDF.js} display annotation editor layer (commit
+  79cabe36, 2026-12-15),'' GitHub repository, 2026. [Online]. Available:
   \url{https://github.com/mozilla/pdf.js}
 \BIBentrySTDinterwordspacing
 
 \bibitem{flameshot2026}
 \BIBentryALTinterwordspacing
-{Flameshot Contributors}, ``Flameshot: Pixelatetool and markertool
-  implementation (commit b7919345),'' GitHub repository, 2026. [Online].
-  Available: \url{https://github.com/flameshot-org/flameshot}
+{Flameshot Contributors}, ``{Flameshot}: {PixelateTool} and {MarkerTool}
+  implementation (commit b7919345, 2026-12-16),'' GitHub repository, 2026.
+  [Online]. Available: \url{https://github.com/flameshot-org/flameshot}
 \BIBentrySTDinterwordspacing
 
 \bibitem{pdfredacttools2020}
 \BIBentryALTinterwordspacing
-M.~Lee and {First Look Media}, ``pdf-redact-tools: Rasterized pdf redaction
-  pipeline (commit e407942f),'' GitHub repository, 2020. [Online]. Available:
-  \url{https://github.com/firstlookmedia/pdf-redact-tools}
+M.~Lee and {First Look Media}, ``pdf-redact-tools: Rasterized {PDF} redaction
+  pipeline (commit e407942f, 2020-05-05),'' GitHub repository, 2020. [Online].
+  Available: \url{https://github.com/firstlookmedia/pdf-redact-tools}
 \BIBentrySTDinterwordspacing
 
 \bibitem{dangerzone2026}
 \BIBentryALTinterwordspacing
-{Freedom of the Press Foundation}, ``Dangerzone: Sandboxed document-to-pixels
-  sanitization (commit 8ad2d42f),'' GitHub repository, 2026. [Online].
-  Available: \url{https://github.com/freedomofpress/dangerzone}
+{Freedom of the Press Foundation}, ``{Dangerzone}: Sandboxed document-to-pixels
+  sanitization (commit 8ad2d42f, 2026-12-09),'' GitHub repository, 2026.
+  [Online]. Available: \url{https://github.com/freedomofpress/dangerzone}
 \BIBentrySTDinterwordspacing
 
 \end{thebibliography}

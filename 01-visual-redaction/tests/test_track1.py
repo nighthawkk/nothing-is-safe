@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import importlib.util
 import random
+import shutil
 import sys
 from pathlib import Path
 
 import numpy as np
+import pytest
 from PIL import Image
 
 TRACK_DIR = Path(__file__).resolve().parents[1]
@@ -170,20 +172,29 @@ def test_redaction_auditor_and_safe_redact(tmp_path: Path):
     Image.fromarray(masked_98).save(bad_png)
 
     rep_bad = redaction_audit.audit_file(bad_png)
-    assert rep_bad["status"] == "FAIL"
+    assert rep_bad["schema_version"] == "2.0"
+    assert "safe_to_publish" not in rep_bad
+    assert rep_bad["publication_safety_guarantee"] is False
+    assert rep_bad["outcome"] == "findings_detected"
+    assert rep_bad["policy"]["blocked"] is True
+    assert rep_bad["policy"]["decision"] == "block"
     assert any(f["code"] == "ALPHA_HIGHLIGHTER_LEAK" for f in rep_bad["findings"])
 
     safe_out = tmp_path / "safe_out.png"
     redact_res = redaction_audit.safe_redact_image(bad_png, safe_out, bbox, full_line=True)
-    assert redact_res["post_audit"]["status"] == "PASS"
-    assert redact_res["post_audit"]["safe_to_publish"] is True
+    post = redact_res["post_audit"]
+    assert post["outcome"] == "no_findings"
+    assert post["coverage_outcome"] == "complete"
+    assert post["policy"]["blocked"] is False
+    assert post["policy"]["decision"] == "no_blocking_findings"
+    assert post["publication_safety_guarantee"] is False
 
 
-def test_upgraded_auditor_realworld_checks(tmp_path: Path):
-    import io
-    import struct
+def test_upgraded_auditor_imagemagick_canv(tmp_path: Path):
     import subprocess
-    import pymupdf
+
+    if shutil.which("convert") is None:
+        pytest.skip("ImageMagick 'convert' binary not installed; skipping caNv crop-offset check")
 
     # 1. PNG caNv chunk from ImageMagick crop without +repage + clean +repage -strip
     card = common.render_document_card(width=320, height=240)
@@ -194,10 +205,18 @@ def test_upgraded_auditor_realworld_checks(tmp_path: Path):
     subprocess.check_call(["convert", str(raw_card), "-crop", "200x120+40+60", str(crop_caNv)])
     subprocess.check_call(["convert", str(raw_card), "-crop", "200x120+40+60", "+repage", "-strip", str(crop_clean)])
     rep_canv = redaction_audit.audit_file(crop_caNv)
-    assert rep_canv["status"] == "FAIL"
+    assert rep_canv["policy"]["blocked"] is True
     assert any(f["code"] == "PNG_OFFS_CROP_OFFSET" for f in rep_canv["findings"])
     rep_clean = redaction_audit.audit_file(crop_clean)
-    assert rep_clean["status"] == "PASS"
+    assert rep_clean["outcome"] == "no_findings"
+    assert rep_clean["policy"]["blocked"] is False
+
+
+def test_upgraded_auditor_realworld_checks(tmp_path: Path):
+    import io
+    import pymupdf
+
+    card = common.render_document_card(width=320, height=240)
 
     # 2. WebP trailing payload beyond RIFF/WEBP size
     webp_path = tmp_path / "trailing.webp"
@@ -205,7 +224,7 @@ def test_upgraded_auditor_realworld_checks(tmp_path: Path):
     Image.fromarray(card).save(buf, format="WEBP", quality=85)
     webp_path.write_bytes(buf.getvalue() + b"SECRET_TAIL_DATA_1234")
     rep_webp = redaction_audit.audit_file(webp_path)
-    assert rep_webp["status"] == "FAIL"
+    assert rep_webp["policy"]["blocked"] is True
     assert any(f["code"] == "WEBP_TRAILING_BYTES" for f in rep_webp["findings"])
 
     # 3. Linear-light high-brightness 95% overlay (delta ~61, gray < 85) caught by auditor
@@ -217,7 +236,7 @@ def test_upgraded_auditor_realworld_checks(tmp_path: Path):
     lin_png = tmp_path / "lin_95.png"
     Image.fromarray(np.clip(np.round(srgb * 255.0), 0, 255).astype(np.uint8)).save(lin_png)
     rep_lin = redaction_audit.audit_file(lin_png)
-    assert rep_lin["status"] == "FAIL"
+    assert rep_lin["policy"]["blocked"] is True
     assert any(f["code"] == "ALPHA_HIGHLIGHTER_LEAK" for f in rep_lin["findings"])
 
     # 4. PyMuPDF Mode B (embedded image under rect), Mode C (incremental history), and Mode D (clean full scrub)
@@ -240,6 +259,7 @@ def test_upgraded_auditor_realworld_checks(tmp_path: Path):
         pg.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_NONE)
         doc.save(str(mode_b), garbage=4, deflate=True)
     rep_b = redaction_audit.audit_file(mode_b)
+    assert rep_b["policy"]["blocked"] is True
     assert any(f["code"] == "PDF_EMBEDDED_IMAGE_UNDER_OVERLAY" for f in rep_b["findings"])
 
     mode_c = tmp_path / "mode_c.pdf"
@@ -251,6 +271,7 @@ def test_upgraded_auditor_realworld_checks(tmp_path: Path):
         pg.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_PIXELS)
         doc.saveIncr()
     rep_c = redaction_audit.audit_file(mode_c)
+    assert rep_c["policy"]["blocked"] is True
     assert any(f["code"] == "PDF_INCREMENTAL_REVISION_LEAK" for f in rep_c["findings"])
 
     mode_d = tmp_path / "mode_d.pdf"
@@ -263,13 +284,19 @@ def test_upgraded_auditor_realworld_checks(tmp_path: Path):
         doc.del_xml_metadata()
         doc.save(str(mode_d), garbage=4, deflate=True)
     rep_d = redaction_audit.audit_file(mode_d)
-    assert rep_d["status"] == "PASS"
+    assert rep_d["outcome"] == "no_findings"
+    assert rep_d["coverage_outcome"] == "complete"
+    assert rep_d["policy"]["blocked"] is False
     assert rep_d["findings"] == []
 
 
 def test_pillar1_live_imagemagick_and_ghostscript(tmp_path: Path):
     import subprocess
     import pymupdf
+
+    missing = [b for b in ("convert", "gs") if shutil.which(b) is None]
+    if missing:
+        pytest.skip(f"Optional CLI binaries not installed ({', '.join(missing)}); skipping live IM/GS test")
 
     tok = "K8M3-P7Q2"
     strip = common.render_token_strip(tok, font_size=36, pad=24)
@@ -294,7 +321,7 @@ def test_pillar1_live_imagemagick_and_ghostscript(tmp_path: Path):
     naive_pdf = pdf_overlay.generate_naive_redacted_pdf(tmp_path / "naive.pdf", secrets={"K": "SYNTH-GS-771"})
     gs_pdf = tmp_path / "gs_pw.pdf"
     subprocess.check_call(["gs", "-q", "-dNOPAUSE", "-dBATCH", "-sDEVICE=pdfwrite", f"-sOutputFile={gs_pdf}", str(naive_pdf)])
-    assert redaction_audit.audit_file(gs_pdf)["status"] == "FAIL"
+    assert redaction_audit.audit_file(gs_pdf)["policy"]["blocked"] is True
 
     gs_png = tmp_path / "gs_p1.png"
     subprocess.check_call(["gs", "-q", "-dNOPAUSE", "-dBATCH", "-r120", "-sDEVICE=png16m", f"-sOutputFile={gs_png}", str(naive_pdf)])
@@ -303,7 +330,9 @@ def test_pillar1_live_imagemagick_and_ghostscript(tmp_path: Path):
         p = rdoc.new_page(width=612, height=792)
         p.insert_image(p.rect, filename=str(gs_png))
         rdoc.save(str(gs_rast_pdf), garbage=4, deflate=True)
-    assert redaction_audit.audit_file(gs_rast_pdf)["status"] == "PASS"
+    gs_rast_rep = redaction_audit.audit_file(gs_rast_pdf)
+    assert gs_rast_rep["outcome"] == "no_findings"
+    assert gs_rast_rep["policy"]["blocked"] is False
 
 
 def test_pillar2_oss_upstream_ports_and_safe_control():
@@ -369,9 +398,10 @@ def test_live_device_captures_and_ios_stamp_ap_audit(tmp_path: Path):
 
     # 1. iOS Quartz /Subtype /Stamp annotation with empty /C array caught via /AP appearance rendering
     ios_rep = redaction_audit.audit_file(samples_dir / "ios_markup_memo.pdf")
-    assert ios_rep["status"] == "FAIL"
+    assert ios_rep["policy"]["blocked"] is True
     ios_overlay = [f for f in ios_rep["findings"] if f["code"] == "PDF_TEXT_UNDER_OVERLAY"]
     assert ios_overlay, "Expected PDF_TEXT_UNDER_OVERLAY on iOS /Stamp /AP overlay"
+    assert any(f["check_id"] == "pdf_annotation_appearance_overlay" for f in ios_overlay)
     ios_recovered = " ".join(
         t for f in ios_overlay for t in f.get("recovered_text", [])
     )
@@ -380,15 +410,17 @@ def test_live_device_captures_and_ios_stamp_ap_audit(tmp_path: Path):
 
     # 2. Microsoft Edge incremental /Ink annotation caught
     edge_rep = redaction_audit.audit_file(samples_dir / "win_edge_pdf_draw.pdf")
-    assert edge_rep["status"] == "FAIL"
+    assert edge_rep["policy"]["blocked"] is True
     assert any(f["code"] == "PDF_TEXT_UNDER_OVERLAY" for f in edge_rep["findings"])
 
-    # 3. Full 15-capture live OS & messaging suite verification
-    out_json = tmp_path / "capture_results.json"
+    # 3. Full 15-capture live OS & messaging suite verification (writes into tmp_path only)
+    out_json = tmp_path / "capture_results_v2.json"
     summary = cap_mod.audit_directory(samples_dir, out_json)
+    assert summary["schema_version"] == "2.0"
     assert summary["sample_count"] == 15
-    assert summary["failed_count"] == 6
-    assert summary["passed_count"] == 9
+    assert summary["blocking_count"] == 6
+    assert summary["no_blocking_count"] == 9
+    assert summary["incomplete_count"] == 0
 
     by_name = {s["filename"]: s for s in summary["samples"]}
 
@@ -406,5 +438,6 @@ def test_live_device_captures_and_ios_stamp_ap_audit(tmp_path: Path):
         assert wo["target_in_exact_matches"] is True
         assert wo["tol_0_leaked_bits"] > 5.0
         assert wo["tol_0_elim_pct"] > 95.0
+
 
 

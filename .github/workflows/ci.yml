@@ -1,0 +1,76 @@
+name: Track 01 Read-Only Verification CI
+
+on:
+  push:
+    paths:
+      - "01-visual-redaction/**"
+      - "README.md"
+      - ".github/workflows/ci.yml"
+  pull_request:
+    paths:
+      - "01-visual-redaction/**"
+      - "README.md"
+      - ".github/workflows/ci.yml"
+
+# Strictly read-only permissions; never deploys Pages, never creates releases, requires no secrets.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  portable-checks:
+    name: Portable Tests, Auditor Contract, Defensive Pilot & Claim Ledger
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install system fonts and CLI imaging/PDF utilities
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            fontconfig \
+            fonts-crosextra-carlito \
+            fonts-dejavu-core \
+            fonts-liberation \
+            fonts-roboto-unhinted \
+            ghostscript \
+            imagemagick \
+            poppler-utils
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Track 01 Python dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install -r 01-visual-redaction/requirements.txt
+
+      - name: Run portable verification suite (with visible skip reporting)
+        run: python3 01-visual-redaction/scripts/verify_track01.py --portable-only
+
+  workbench-browser-check:
+    name: Static Workbench UI & Accessibility Check (Local _site Only)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pytest and Playwright Chromium
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install pytest playwright
+          python3 -m playwright install --with-deps chromium
+
+      - name: Verify local static workbench without deploying
+        run: python3 -m pytest -v 01-visual-redaction/tests/test_workbench_static.py

@@ -286,10 +286,24 @@ def audit_directory(samples_dir: Path, out_json: Path) -> dict[str, Any]:
         records.append(rep)
 
     payload = {
+        "schema_version": redaction_audit.SCHEMA_VERSION,
         "samples_dir": _display_path(samples_dir),
         "sample_count": len(records),
-        "failed_count": sum(1 for r in records if r["status"] == "FAIL"),
-        "passed_count": sum(1 for r in records if r["status"] == "PASS"),
+        "blocking_count": sum(1 for r in records if r["blocking_findings_count"] > 0),
+        "no_blocking_count": sum(
+            1
+            for r in records
+            if r["blocking_findings_count"] == 0 and r["coverage_outcome"] == "complete"
+        ),
+        "warnings_only_count": sum(
+            1
+            for r in records
+            if r["blocking_findings_count"] == 0
+            and r["warning_findings_count"] > 0
+            and r["coverage_outcome"] == "complete"
+        ),
+        "incomplete_count": sum(1 for r in records if r["coverage_outcome"] != "complete"),
+        "publication_safety_guarantee": False,
         "samples": records,
     }
     out_json.write_text(json.dumps(payload, indent=2), encoding="utf-8")
@@ -299,12 +313,16 @@ def audit_directory(samples_dir: Path, out_json: Path) -> dict[str, Any]:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Audit optional OS/platform redaction captures.")
     parser.add_argument("--samples-dir", type=Path, default=DIR / "samples")
-    parser.add_argument("--out", type=Path, default=DIR / "capture_results.json")
+    parser.add_argument("--out", type=Path, default=DIR / "capture_results_v2.json")
     args = parser.parse_args()
 
     args.samples_dir.mkdir(parents=True, exist_ok=True)
     res = audit_directory(args.samples_dir, args.out)
-    print(f"Audited {res['sample_count']} capture(s): FAIL={res['failed_count']}, PASS={res['passed_count']}")
+    print(
+        f"Audited {res['sample_count']} capture(s): "
+        f"blocking={res['blocking_count']}, no_blocking={res['no_blocking_count']} "
+        f"(warnings_only={res['warnings_only_count']}), incomplete={res['incomplete_count']}"
+    )
     print(f"Wrote {args.out}")
 
 
