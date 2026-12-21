@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this research, dataset, or redaction auditor, please cite the Track 01 paper below."
-title: "The Illusion of Visual Erasure: An Empirical Security Analysis of Image, Document, and Container Redaction Failures, and a Formal Framework for Safe Redaction"
+title: "The Illusion of Visual Erasure: What Survives Redaction Across Editors, PDFs, and Messaging Apps"
 type: software
 authors:
   - family-names: Kumar
@@ -11,7 +11,7 @@ authors:
 repository-code: "https://github.com/nighthawkk/nothing-is-safe"
 url: "https://nighthawkk.github.io/nothing-is-safe/"
 license: MIT
-version: "1.0.1-track01"
+version: "2.0.0-track01"
 doi: "10.5281/zenodo.25390185"
 identifiers:
   - type: doi
@@ -23,7 +23,7 @@ identifiers:
   - type: url
     value: "https://arxiv.org/abs/2612.30426"
     description: "arXiv abstract page"
-date-released: "2026-12-17"
+date-released: "2026-12-21"
 keywords:
   - visual-redaction
   - deconvolution
@@ -35,7 +35,7 @@ keywords:
   - cve-2023-21036
 preferred-citation:
   type: article
-  title: "The Illusion of Visual Erasure: An Empirical Security Analysis of Image, Document, and Container Redaction Failures, and a Formal Framework for Safe Redaction"
+  title: "The Illusion of Visual Erasure: What Survives Redaction Across Editors, PDFs, and Messaging Apps"
   authors:
     - family-names: Kumar
       given-names: Aman

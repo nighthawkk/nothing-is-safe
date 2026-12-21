@@ -55,7 +55,7 @@ python3 -m pip install -r 01-visual-redaction/requirements.txt
 python3 01-visual-redaction/scripts/verify_track01.py
 ```
 
-See [`benchmarks/PROVENANCE_INDEX.md`](./benchmarks/PROVENANCE_INDEX.md) for table/figure provenance and [`RELEASE_NOTES_CANDIDATE.md`](./RELEASE_NOTES_CANDIDATE.md) for local v2 candidate migration notes.
+See [`benchmarks/PROVENANCE_INDEX.md`](./benchmarks/PROVENANCE_INDEX.md) for table/figure provenance and [`RELEASE_NOTES_CANDIDATE.md`](./RELEASE_NOTES_CANDIDATE.md) for `v2.0.0-track01` release and migration notes.
 
 ### 2. Run Individual Lab PoCs & Ecosystem Audit
 ```bash
@@ -120,6 +120,6 @@ python3 -m uvicorn server:app --app-dir 01-visual-redaction/demo --port 8000
 ├── paper/                          # Research paper (paper.pdf, paper_anonymous.pdf, paper.md, paper.tex, MATH_CORRECTIONS.md, figures/)
 ├── scripts/                        # Unified local verification command (verify_track01.py)
 ├── tests/                          # Automated pytest suites (core labs, auditor contract, pilot, reproducibility & static workbench)
-├── RELEASE_NOTES_CANDIDATE.md      # Local release-candidate notes, migration guide & author decisions
+├── RELEASE_NOTES_CANDIDATE.md      # v2.0.0-track01 release notes & Schema v2.0 migration guide
 └── requirements.txt
 ```

@@ -62,7 +62,7 @@ python3 01-visual-redaction/auditor/redaction_audit.py path/to/file.png --json
 python3 01-visual-redaction/auditor/redaction_audit.py input.png --safe-redact-box 160,35,450,82 --out clean.png
 ```
 
-See [`01-visual-redaction/README.md`](./01-visual-redaction/README.md) for individual lab commands, benchmark scripts, PDF rebuild commands (`build_pdf.py` / `--anonymous`), and [`01-visual-redaction/RELEASE_NOTES_CANDIDATE.md`](./01-visual-redaction/RELEASE_NOTES_CANDIDATE.md) for local v2 candidate migration notes.
+See [`01-visual-redaction/README.md`](./01-visual-redaction/README.md) for individual lab commands, benchmark scripts, PDF rebuild commands (`build_pdf.py` / `--anonymous`), and [`01-visual-redaction/RELEASE_NOTES_CANDIDATE.md`](./01-visual-redaction/RELEASE_NOTES_CANDIDATE.md) for `v2.0.0-track01` release and migration notes.
 
 ### Track 01 Working Modules
 
